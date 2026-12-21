@@ -5,7 +5,7 @@ import { playBlowSound, playSuccessChime } from '../utils/birthdayAudio';
 
 const INITIAL_CANDLES = [true, true, true, true, true];
 
-export default function BirthdayCake() {
+export default function BirthdayCake({ onAllBlownOut }) {
   const [litCandles, setLitCandles] = useState(INITIAL_CANDLES);
   const [celebrated, setCelebrated] = useState(false);
 
@@ -14,6 +14,9 @@ export default function BirthdayCake() {
 
   const triggerAllOutCelebration = () => {
     setCelebrated(true);
+    if (onAllBlownOut) {
+      onAllBlownOut();
+    }
     playSuccessChime();
     confetti({
       particleCount: 90,
