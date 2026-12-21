@@ -34,7 +34,7 @@ export default function ErrorScreen({ onFixBug }) {
           </div>
           <div className="window-title">
             <Terminal size={14} />
-            <span>Visual Studio Runtime — BirthdayException.cs</span>
+            <span>Chúc mừng sinh nhật bà nha</span>
           </div>
           <span className="window-badge">C# .NET 8</span>
         </div>
