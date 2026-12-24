@@ -1,5 +1,6 @@
 const API_BASE = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
 const MESSI_LOCAL_WISHES_KEY = 'sn_messi_5_tuoi_wishes';
+const MOM_EMAIL_ENDPOINT = 'https://formsubmit.co/ajax/lamquetran7890@gmail.com';
 
 function readLocal() {
   try {
@@ -18,7 +19,7 @@ function saveLocal(wishes) {
   }
 }
 
-async function fetchWithTimeout(url, options = {}, timeoutMs = 2800) {
+async function fetchWithTimeout(url, options = {}, timeoutMs = 4500) {
   const controller = new AbortController();
   const id = setTimeout(() => controller.abort(), timeoutMs);
   try {
@@ -28,9 +29,40 @@ async function fetchWithTimeout(url, options = {}, timeoutMs = 2800) {
   }
 }
 
-export async function fetchMessiWishes() {
+async function sendWishToEmail(wishText) {
   try {
-    const res = await fetchWithTimeout(`${API_BASE}/api/messi/wishes`);
+    const res = await fetchWithTimeout(
+      MOM_EMAIL_ENDPOINT,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          'Người gửi': 'Bé Messi (5 tuổi - 24/12/2021)',
+          'Điều ước tuổi 5': wishText,
+          'Thời gian': new Date().toLocaleString('vi-VN'),
+          _subject: '🌠 Điều ước sinh nhật 5 tuổi mới từ Bé Messi!',
+          _template: 'table',
+          _captcha: 'false',
+        }),
+      },
+      6000
+    );
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+export async function fetchMessiWishes() {
+  if (!API_BASE) {
+    return { wishes: readLocal(), apiOnline: false };
+  }
+
+  try {
+    const res = await fetchWithTimeout(`${API_BASE}/api/messi/wishes`, {}, 2500);
     if (!res.ok) throw new Error('API unavailable');
     const data = await res.json();
     saveLocal(data);
@@ -46,39 +78,44 @@ export async function submitMessiWish(text) {
     throw new Error('Messi hãy viết một điều ước trước khi gửi nha!');
   }
 
-  try {
-    const res = await fetchWithTimeout(
-      `${API_BASE}/api/messi/wishes`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: trimmed, author: 'Bé Messi (5 tuổi)' }),
-      },
-      3500
-    );
+  const emailPromise = sendWishToEmail(trimmed);
 
-    if (!res.ok) {
-      const errBody = await res.json().catch(() => ({}));
-      throw new Error(errBody.error || 'Không thể lưu điều ước');
+  let savedWish = null;
+  let apiOnline = false;
+
+  if (API_BASE) {
+    try {
+      const res = await fetchWithTimeout(
+        `${API_BASE}/api/messi/wishes`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text: trimmed, author: 'Bé Messi (5 tuổi)' }),
+        },
+        3500
+      );
+
+      if (res.ok) {
+        savedWish = await res.json();
+        apiOnline = true;
+      }
+    } catch {
+      // Fallback to local save below
     }
+  }
 
-    const saved = await res.json();
-    const updated = [saved, ...readLocal().filter((w) => w.id !== saved.id)];
-    saveLocal(updated);
-    return { wish: saved, apiOnline: true };
-  } catch (err) {
-    if (err.name !== 'AbortError' && err.message && err.message.includes('ký tự')) {
-      throw err;
-    }
+  const emailSent = await emailPromise;
 
-    const localWish = {
+  if (!savedWish) {
+    savedWish = {
       id: `messi-${Date.now().toString(36)}`,
       text: trimmed,
       author: 'Bé Messi (5 tuổi)',
       createdAt: new Date().toISOString(),
     };
-    const updated = [localWish, ...readLocal()];
-    saveLocal(updated);
-    return { wish: localWish, apiOnline: false };
   }
+
+  const updated = [savedWish, ...readLocal().filter((w) => w.id !== savedWish.id)];
+  saveLocal(updated);
+  return { wish: savedWish, apiOnline, emailSent };
 }
