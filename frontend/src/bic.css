@@ -405,21 +405,57 @@
 
 .bic-medallion-12-badge {
   position: absolute;
-  bottom: -10px;
+  bottom: -16px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 4;
-  padding: 5px 18px;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 5px 22px 6px;
   border-radius: 999px;
-  background: linear-gradient(135deg, #ffc20e, #f59e0b);
-  border: 2.5px solid #fffbeb;
-  color: #00423f;
-  font-family: 'Be Vietnam Pro', sans-serif;
-  font-size: 14px;
-  font-weight: 900;
-  letter-spacing: 1.5px;
-  box-shadow: 0 8px 22px rgba(245, 166, 35, 0.55);
+  background: linear-gradient(
+    135deg,
+    rgba(0, 74, 70, 0.92) 0%,
+    rgba(1, 46, 44, 0.96) 100%
+  );
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1.5px solid rgba(255, 224, 130, 0.8);
+  box-shadow:
+    0 10px 26px rgba(0, 26, 24, 0.52),
+    0 0 22px rgba(255, 194, 14, 0.35),
+    inset 0 1px 0 rgba(255, 248, 220, 0.35);
   white-space: nowrap;
+}
+
+.m12-star {
+  font-size: 11px;
+  color: #ffe082;
+  align-self: center;
+  opacity: 0.9;
+}
+
+.m12-num {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1;
+  background: linear-gradient(135deg, #fffbeb 0%, #ffe082 40%, #ffc20e 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 8px rgba(255, 194, 14, 0.45));
+}
+
+.m12-word {
+  font-family: 'Cormorant Garamond', 'Playfair Display', serif;
+  font-style: italic;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  color: #fff3c4;
 }
 
 .bic-date-ribbon {

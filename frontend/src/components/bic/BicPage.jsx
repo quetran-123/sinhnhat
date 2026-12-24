@@ -447,7 +447,12 @@ export default function BicPage({ wishesOnly = false }) {
               <div className="bic-logo-circle">
                 <img src={logoVertical} alt="Logo BIC Cửu Long" className="bic-center-logo" />
               </div>
-              <div className="bic-medallion-12-badge">12 NĂM</div>
+              <div className="bic-medallion-12-badge">
+                <span className="m12-star">✦</span>
+                <span className="m12-num">12</span>
+                <span className="m12-word">Năm</span>
+                <span className="m12-star">✦</span>
+              </div>
             </div>
 
             <div className="bic-date-ribbon">
