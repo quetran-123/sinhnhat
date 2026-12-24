@@ -142,11 +142,22 @@ export default function BicPage({ wishesOnly = false }) {
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState('');
 
-  const totalWaves = Math.max(1, Math.ceil(wishes.length / SLOTS_PER_WAVE));
+  const [isMobileView, setIsMobileView] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth <= 860 : false
+  );
+
+  useEffect(() => {
+    const onResize = () => setIsMobileView(window.innerWidth <= 860);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  const slotsThisDevice = isMobileView ? 6 : SLOTS_PER_WAVE;
+  const totalWaves = Math.max(1, Math.ceil(wishes.length / slotsThisDevice));
   const safeWave = waveIndex % totalWaves;
   const visibleOrbitWishes = wishes.slice(
-    safeWave * SLOTS_PER_WAVE,
-    safeWave * SLOTS_PER_WAVE + SLOTS_PER_WAVE
+    safeWave * slotsThisDevice,
+    safeWave * slotsThisDevice + slotsThisDevice
   );
 
   // Smooth continuous orbital rotation around the "12" centerpiece (pauses on hover/modal)
@@ -606,8 +617,8 @@ export default function BicPage({ wishesOnly = false }) {
                   const count = Math.max(visibleOrbitWishes.length, 1);
                   const baseAngle = (360 / count) * idx;
                   const rad = ((baseAngle + orbitDeg) * Math.PI) / 180;
-                  const rx = count <= 3 ? 33 : 36;
-                  const ry = count <= 3 ? 32 : 36;
+                  const rx = isMobileView ? 31 : count <= 3 ? 33 : 36;
+                  const ry = isMobileView ? 35 : count <= 3 ? 32 : 36;
                   const leftPct = 50 + Math.cos(rad) * rx;
                   const topPct = 50 + Math.sin(rad) * ry;
 

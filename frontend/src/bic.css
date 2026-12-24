@@ -1930,63 +1930,83 @@
   }
 
   .bic-scene-constellation {
-    height: calc(100dvh - 72px);
+    height: calc(100dvh - 70px);
     max-height: none;
   }
 
   .bic-constellation-stage {
-    flex-direction: column;
-    justify-content: flex-start;
-    gap: 12px;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
     overflow: hidden;
   }
 
-  .cr-outer,
   .cr-inner {
-    display: none;
+    display: block;
+    width: 195px;
+    height: 195px;
+  }
+
+  .cr-outer {
+    display: block;
+    width: 82%;
+    height: 76%;
   }
 
   .constellation-center-12 {
-    width: 132px;
-    height: 132px;
+    width: 122px;
+    height: 122px;
     flex-shrink: 0;
-    margin-top: 4px;
+  }
+
+  .constellation-center-12::before {
+    inset: -9px;
+  }
+
+  .constellation-center-12::after {
+    inset: -17px;
   }
 
   .c12-kicker {
-    font-size: 8.5px;
+    font-size: 8px;
+    letter-spacing: 1.4px;
   }
 
   .c12-number {
-    font-size: 54px;
+    font-size: 52px;
   }
 
   .c12-label {
-    font-size: 10px;
-  }
-
-  .c12-count {
-    font-size: 10px;
+    font-size: 11px;
+    margin-top: 3px;
   }
 
   .constellation-wishes-layer {
-    position: static;
-    width: 100%;
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 8px;
-    padding: 2px 2px 6px;
+    position: absolute;
+    inset: 0;
+    overflow: visible;
+    display: block;
+    padding: 0;
   }
 
   .orbit-wish-card {
-    position: static;
-    transform: none !important;
-    animation: none;
-    width: 100%;
-    padding: 11px 14px;
+    position: absolute;
+    left: var(--left-pos);
+    top: var(--top-pos);
+    transform: translate(-50%, -50%);
+    width: 148px;
+    padding: 9px 11px;
+    border-radius: 14px;
+  }
+
+  .orbit-wish-author {
+    font-size: 11.5px;
+  }
+
+  .orbit-wish-preview {
+    font-size: 11px;
+    line-height: 1.38;
+    -webkit-line-clamp: 2;
   }
 
   .constellation-actions {
