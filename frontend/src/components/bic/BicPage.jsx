@@ -5,6 +5,7 @@ import {
   ChevronLeft,
   ChevronRight,
   HeartHandshake,
+  RotateCcw,
   Send,
   ShieldCheck,
   Sparkles,
@@ -24,7 +25,7 @@ import { fetchBicWishes, submitBicWish } from '../../utils/bicApi';
 import logoHorizontal from '../../assets/bic-logo-horizontal.png';
 import logoVertical from '../../assets/bic-logo-vertical.png';
 
-const BIC_COLORS = ['#006B68', '#009688', '#F5A623', '#FFC20E', '#FFFFFF'];
+const BIC_COLORS = ['#006B68', '#00A896', '#F5A623', '#FFC20E', '#FFF3C4', '#FFFFFF'];
 
 const MISSION_PILLARS = [
   {
@@ -69,44 +70,52 @@ const MISSION_PILLARS = [
   },
 ];
 
-const SCENES = [
-  { id: 0, label: '1. Khai Lễ' },
-  { id: 1, label: '2. Sứ Mệnh' },
-  { id: 2, label: '3. 12 Năm 01/01' },
-  { id: 3, label: '4. Lời Chúc & Điều Ước' },
-];
-
-function fireBicFireworks() {
+function fireGrandVolley() {
   confetti({
-    particleCount: 95,
-    spread: 85,
-    origin: { y: 0.62 },
+    particleCount: 85,
+    spread: 90,
+    origin: { x: 0.5, y: 0.55 },
     colors: BIC_COLORS,
   });
   setTimeout(() => {
     confetti({
-      particleCount: 60,
+      particleCount: 55,
       angle: 60,
-      spread: 60,
-      origin: { x: 0.08, y: 0.65 },
+      spread: 62,
+      origin: { x: 0.06, y: 0.65 },
       colors: BIC_COLORS,
     });
     confetti({
-      particleCount: 60,
+      particleCount: 55,
       angle: 120,
-      spread: 60,
-      origin: { x: 0.92, y: 0.65 },
+      spread: 62,
+      origin: { x: 0.94, y: 0.65 },
       colors: BIC_COLORS,
     });
-  }, 260);
+  }, 280);
+}
+
+function fireSkySparkle(side) {
+  const x = side % 2 === 0 ? 0.14 + Math.random() * 0.22 : 0.64 + Math.random() * 0.22;
+  const y = 0.18 + Math.random() * 0.32;
+  confetti({
+    particleCount: 38,
+    spread: 360,
+    startVelocity: 24,
+    ticks: 75,
+    gravity: 0.65,
+    scalar: 0.95,
+    origin: { x, y },
+    colors: BIC_COLORS,
+  });
 }
 
 export default function BicPage() {
   const [scene, setScene] = useState(0);
-  const [musicOn, setMusicOn] = useState(false);
+  const [musicOn, setMusicOn] = useState(true);
   const [activePillarIdx, setActivePillarIdx] = useState(0);
 
-  // Scene 4: Wishes & Personal Wishes
+  // Scene 3: Wishes & Personal Wishes
   const [wishes, setWishes] = useState([]);
   const [wishType, setWishType] = useState('collective'); // 'collective' | 'personal'
   const [author, setAuthor] = useState('');
@@ -121,7 +130,33 @@ export default function BicPage() {
   useEffect(() => {
     document.title = 'Chúc Mừng Sinh Nhật 12 Năm — BIC Cửu Long (01/01)';
     fetchBicWishes().then((loaded) => setWishes(loaded));
+
+    // Auto-start continuous music immediately + unlock on first touch/click if browser pauses autoplay
+    startBirthdayMusic();
+    setMusicOn(true);
+
+    const unlockAudioOnFirstGesture = () => {
+      startBirthdayMusic();
+      setMusicOn(true);
+    };
+    window.addEventListener('pointerdown', unlockAudioOnFirstGesture, { once: true });
+    window.addEventListener('keydown', unlockAudioOnFirstGesture, { once: true });
+
+    // Auto-start continuous fireworks immediately on load
+    fireGrandVolley();
+    let tick = 0;
+    const fireworkTimer = window.setInterval(() => {
+      tick += 1;
+      fireSkySparkle(tick);
+      if (tick % 4 === 0) {
+        setTimeout(() => fireSkySparkle(tick + 1), 350);
+      }
+    }, 2200);
+
     return () => {
+      window.clearInterval(fireworkTimer);
+      window.removeEventListener('pointerdown', unlockAudioOnFirstGesture);
+      window.removeEventListener('keydown', unlockAudioOnFirstGesture);
       stopBirthdayMusic();
     };
   }, []);
@@ -134,18 +169,18 @@ export default function BicPage() {
   const handleStartCeremony = () => {
     startBirthdayMusic();
     setMusicOn(true);
-    fireBicFireworks();
+    fireGrandVolley();
     setTimeout(() => {
       setScene(1);
-    }, 520);
+    }, 480);
   };
 
   const goToScene = (nextIdx) => {
-    const clamped = Math.max(0, Math.min(SCENES.length - 1, nextIdx));
+    const clamped = Math.max(0, Math.min(3, nextIdx));
     setScene(clamped);
     playSuccessChime();
     if (clamped === 2) {
-      fireBicFireworks();
+      fireGrandVolley();
     }
   };
 
@@ -175,7 +210,7 @@ export default function BicPage() {
           ? 'Điều ước cá nhân năm mới đã được gửi lên bầu trời BIC Cửu Long! 🌟'
           : 'Lời chúc tập thể đã tỏa sáng mừng sinh nhật 12 năm BIC Cửu Long! 🎉'
       );
-      fireBicFireworks();
+      fireGrandVolley();
       playSuccessChime();
     } catch (err) {
       setFeedback(err.message || 'Vui lòng thử gửi lại!');
@@ -195,9 +230,19 @@ export default function BicPage() {
 
   return (
     <div className="bic-viewport">
-      {/* Ambient radiant particles & geometric glow */}
+      {/* Ambient Gala Effects: Rotating Light Rays + Rising Golden Bokeh */}
       <div className="bic-bg-rays" aria-hidden="true" />
       <div className="bic-bg-particles" aria-hidden="true" />
+      <div className="bic-bokeh-layer" aria-hidden="true">
+        <span className="bokeh b1" />
+        <span className="bokeh b2" />
+        <span className="bokeh b3" />
+        <span className="bokeh b4" />
+        <span className="bokeh b5" />
+        <span className="bokeh b6" />
+        <span className="bokeh b7" />
+        <span className="bokeh b8" />
+      </div>
 
       {/* Top Executive Bar */}
       <header className="bic-topbar">
@@ -209,11 +254,11 @@ export default function BicPage() {
           <button
             type="button"
             className="bic-top-btn"
-            onClick={fireBicFireworks}
-            title="Bắn pháo hoa chúc mừng"
+            onClick={fireGrandVolley}
+            title="Bắn thêm pháo hoa chúc mừng"
           >
             <Sparkles size={15} />
-            <span>Pháo hoa</span>
+            <span>Bắn pháo hoa</span>
           </button>
           <button
             type="button"
@@ -226,12 +271,14 @@ export default function BicPage() {
         </div>
       </header>
 
-      {/* Main Single-Viewport Stage (Zero Vertical Scroll) */}
+      {/* Main Single-Viewport Stage (Zero Scroll, No Bottom Pill Bar) */}
       <main className="bic-stage-center">
         {/* ================= SCENE 0: KHAI LỄ 12 NĂM ================= */}
         {scene === 0 && (
           <section className="bic-scene bic-scene-opening" key="scene-0">
             <div className="bic-ceremony-medallion">
+              <span className="medallion-pulse pulse-1" aria-hidden="true" />
+              <span className="medallion-pulse pulse-2" aria-hidden="true" />
               <div className="bic-petal-orbit" aria-hidden="true">
                 <span className="orbit-petal p-teal-1" />
                 <span className="orbit-petal p-gold-1" />
@@ -250,9 +297,9 @@ export default function BicPage() {
             </div>
 
             <h1 className="bic-opening-title">
-              CHÚC MỪNG SINH NHẬT <span className="bic-gold-text">12 NĂM</span>
+              Chúc Mừng Sinh Nhật <span className="bic-gold-shimmer">12 Năm</span>
               <br />
-              BIC CỬU LONG
+              BIC Cửu Long
             </h1>
 
             <p className="bic-opening-subtitle">
@@ -308,6 +355,21 @@ export default function BicPage() {
                 <div className="bic-mission-motto">
                   “Vững Niềm Tin — Trọn An Tâm — Sáng Tương Lai”
                 </div>
+
+                <div className="bic-inline-nav">
+                  <button
+                    type="button"
+                    className="bic-btn-ghost-dark"
+                    onClick={() => goToScene(0)}
+                  >
+                    <ChevronLeft size={16} />
+                    <span>Quay lại</span>
+                  </button>
+                  <button type="button" className="bic-btn-gold" onClick={() => goToScene(2)}>
+                    <span>Vinh Danh 12 Năm 01/01</span>
+                    <ChevronRight size={18} />
+                  </button>
+                </div>
               </div>
             </div>
           </section>
@@ -345,9 +407,17 @@ export default function BicPage() {
               </div>
 
               <div className="bic-celebrate-actions">
-                <button type="button" className="bic-btn-gold" onClick={fireBicFireworks}>
+                <button
+                  type="button"
+                  className="bic-btn-ghost-dark"
+                  onClick={() => goToScene(1)}
+                >
+                  <ChevronLeft size={16} />
+                  <span>Xem Sứ Mệnh</span>
+                </button>
+                <button type="button" className="bic-btn-gold" onClick={fireGrandVolley}>
                   <Sparkles size={18} />
-                  <span>Bắn Pháo Hoa Chúc Mừng</span>
+                  <span>Bắn Pháo Hoa</span>
                 </button>
                 <button type="button" className="bic-btn-teal" onClick={() => goToScene(3)}>
                   <span>Gửi Lời Chúc &amp; Điều Ước</span>
@@ -430,7 +500,7 @@ export default function BicPage() {
                 </form>
               </div>
 
-              {/* Right: Golden Wishes Wall (Paginated, Zero Page Scroll) */}
+              {/* Right: Golden Wishes Wall */}
               <div className="bic-wish-wall-panel">
                 <div className="bic-wall-header">
                   <h3>
@@ -480,47 +550,30 @@ export default function BicPage() {
                     </article>
                   ))}
                 </div>
+
+                <div className="bic-wall-footer-nav">
+                  <button
+                    type="button"
+                    className="bic-btn-ghost-dark"
+                    onClick={() => goToScene(2)}
+                  >
+                    <ChevronLeft size={16} />
+                    <span>Quay lại</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="bic-btn-ghost-dark"
+                    onClick={() => goToScene(0)}
+                  >
+                    <RotateCcw size={15} />
+                    <span>Xem lại Khai Lễ</span>
+                  </button>
+                </div>
               </div>
             </div>
           </section>
         )}
       </main>
-
-      {/* Bottom Stage Navigation Bar (No Scroll Needed!) */}
-      <nav className="bic-bottom-nav" aria-label="Chuyển cảnh sân khấu BIC Cửu Long">
-        <button
-          type="button"
-          className="bic-nav-arrow"
-          onClick={() => goToScene(scene - 1)}
-          disabled={scene === 0}
-          aria-label="Cảnh trước"
-        >
-          <ChevronLeft size={18} />
-        </button>
-
-        <div className="bic-nav-pills">
-          {SCENES.map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              className={`bic-nav-pill ${scene === s.id ? 'active' : ''}`}
-              onClick={() => goToScene(s.id)}
-            >
-              {s.label}
-            </button>
-          ))}
-        </div>
-
-        <button
-          type="button"
-          className="bic-nav-arrow"
-          onClick={() => goToScene(scene + 1)}
-          disabled={scene === SCENES.length - 1}
-          aria-label="Cảnh tiếp theo"
-        >
-          <ChevronRight size={18} />
-        </button>
-      </nav>
     </div>
   );
 }
