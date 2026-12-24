@@ -1,13 +1,19 @@
-// Warm, clear music-box / chime Happy Birthday melody synthesized with Web Audio API
-// Uses a compressor + proper async resume so audio plays reliably on desktop & mobile.
+// Rich, silky-smooth Grand Piano + Harp Arpeggio + Warm Pad "Happy Birthday" Waltz
+// Strictly single-instance playback (sessionId guarded) so music NEVER overlaps across scenes.
 
 let audioCtx = null;
 let masterGain = null;
+let lowpassFilter = null;
 let isPlaying = false;
 let loopTimer = null;
-let scheduledNodes = [];
+let currentSessionId = 0;
+let activeNodes = [];
 
-const NOTE_FREQ = {
+const NOTE = {
+  C3: 130.81,
+  D3: 146.83,
+  E3: 164.81,
+  F3: 174.61,
   G3: 196.0,
   A3: 220.0,
   B3: 246.94,
@@ -17,172 +23,226 @@ const NOTE_FREQ = {
   F4: 349.23,
   G4: 392.0,
   A4: 440.0,
-  Bb4: 466.16,
   B4: 493.88,
   C5: 523.25,
   D5: 587.33,
   E5: 659.25,
   F5: 698.46,
+  G5: 783.99,
 };
 
-// Happy Birthday in F major (bright, cheerful register)
-const MELODY = [
-  ['C4', 0.75, null],
-  ['C4', 0.25, null],
-  ['D4', 1.0, ['F4', 'A4']],
-  ['C4', 1.0, null],
-  ['F4', 1.0, ['A4', 'C5']],
-  ['E4', 2.0, ['G4', 'C5']],
+// Celebratory Happy Birthday in C Major (3/4 Waltz with flowing harp arpeggios)
+// [melodyNote, beats, arpeggioNotesOrNull]
+const WALTZ_SCORE = [
+  ['G4', 0.75, null],
+  ['G4', 0.25, null],
+  ['A4', 1.0, ['C3', 'G3', 'E4']],
+  ['G4', 1.0, null],
+  ['C5', 1.0, ['C3', 'G3', 'E4']],
+  ['B4', 2.0, ['G3', 'D4', 'G4']],
 
-  ['C4', 0.75, null],
-  ['C4', 0.25, null],
-  ['D4', 1.0, ['G4', 'Bb4']],
-  ['C4', 1.0, null],
-  ['G4', 1.0, ['Bb4', 'E5']],
-  ['F4', 2.0, ['A4', 'C5']],
+  ['G4', 0.75, null],
+  ['G4', 0.25, null],
+  ['A4', 1.0, ['G3', 'D4', 'F4']],
+  ['G4', 1.0, null],
+  ['D5', 1.0, ['G3', 'B3', 'F4']],
+  ['C5', 2.0, ['C3', 'G3', 'E4']],
 
-  ['C4', 0.75, null],
-  ['C4', 0.25, null],
-  ['C5', 1.0, ['F4', 'A4']],
-  ['A4', 1.0, null],
-  ['F4', 1.0, ['Bb4', 'D5']],
-  ['E4', 1.0, null],
-  ['D4', 1.5, ['Bb4', 'D5']],
+  ['G4', 0.75, null],
+  ['G4', 0.25, null],
+  ['G5', 1.0, ['C3', 'G3', 'E4']],
+  ['E5', 1.0, ['E3', 'C4', 'G4']],
+  ['C5', 1.0, ['F3', 'C4', 'A4']],
+  ['B4', 1.0, null],
+  ['A4', 1.5, ['F3', 'C4', 'A4']],
 
-  ['Bb4', 0.75, null],
-  ['Bb4', 0.25, null],
-  ['A4', 1.0, ['F4', 'C5']],
-  ['F4', 1.0, null],
-  ['G4', 1.0, ['E4', 'Bb4']],
-  ['F4', 2.25, ['A4', 'C5']],
+  ['F5', 0.75, null],
+  ['F5', 0.25, null],
+  ['E5', 1.0, ['C3', 'G3', 'E4']],
+  ['C5', 1.0, ['G3', 'C4', 'E4']],
+  ['D5', 1.0, ['G3', 'B3', 'F4']],
+  ['C5', 2.5, ['C3', 'G3', 'C4', 'E4']],
 ];
 
-function getAudioContext() {
+function getAudioEngine() {
   if (!audioCtx) {
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
     if (!AudioContextClass) return null;
     audioCtx = new AudioContextClass();
 
+    lowpassFilter = audioCtx.createBiquadFilter();
+    lowpassFilter.type = 'lowpass';
+    lowpassFilter.frequency.setValueAtTime(2600, audioCtx.currentTime);
+    lowpassFilter.Q.setValueAtTime(0.7, audioCtx.currentTime);
+
     const compressor = audioCtx.createDynamicsCompressor();
-    compressor.threshold.setValueAtTime(-16, audioCtx.currentTime);
-    compressor.knee.setValueAtTime(18, audioCtx.currentTime);
-    compressor.ratio.setValueAtTime(6, audioCtx.currentTime);
+    compressor.threshold.setValueAtTime(-18, audioCtx.currentTime);
+    compressor.knee.setValueAtTime(20, audioCtx.currentTime);
+    compressor.ratio.setValueAtTime(5, audioCtx.currentTime);
 
     masterGain = audioCtx.createGain();
-    masterGain.gain.setValueAtTime(0.95, audioCtx.currentTime);
+    masterGain.gain.setValueAtTime(0.85, audioCtx.currentTime);
 
+    lowpassFilter.connect(masterGain);
     masterGain.connect(compressor);
     compressor.connect(audioCtx.destination);
   }
-  return audioCtx;
+  return { ctx: audioCtx, dest: lowpassFilter };
 }
 
-async function ensureUnlockedContext() {
-  const ctx = getAudioContext();
-  if (!ctx) return null;
-  if (ctx.state === 'suspended') {
-    try {
-      await ctx.resume();
-    } catch {
-      // Ignore autoplay errors
-    }
-  }
-  return ctx;
-}
-
-function playBellNote(ctx, freq, startTime, duration, volume = 0.36) {
-  if (!ctx || !masterGain) return;
-
-  const oscMain = ctx.createOscillator();
-  const oscOver = ctx.createOscillator();
-  const gain = ctx.createGain();
-
-  oscMain.type = 'triangle';
-  oscMain.frequency.setValueAtTime(freq, startTime);
-
-  oscOver.type = 'sine';
-  oscOver.frequency.setValueAtTime(freq * 2, startTime);
-
-  const overGain = ctx.createGain();
-  overGain.gain.setValueAtTime(0.28, startTime);
-
-  gain.gain.setValueAtTime(0.0001, startTime);
-  gain.gain.linearRampToValueAtTime(volume, startTime + 0.02);
-  gain.gain.exponentialRampToValueAtTime(volume * 0.55, startTime + duration * 0.5);
-  gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration + 0.2);
-
-  oscMain.connect(gain);
-  oscOver.connect(overGain);
-  overGain.connect(gain);
-  gain.connect(masterGain);
-
-  oscMain.start(startTime);
-  oscOver.start(startTime);
-  oscMain.stop(startTime + duration + 0.24);
-  oscOver.stop(startTime + duration + 0.24);
-
-  scheduledNodes.push(oscMain, oscOver);
-}
-
-async function scheduleMelodyPass() {
-  if (!isPlaying) return;
-  const ctx = await ensureUnlockedContext();
-  if (!ctx || !isPlaying) return;
-
-  const beatSeconds = 0.4;
-  let currentTime = ctx.currentTime + 0.06;
-
-  for (const [note, beats, chord] of MELODY) {
-    const dur = beats * beatSeconds;
-    const freq = NOTE_FREQ[note];
-    if (freq) {
-      playBellNote(ctx, freq, currentTime, dur, 0.38);
-    }
-    if (chord) {
-      for (const chordNote of chord) {
-        const cFreq = NOTE_FREQ[chordNote];
-        if (cFreq) {
-          playBellNote(ctx, cFreq * 0.5, currentTime, dur * 1.35, 0.14);
-        }
-      }
-    }
-    currentTime += dur;
-  }
-
-  const totalMs = Math.max(1000, (currentTime - ctx.currentTime + 1.0) * 1000);
-  loopTimer = window.setTimeout(() => {
-    if (isPlaying) {
-      scheduledNodes = [];
-      scheduleMelodyPass();
-    }
-  }, totalMs);
-}
-
-export function startBirthdayMusic() {
-  // Synchronously kick off context creation/resume inside user gesture
-  const ctx = getAudioContext();
-  if (ctx && ctx.state === 'suspended') {
-    ctx.resume().catch(() => {});
-  }
-  if (isPlaying) return;
-  isPlaying = true;
-  scheduleMelodyPass();
-}
-
-export function stopBirthdayMusic() {
-  isPlaying = false;
+function stopAllScheduledNodes() {
   if (loopTimer) {
     clearTimeout(loopTimer);
     loopTimer = null;
   }
-  for (const node of scheduledNodes) {
+  for (const node of activeNodes) {
     try {
       node.stop();
+      node.disconnect();
     } catch {
-      // Ignore already-stopped nodes
+      // Ignore already stopped nodes
     }
   }
-  scheduledNodes = [];
+  activeNodes = [];
+}
+
+// Warm silky piano / Rhodes-style note
+function playPianoNote(ctx, dest, freq, startTime, duration, volume = 0.28) {
+  const osc1 = ctx.createOscillator();
+  const osc2 = ctx.createOscillator();
+  const gain = ctx.createGain();
+
+  osc1.type = 'sine';
+  osc1.frequency.setValueAtTime(freq, startTime);
+
+  // Soft warm 2nd harmonic slightly detuned for rich acoustic piano shimmer
+  osc2.type = 'triangle';
+  osc2.frequency.setValueAtTime(freq * 2, startTime);
+  osc2.detune.setValueAtTime(3, startTime);
+
+  const h2Gain = ctx.createGain();
+  h2Gain.gain.setValueAtTime(0.16, startTime);
+
+  gain.gain.setValueAtTime(0.0001, startTime);
+  gain.gain.linearRampToValueAtTime(volume, startTime + 0.025);
+  gain.gain.exponentialRampToValueAtTime(volume * 0.48, startTime + duration * 0.45);
+  gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration + 0.35);
+
+  osc1.connect(gain);
+  osc2.connect(h2Gain);
+  h2Gain.connect(gain);
+  gain.connect(dest);
+
+  osc1.start(startTime);
+  osc2.start(startTime);
+  osc1.stop(startTime + duration + 0.4);
+  osc2.stop(startTime + duration + 0.4);
+
+  activeNodes.push(osc1, osc2);
+}
+
+// Gentle plucked harp arpeggio note
+function playHarpNote(ctx, dest, freq, startTime, duration, volume = 0.1) {
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(freq, startTime);
+
+  gain.gain.setValueAtTime(0.0001, startTime);
+  gain.gain.linearRampToValueAtTime(volume, startTime + 0.018);
+  gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration + 0.45);
+
+  osc.connect(gain);
+  gain.connect(dest);
+
+  osc.start(startTime);
+  osc.stop(startTime + duration + 0.5);
+
+  activeNodes.push(osc);
+}
+
+async function scheduleLoop(sessionId) {
+  const engine = getAudioEngine();
+  if (!engine) return;
+
+  const { ctx, dest } = engine;
+  if (ctx.state === 'suspended') {
+    try {
+      await ctx.resume();
+    } catch {
+      return;
+    }
+  }
+
+  // Abort if stopped or superseded by a newer session (prevents ANY overlap!)
+  if (!isPlaying || sessionId !== currentSessionId || ctx.state !== 'running') {
+    return;
+  }
+
+  const beatSec = 0.44; // Relaxed, elegant celebratory waltz tempo
+  let cursor = ctx.currentTime + 0.06;
+
+  for (const [melodyKey, beats, arpKeys] of WALTZ_SCORE) {
+    const dur = beats * beatSec;
+    const freq = NOTE[melodyKey];
+    if (freq) {
+      playPianoNote(ctx, dest, freq, cursor, dur, 0.28);
+    }
+
+    if (arpKeys) {
+      arpKeys.forEach((key, idx) => {
+        const arpFreq = NOTE[key];
+        if (arpFreq) {
+          playHarpNote(ctx, dest, arpFreq, cursor + idx * 0.07, dur * 1.4, idx === 0 ? 0.13 : 0.09);
+        }
+      });
+    }
+
+    cursor += dur;
+  }
+
+  const waitMs = Math.max(1200, (cursor - ctx.currentTime + 1.1) * 1000);
+  loopTimer = window.setTimeout(() => {
+    if (isPlaying && sessionId === currentSessionId) {
+      activeNodes = [];
+      scheduleLoop(sessionId);
+    }
+  }, waitMs);
+}
+
+export function startBirthdayMusic() {
+  const engine = getAudioEngine();
+  if (!engine) return;
+
+  // If already playing AND running smoothly, do NOT restart or overlap!
+  if (isPlaying && engine.ctx.state === 'running' && activeNodes.length > 0) {
+    return;
+  }
+
+  stopAllScheduledNodes();
+  isPlaying = true;
+  currentSessionId += 1;
+  const mySession = currentSessionId;
+
+  if (engine.ctx.state === 'suspended') {
+    engine.ctx
+      .resume()
+      .then(() => {
+        if (isPlaying && mySession === currentSessionId) {
+          scheduleLoop(mySession);
+        }
+      })
+      .catch(() => {});
+  } else {
+    scheduleLoop(mySession);
+  }
+}
+
+export function stopBirthdayMusic() {
+  isPlaying = false;
+  currentSessionId += 1;
+  stopAllScheduledNodes();
 }
 
 export function toggleBirthdayMusic() {
@@ -199,8 +259,10 @@ export function isMusicPlaying() {
 }
 
 export function playBlowSound() {
-  ensureUnlockedContext().then((ctx) => {
-    if (!ctx || !masterGain) return;
+  const engine = getAudioEngine();
+  if (!engine) return;
+  const { ctx, dest } = engine;
+  const run = () => {
     try {
       const now = ctx.currentTime;
       const bufferSize = Math.floor(ctx.sampleRate * 0.18);
@@ -219,28 +281,35 @@ export function playBlowSound() {
       filter.Q.setValueAtTime(1.2, now);
 
       const gain = ctx.createGain();
-      gain.gain.setValueAtTime(0.32, now);
+      gain.gain.setValueAtTime(0.26, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
 
       noise.connect(filter);
       filter.connect(gain);
-      gain.connect(masterGain);
+      gain.connect(dest);
       noise.start(now);
     } catch {
       // Ignore audio errors
     }
-  });
+  };
+
+  if (ctx.state === 'suspended') {
+    ctx.resume().then(run).catch(() => {});
+  } else {
+    run();
+  }
 }
 
 export function playSuccessChime() {
-  ensureUnlockedContext().then((ctx) => {
-    if (!ctx) return;
-    try {
-      const now = ctx.currentTime + 0.01;
-      playBellNote(ctx, NOTE_FREQ.C5, now, 0.25, 0.28);
-      playBellNote(ctx, NOTE_FREQ.E5, now + 0.11, 0.35, 0.28);
-    } catch {
-      // Ignore audio errors
-    }
-  });
+  // Subtle sparkle note that blends softly without clashing with the melody
+  const engine = getAudioEngine();
+  if (!engine || engine.ctx.state !== 'running') return;
+  const { ctx, dest } = engine;
+  try {
+    const now = ctx.currentTime + 0.01;
+    playHarpNote(ctx, dest, NOTE.E5, now, 0.22, 0.08);
+    playHarpNote(ctx, dest, NOTE.G5, now + 0.09, 0.32, 0.08);
+  } catch {
+    // Ignore audio errors
+  }
 }

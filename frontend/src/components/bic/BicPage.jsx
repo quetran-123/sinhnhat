@@ -15,6 +15,7 @@ import {
   VolumeX,
 } from 'lucide-react';
 import {
+  isMusicPlaying,
   playSuccessChime,
   startBirthdayMusic,
   stopBirthdayMusic,
@@ -134,8 +135,8 @@ export default function BicPage() {
     setMusicOn(true);
 
     const unlockAudioOnFirstGesture = () => {
+      if (!isMusicPlaying()) return;
       startBirthdayMusic();
-      setMusicOn(true);
     };
     window.addEventListener('pointerdown', unlockAudioOnFirstGesture, { once: true });
     window.addEventListener('keydown', unlockAudioOnFirstGesture, { once: true });
