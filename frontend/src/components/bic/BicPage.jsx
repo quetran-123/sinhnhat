@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import confetti from 'canvas-confetti';
 import {
   Award,
@@ -27,14 +27,10 @@ import {
   subscribeBicWishes,
   updateBicWish,
 } from '../../utils/bicApi';
-import { startGalaAnthem, stopBirthdayMusic, toggleGalaAnthem } from '../../utils/birthdayAudio';
 import GalaCanvas from './GalaCanvas';
-import YouTubeMusicPlayer from './YouTubeMusicPlayer';
 import logoVertical from '../../assets/bic-logo-vertical.png';
 
-const BIC_YOUTUBE_VIDEO_ID = 'Og25tNifNSs';
-const IS_IOS =
-  typeof navigator !== 'undefined' && /iPhone|iPad|iPod/i.test(navigator.userAgent);
+const BIC_AUDIO_SRC = '/bic-birthday.mp3';
 
 const BIC_COLORS = ['#006B68', '#00A896', '#F5A623', '#FFC20E', '#FFF3C4', '#FFFFFF'];
 
@@ -127,7 +123,7 @@ export default function BicPage({ wishesOnly = false }) {
   const [scene, setScene] = useState(wishesOnly ? 3 : 0);
   const [portalFlash, setPortalFlash] = useState(false);
   const [musicOn, setMusicOn] = useState(false);
-  const ytPlayerRef = useRef(null);
+  const audioRef = useRef(null);
   const userPausedRef = useRef(false);
   const [activePillarIdx, setActivePillarIdx] = useState(0);
 
@@ -208,20 +204,30 @@ export default function BicPage({ wishesOnly = false }) {
       fetchBicWishes().then((loaded) => setWishes(loaded));
     }, 8000);
 
-    // Unlock music on first user tap/click (uses native Web Audio on iOS to avoid fullscreen YouTube jump)
-    const unlockMusic = () => {
-      if (userPausedRef.current) return;
-      if (IS_IOS) {
-        startGalaAnthem();
-        setMusicOn(true);
-      } else {
-        ytPlayerRef.current?.play();
+    const tryPlayAudio = () => {
+      const el = audioRef.current;
+      if (!el || userPausedRef.current) return;
+      el.volume = 0.9;
+      const p = el.play();
+      if (p && typeof p.then === 'function') {
+        p.then(() => setMusicOn(true)).catch(() => {});
       }
     };
 
-    window.addEventListener('touchstart', unlockMusic, { once: true, passive: true });
-    window.addEventListener('click', unlockMusic, { once: true });
-    window.addEventListener('keydown', unlockMusic, { once: true });
+    // Attempt autoplay on mount; unlock cleanly on first touch/click on iOS/Zalo/Chrome
+    tryPlayAudio();
+
+    const unlockAudio = () => {
+      if (userPausedRef.current) return;
+      const el = audioRef.current;
+      if (el && el.paused) {
+        tryPlayAudio();
+      }
+    };
+
+    window.addEventListener('touchstart', unlockAudio, { passive: true });
+    window.addEventListener('click', unlockAudio);
+    window.addEventListener('keydown', unlockAudio);
 
     // Auto-start continuous fireworks immediately on load
     fireGrandVolley();
@@ -238,33 +244,26 @@ export default function BicPage({ wishesOnly = false }) {
       unsubscribeStream();
       window.clearInterval(wishRefreshTimer);
       window.clearInterval(fireworkTimer);
-      window.removeEventListener('touchstart', unlockMusic);
-      window.removeEventListener('click', unlockMusic);
-      window.removeEventListener('keydown', unlockMusic);
-      stopBirthdayMusic();
+      window.removeEventListener('touchstart', unlockAudio);
+      window.removeEventListener('click', unlockAudio);
+      window.removeEventListener('keydown', unlockAudio);
+      if (audioRef.current) {
+        audioRef.current.pause();
+      }
     };
   }, []);
 
-  const handlePlayingChange = useCallback((playing) => {
-    setMusicOn(playing);
-  }, []);
-
   const handleToggleMusic = () => {
-    if (IS_IOS) {
-      const playing = toggleGalaAnthem();
-      userPausedRef.current = !playing;
-      setMusicOn(playing);
-      return;
-    }
-
-    if (musicOn) {
+    const el = audioRef.current;
+    if (!el) return;
+    if (!el.paused) {
       userPausedRef.current = true;
-      ytPlayerRef.current?.pause();
+      el.pause();
       setMusicOn(false);
     } else {
       userPausedRef.current = false;
-      ytPlayerRef.current?.play();
-      setMusicOn(true);
+      el.volume = 0.9;
+      el.play().then(() => setMusicOn(true)).catch(() => {});
     }
   };
 
@@ -280,11 +279,10 @@ export default function BicPage({ wishesOnly = false }) {
 
   const handleStartCeremony = () => {
     userPausedRef.current = false;
-    if (IS_IOS) {
-      startGalaAnthem();
-      setMusicOn(true);
-    } else {
-      ytPlayerRef.current?.play();
+    const el = audioRef.current;
+    if (el && el.paused) {
+      el.volume = 0.9;
+      el.play().then(() => setMusicOn(true)).catch(() => {});
     }
     fireGrandVolley();
     triggerPortalTransition(1);
@@ -377,14 +375,16 @@ export default function BicPage({ wishesOnly = false }) {
 
   return (
     <div className="bic-viewport">
-      {/* Hidden Looping YouTube Background Music Player (Desktop / Android) */}
-      {!IS_IOS && (
-        <YouTubeMusicPlayer
-          ref={ytPlayerRef}
-          videoId={BIC_YOUTUBE_VIDEO_ID}
-          onPlayingChange={handlePlayingChange}
-        />
-      )}
+      {/* Native HTML5 Looping MP3 Player (Works smoothly on iPhone/Zalo/Android/Desktop without fullscreen jump!) */}
+      <audio
+        ref={audioRef}
+        src={BIC_AUDIO_SRC}
+        loop
+        preload="auto"
+        playsInline
+        onPlay={() => setMusicOn(true)}
+        onPause={() => setMusicOn(false)}
+      />
 
       {/* 60fps Live Gala Fireworks & Interactive Golden Stardust Canvas */}
       <GalaCanvas />
