@@ -42,12 +42,10 @@
   top: -15%;
   width: 48vw;
   height: 130vh;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 224, 130, 0.26) 0%,
-    rgba(255, 194, 14, 0.08) 45%,
-    transparent 85%
-  );
+  background: linear-gradient(180deg,
+      rgba(255, 224, 130, 0.26) 0%,
+      rgba(255, 194, 14, 0.08) 45%,
+      transparent 85%);
   filter: blur(20px);
   transform-origin: top center;
 }
@@ -80,7 +78,7 @@
   z-index: 0;
 }
 
-.bic-scene-opening > *:not(.bic-watermark-12) {
+.bic-scene-opening>*:not(.bic-watermark-12) {
   position: relative;
   z-index: 2;
 }
@@ -112,12 +110,10 @@
 .bic-vip-frame {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(
-    145deg,
-    rgba(2, 62, 58, 0.78) 0%,
-    rgba(1, 40, 38, 0.86) 60%,
-    rgba(2, 52, 48, 0.82) 100%
-  ) !important;
+  background: linear-gradient(145deg,
+      rgba(2, 62, 58, 0.78) 0%,
+      rgba(1, 40, 38, 0.86) 60%,
+      rgba(2, 52, 48, 0.82) 100%) !important;
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
   border: 2px solid rgba(255, 214, 102, 0.65) !important;
@@ -135,12 +131,10 @@
   left: -130%;
   width: 65%;
   height: 100%;
-  background: linear-gradient(
-    105deg,
-    transparent 20%,
-    rgba(255, 224, 130, 0.12) 50%,
-    transparent 80%
-  );
+  background: linear-gradient(105deg,
+      transparent 20%,
+      rgba(255, 224, 130, 0.12) 50%,
+      transparent 80%);
   pointer-events: none;
   animation: bicCardSheen 6s ease-in-out infinite;
 }
@@ -155,27 +149,48 @@
   z-index: 3;
 }
 
-.vc-tl { top: 10px; left: 10px; border-width: 3px 0 0 3px; border-top-left-radius: 6px; }
-.vc-tr { top: 10px; right: 10px; border-width: 3px 3px 0 0; border-top-right-radius: 6px; }
-.vc-bl { bottom: 10px; left: 10px; border-width: 0 0 3px 3px; border-bottom-left-radius: 6px; }
-.vc-br { bottom: 10px; right: 10px; border-width: 0 3px 3px 0; border-bottom-right-radius: 6px; }
+.vc-tl {
+  top: 10px;
+  left: 10px;
+  border-width: 3px 0 0 3px;
+  border-top-left-radius: 6px;
+}
+
+.vc-tr {
+  top: 10px;
+  right: 10px;
+  border-width: 3px 3px 0 0;
+  border-top-right-radius: 6px;
+}
+
+.vc-bl {
+  bottom: 10px;
+  left: 10px;
+  border-width: 0 0 3px 3px;
+  border-bottom-left-radius: 6px;
+}
+
+.vc-br {
+  bottom: 10px;
+  right: 10px;
+  border-width: 0 3px 3px 0;
+  border-bottom-right-radius: 6px;
+}
 
 .bic-bg-rays {
   position: absolute;
   inset: -25%;
   pointer-events: none;
-  background: conic-gradient(
-    from 0deg at 50% 50%,
-    transparent 0deg,
-    rgba(255, 194, 14, 0.08) 22deg,
-    transparent 48deg,
-    rgba(255, 255, 255, 0.06) 92deg,
-    transparent 128deg,
-    rgba(255, 194, 14, 0.08) 195deg,
-    transparent 238deg,
-    rgba(255, 255, 255, 0.06) 298deg,
-    transparent 360deg
-  );
+  background: conic-gradient(from 0deg at 50% 50%,
+      transparent 0deg,
+      rgba(255, 194, 14, 0.08) 22deg,
+      transparent 48deg,
+      rgba(255, 255, 255, 0.06) 92deg,
+      transparent 128deg,
+      rgba(255, 194, 14, 0.08) 195deg,
+      transparent 238deg,
+      rgba(255, 255, 255, 0.06) 298deg,
+      transparent 360deg);
   animation: bicRaySpin 40s linear infinite;
 }
 
@@ -209,14 +224,69 @@
   animation: bicBokehRise linear infinite;
 }
 
-.b1 { left: 8%; width: 22px; height: 22px; animation-duration: 9s; animation-delay: 0s; }
-.b2 { left: 20%; width: 14px; height: 14px; animation-duration: 7s; animation-delay: 1.5s; }
-.b3 { left: 34%; width: 28px; height: 28px; animation-duration: 11s; animation-delay: 3s; }
-.b4 { left: 49%; width: 18px; height: 18px; animation-duration: 8s; animation-delay: 0.8s; }
-.b5 { left: 63%; width: 24px; height: 24px; animation-duration: 10s; animation-delay: 2.2s; }
-.b6 { left: 76%; width: 16px; height: 16px; animation-duration: 7.5s; animation-delay: 4s; }
-.b7 { left: 87%; width: 26px; height: 26px; animation-duration: 12s; animation-delay: 1s; }
-.b8 { left: 94%; width: 14px; height: 14px; animation-duration: 8.5s; animation-delay: 3.4s; }
+.b1 {
+  left: 8%;
+  width: 22px;
+  height: 22px;
+  animation-duration: 9s;
+  animation-delay: 0s;
+}
+
+.b2 {
+  left: 20%;
+  width: 14px;
+  height: 14px;
+  animation-duration: 7s;
+  animation-delay: 1.5s;
+}
+
+.b3 {
+  left: 34%;
+  width: 28px;
+  height: 28px;
+  animation-duration: 11s;
+  animation-delay: 3s;
+}
+
+.b4 {
+  left: 49%;
+  width: 18px;
+  height: 18px;
+  animation-duration: 8s;
+  animation-delay: 0.8s;
+}
+
+.b5 {
+  left: 63%;
+  width: 24px;
+  height: 24px;
+  animation-duration: 10s;
+  animation-delay: 2.2s;
+}
+
+.b6 {
+  left: 76%;
+  width: 16px;
+  height: 16px;
+  animation-duration: 7.5s;
+  animation-delay: 4s;
+}
+
+.b7 {
+  left: 87%;
+  width: 26px;
+  height: 26px;
+  animation-duration: 12s;
+  animation-delay: 1s;
+}
+
+.b8 {
+  left: 94%;
+  width: 14px;
+  height: 14px;
+  animation-duration: 8.5s;
+  animation-delay: 3.4s;
+}
 
 /* =========================================================
    TOP EXECUTIVE BAR
@@ -414,11 +484,9 @@
   gap: 6px;
   padding: 5px 22px 6px;
   border-radius: 999px;
-  background: linear-gradient(
-    135deg,
-    rgba(0, 74, 70, 0.92) 0%,
-    rgba(1, 46, 44, 0.96) 100%
-  );
+  background: linear-gradient(135deg,
+      rgba(0, 74, 70, 0.92) 0%,
+      rgba(1, 46, 44, 0.96) 100%);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border: 1.5px solid rgba(255, 224, 130, 0.8);
@@ -484,14 +552,12 @@
 }
 
 .bic-gold-shimmer {
-  background: linear-gradient(
-    110deg,
-    #f5a623 0%,
-    #fff3c4 28%,
-    #ffc20e 52%,
-    #fffbeb 72%,
-    #f5a623 100%
-  );
+  background: linear-gradient(110deg,
+      #f5a623 0%,
+      #fff3c4 28%,
+      #ffc20e 52%,
+      #fffbeb 72%,
+      #f5a623 100%);
   background-size: 220% auto;
   -webkit-background-clip: text;
   background-clip: text;
@@ -679,17 +745,49 @@
   box-shadow: 0 0 28px rgba(255, 194, 14, 0.7);
 }
 
-.pos-top { top: 0; left: 50%; transform: translateX(-50%); }
-.pos-top:hover, .pos-top.active { transform: translateX(-50%) scale(1.07); }
+.pos-top {
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+}
 
-.pos-bottom { bottom: 0; left: 50%; transform: translateX(-50%); }
-.pos-bottom:hover, .pos-bottom.active { transform: translateX(-50%) scale(1.07); }
+.pos-top:hover,
+.pos-top.active {
+  transform: translateX(-50%) scale(1.07);
+}
 
-.pos-left { left: -6px; top: 50%; transform: translateY(-50%); }
-.pos-left:hover, .pos-left.active { transform: translateY(-50%) scale(1.07); }
+.pos-bottom {
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+}
 
-.pos-right { right: -6px; top: 50%; transform: translateY(-50%); }
-.pos-right:hover, .pos-right.active { transform: translateY(-50%) scale(1.07); }
+.pos-bottom:hover,
+.pos-bottom.active {
+  transform: translateX(-50%) scale(1.07);
+}
+
+.pos-left {
+  left: -6px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.pos-left:hover,
+.pos-left.active {
+  transform: translateY(-50%) scale(1.07);
+}
+
+.pos-right {
+  right: -6px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.pos-right:hover,
+.pos-right.active {
+  transform: translateY(-50%) scale(1.07);
+}
 
 .bic-mission-card {
   background: rgba(255, 255, 255, 0.96);
@@ -1154,6 +1252,7 @@
     filter: blur(6px);
     transform: perspective(1000px) scale(0.92) translateY(18px) rotateX(4deg);
   }
+
   to {
     opacity: 1;
     filter: blur(0);
@@ -1162,13 +1261,23 @@
 }
 
 @keyframes bicRaySpin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @keyframes bicOrbitSpin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @keyframes bicPulseRing {
@@ -1176,6 +1285,7 @@
     transform: scale(0.92);
     opacity: 0.75;
   }
+
   100% {
     transform: scale(1.38);
     opacity: 0;
@@ -1189,8 +1299,14 @@
 }
 
 @keyframes bicLightSweep {
-  0% { left: -120%; }
-  45%, 100% { left: 140%; }
+  0% {
+    left: -120%;
+  }
+
+  45%,
+  100% {
+    left: 140%;
+  }
 }
 
 /* =========================================================
@@ -1244,12 +1360,10 @@
   width: 224px;
   height: 224px;
   border-radius: 50%;
-  background: radial-gradient(
-    circle at 38% 28%,
-    rgba(255, 243, 196, 0.28) 0%,
-    rgba(0, 128, 120, 0.55) 48%,
-    rgba(0, 56, 53, 0.85) 100%
-  );
+  background: radial-gradient(circle at 38% 28%,
+      rgba(255, 243, 196, 0.28) 0%,
+      rgba(0, 128, 120, 0.55) 48%,
+      rgba(0, 56, 53, 0.85) 100%);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
   border: 1.5px solid rgba(255, 224, 130, 0.65);
@@ -1298,13 +1412,11 @@
   font-size: 92px;
   font-weight: 700;
   line-height: 0.88;
-  background: linear-gradient(
-    135deg,
-    #fffbeb 0%,
-    #ffe082 35%,
-    #ffc20e 65%,
-    #fff3c4 100%
-  );
+  background: linear-gradient(135deg,
+      #fffbeb 0%,
+      #ffe082 35%,
+      #ffc20e 65%,
+      #fff3c4 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -1322,13 +1434,16 @@
 }
 
 @keyframes softOrbBreathe {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: translateY(0) scale(1);
     box-shadow:
       0 0 38px rgba(255, 194, 14, 0.32),
       0 0 80px rgba(45, 212, 191, 0.22),
       inset 0 0 32px rgba(255, 224, 130, 0.22);
   }
+
   50% {
     transform: translateY(-6px) scale(1.025);
     box-shadow:
@@ -1473,6 +1588,7 @@
   color: #e6fffa;
   display: -webkit-box;
   -webkit-line-clamp: 3;
+  line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
@@ -1588,13 +1704,25 @@
 }
 
 @keyframes wishFloat {
-  0%, 100% { transform: translate(-50%, -50%); }
-  50% { transform: translate(-50%, calc(-50% - 7px)); }
+
+  0%,
+  100% {
+    transform: translate(-50%, -50%);
+  }
+
+  50% {
+    transform: translate(-50%, calc(-50% - 7px));
+  }
 }
 
 @keyframes bicFadeSimple {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
 }
 
 /* Cinematic Golden Light-Portal Transition */
@@ -1603,13 +1731,11 @@
   inset: 0;
   z-index: 40;
   pointer-events: none;
-  background: radial-gradient(
-    circle at 50% 50%,
-    rgba(255, 248, 220, 0.92) 0%,
-    rgba(255, 194, 14, 0.52) 34%,
-    rgba(0, 107, 104, 0.25) 68%,
-    transparent 100%
-  );
+  background: radial-gradient(circle at 50% 50%,
+      rgba(255, 248, 220, 0.92) 0%,
+      rgba(255, 194, 14, 0.52) 34%,
+      rgba(0, 107, 104, 0.25) 68%,
+      transparent 100%);
   animation: bicPortalBurst 0.62s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
@@ -1623,12 +1749,10 @@
   z-index: 1;
   pointer-events: none;
   border-radius: 50%;
-  background: radial-gradient(
-    ellipse at center,
-    rgba(255, 194, 14, 0.26) 0%,
-    rgba(0, 168, 150, 0.16) 45%,
-    transparent 75%
-  );
+  background: radial-gradient(ellipse at center,
+      rgba(255, 194, 14, 0.26) 0%,
+      rgba(0, 168, 150, 0.16) 45%,
+      transparent 75%);
   border-top: 1.5px solid rgba(255, 224, 130, 0.28);
   filter: blur(2px);
 }
@@ -1658,10 +1782,12 @@
     opacity: 0;
     transform: scale(0.35);
   }
+
   35% {
     opacity: 1;
     transform: scale(1.15);
   }
+
   100% {
     opacity: 0;
     transform: scale(1.65);
@@ -1669,31 +1795,62 @@
 }
 
 @keyframes galaRingSpinA {
-  from { transform: rotateX(68deg) rotateY(22deg) rotateZ(0deg); }
-  to { transform: rotateX(68deg) rotateY(22deg) rotateZ(360deg); }
+  from {
+    transform: rotateX(68deg) rotateY(22deg) rotateZ(0deg);
+  }
+
+  to {
+    transform: rotateX(68deg) rotateY(22deg) rotateZ(360deg);
+  }
 }
 
 @keyframes galaRingSpinB {
-  from { transform: rotateX(68deg) rotateY(-24deg) rotateZ(360deg); }
-  to { transform: rotateX(68deg) rotateY(-24deg) rotateZ(0deg); }
+  from {
+    transform: rotateX(68deg) rotateY(-24deg) rotateZ(360deg);
+  }
+
+  to {
+    transform: rotateX(68deg) rotateY(-24deg) rotateZ(0deg);
+  }
 }
 
 @keyframes bicSpotlightLeft {
-  0% { transform: rotate(-28deg); opacity: 0.65; }
-  100% { transform: rotate(-12deg); opacity: 1; }
+  0% {
+    transform: rotate(-28deg);
+    opacity: 0.65;
+  }
+
+  100% {
+    transform: rotate(-12deg);
+    opacity: 1;
+  }
 }
 
 @keyframes bicSpotlightRight {
-  0% { transform: rotate(28deg); opacity: 0.65; }
-  100% { transform: rotate(12deg); opacity: 1; }
+  0% {
+    transform: rotate(28deg);
+    opacity: 0.65;
+  }
+
+  100% {
+    transform: rotate(12deg);
+    opacity: 1;
+  }
 }
 
 @keyframes bicCardSheen {
-  0% { left: -130%; }
-  35%, 100% { left: 150%; }
+  0% {
+    left: -130%;
+  }
+
+  35%,
+  100% {
+    left: 150%;
+  }
 }
 
 @media (min-width: 960px) {
+
   .bic-mission-tagline,
   .bic-celebrate-heading h2 {
     white-space: nowrap;
@@ -1705,12 +1862,15 @@
     transform: translateY(0) scale(0.8);
     opacity: 0;
   }
+
   18% {
     opacity: 0.85;
   }
+
   82% {
     opacity: 0.6;
   }
+
   100% {
     transform: translateY(-110vh) scale(1.25);
     opacity: 0;
@@ -2043,6 +2203,7 @@
     font-size: 11px;
     line-height: 1.38;
     -webkit-line-clamp: 2;
+    line-clamp: 2;
   }
 
   .constellation-actions {
