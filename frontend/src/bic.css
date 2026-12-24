@@ -536,10 +536,11 @@
 .bic-mission-tagline {
   margin: 0 0 10px;
   font-family: 'Playfair Display', serif;
-  font-size: clamp(21px, 2.5vw, 27px);
+  font-size: clamp(20px, 2.3vw, 25px);
   font-weight: 700;
   color: #005956;
-  line-height: 1.32;
+  line-height: 1.35;
+  text-wrap: balance;
 }
 
 .bic-mission-desc {
@@ -547,6 +548,7 @@
   font-size: 15px;
   line-height: 1.75;
   color: #334155;
+  text-wrap: pretty;
 }
 
 .bic-mission-motto {
@@ -652,10 +654,11 @@
 .bic-celebrate-heading h2 {
   margin: 0;
   font-family: 'Playfair Display', serif;
-  font-size: clamp(24px, 3.2vw, 35px);
+  font-size: clamp(23px, 3vw, 33px);
   color: #005956;
   font-weight: 800;
-  line-height: 1.22;
+  line-height: 1.24;
+  text-wrap: balance;
 }
 
 .bic-celebrate-message {
@@ -666,6 +669,7 @@
   line-height: 1.78;
   color: #334155;
   margin-bottom: 24px;
+  text-wrap: pretty;
 }
 
 .bic-celebrate-message p {

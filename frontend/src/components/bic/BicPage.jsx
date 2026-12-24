@@ -35,7 +35,7 @@ const MISSION_PILLARS = [
     short: 'Bảo Vệ',
     position: 'top',
     icon: ShieldCheck,
-    tagline: 'Lá chắn tài chính an tâm cho mọi gia đình & doanh nghiệp',
+    tagline: 'Lá chắn tài chính an tâm cho mọi gia\u00A0đình & doanh\u00A0nghiệp',
     detail:
       'Suốt 12 năm qua, BIC Cửu Long kiên định sứ mệnh bảo vệ tài sản, sức khỏe và tương lai khách hàng bằng các giải pháp bảo hiểm toàn diện, minh bạch và kịp thời.',
   },
@@ -401,7 +401,11 @@ export default function BicPage() {
                 </div>
                 <div className="bic-celebrate-heading">
                   <span className="bic-kicker-dark">NGÀY THÀNH LẬP 01/01 • KHAI XUÂN RỰC RỠ</span>
-                  <h2>Chúc Mừng Sinh Nhật Công Ty Bảo Hiểm BIDV Cửu Long!</h2>
+                  <h2>
+                    Chúc Mừng Sinh Nhật
+                    <br />
+                    Công Ty Bảo Hiểm BIDV Cửu&nbsp;Long!
+                  </h2>
                 </div>
               </div>
 
