@@ -1283,8 +1283,72 @@
   color: #f0fdfa;
   font-family: inherit;
   cursor: pointer;
-  animation: wishFloat 4.2s ease-in-out var(--float-delay, 0s) infinite;
-  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+  will-change: left, top;
+  transition: border-color 0.22s ease, box-shadow 0.22s ease, transform 0.22s ease;
+}
+
+.orbit-wish-card.is-mine {
+  border-color: #fff3c4;
+  box-shadow:
+    0 14px 32px rgba(0, 18, 17, 0.5),
+    0 0 24px rgba(255, 194, 14, 0.35);
+}
+
+.mine-pill {
+  margin-left: auto;
+  flex-shrink: 0;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(255, 194, 14, 0.22);
+  border: 1px solid rgba(255, 224, 130, 0.5);
+  color: #fff3c4;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.bic-owner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.modal-owner-bar {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px dashed rgba(255, 224, 130, 0.32);
+  justify-content: flex-end;
+}
+
+.bic-owner-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 224, 130, 0.45);
+  background: rgba(255, 194, 14, 0.14);
+  color: #ffe082;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.18s ease, transform 0.18s ease;
+}
+
+.bic-owner-btn:hover {
+  background: rgba(255, 194, 14, 0.26);
+  transform: translateY(-1px);
+}
+
+.bic-owner-btn.danger {
+  border-color: rgba(251, 113, 133, 0.5);
+  background: rgba(244, 63, 94, 0.16);
+  color: #fda4af;
+}
+
+.bic-owner-btn.danger:hover {
+  background: rgba(244, 63, 94, 0.28);
 }
 
 .orbit-wish-card:hover {

@@ -6,18 +6,27 @@ import {
   ChevronRight,
   HeartHandshake,
   List,
+  Pencil,
   Plus,
   RotateCcw,
   Send,
   ShieldCheck,
   Sparkles,
   Star,
+  Trash2,
   TrendingUp,
   Volume2,
   VolumeX,
   X,
 } from 'lucide-react';
-import { fetchBicWishes, submitBicWish, subscribeBicWishes } from '../../utils/bicApi';
+import {
+  deleteBicWish,
+  fetchBicWishes,
+  isMyWish,
+  submitBicWish,
+  subscribeBicWishes,
+  updateBicWish,
+} from '../../utils/bicApi';
 import GalaCanvas from './GalaCanvas';
 import YouTubeMusicPlayer from './YouTubeMusicPlayer';
 import logoHorizontal from '../../assets/bic-logo-horizontal.png';
@@ -110,19 +119,7 @@ function fireSkySparkle(side) {
   });
 }
 
-// 8 collision-free golden constellation coordinates around the central "12"
-const ORBIT_SLOTS = [
-  { left: '16%', top: '19%' },
-  { left: '50%', top: '10%' },
-  { left: '84%', top: '19%' },
-  { left: '86%', top: '50%' },
-  { left: '84%', top: '81%' },
-  { left: '50%', top: '90%' },
-  { left: '16%', top: '81%' },
-  { left: '14%', top: '50%' },
-];
-
-const SLOTS_PER_WAVE = ORBIT_SLOTS.length;
+const SLOTS_PER_WAVE = 8;
 
 export default function BicPage({ wishesOnly = false }) {
   const [scene, setScene] = useState(wishesOnly ? 3 : 0);
@@ -132,11 +129,13 @@ export default function BicPage({ wishesOnly = false }) {
   const userPausedRef = useRef(false);
   const [activePillarIdx, setActivePillarIdx] = useState(0);
 
-  // Scene 3: Constellation of Wishes around "12" (zero overlap even with 100+ wishes)
+  // Scene 3: Orbiting Constellation of Wishes around "12"
   const [wishes, setWishes] = useState([]);
   const [waveIndex, setWaveIndex] = useState(0);
+  const [orbitDeg, setOrbitDeg] = useState(0);
   const [hoverPaused, setHoverPaused] = useState(false);
   const [wishModalOpen, setWishModalOpen] = useState(false);
+  const [editingWish, setEditingWish] = useState(null);
   const [allListOpen, setAllListOpen] = useState(false);
   const [selectedWish, setSelectedWish] = useState(null);
   const [author, setAuthor] = useState('');
@@ -152,14 +151,31 @@ export default function BicPage({ wishesOnly = false }) {
     safeWave * SLOTS_PER_WAVE + SLOTS_PER_WAVE
   );
 
-  // Auto-cycle waves every 7 seconds when there are > 8 wishes (handles 40–100+ wishes cleanly)
+  // Smooth continuous orbital rotation around the "12" centerpiece (pauses on hover/modal)
+  useEffect(() => {
+    if (scene !== 3 || hoverPaused || wishModalOpen || allListOpen || selectedWish) {
+      return undefined;
+    }
+    let rafId = 0;
+    let lastTime = performance.now();
+    const animateOrbit = (now) => {
+      const dt = (now - lastTime) / 1000;
+      lastTime = now;
+      setOrbitDeg((prev) => (prev + dt * 9.5) % 360);
+      rafId = requestAnimationFrame(animateOrbit);
+    };
+    rafId = requestAnimationFrame(animateOrbit);
+    return () => cancelAnimationFrame(rafId);
+  }, [scene, hoverPaused, wishModalOpen, allListOpen, selectedWish]);
+
+  // Auto-cycle waves every 9 seconds when there are > 8 wishes (handles 40–100+ wishes cleanly)
   useEffect(() => {
     if (scene !== 3 || totalWaves <= 1 || hoverPaused || wishModalOpen || allListOpen || selectedWish) {
       return undefined;
     }
     const timer = window.setInterval(() => {
       setWaveIndex((w) => (w + 1) % totalWaves);
-    }, 7000);
+    }, 9000);
     return () => window.clearInterval(timer);
   }, [scene, totalWaves, hoverPaused, wishModalOpen, allListOpen, selectedWish]);
 
@@ -167,14 +183,22 @@ export default function BicPage({ wishesOnly = false }) {
     document.title = 'Chúc Mừng Sinh Nhật 12 Năm — BIC Cửu Long (01/01)';
     fetchBicWishes().then((loaded) => setWishes(loaded));
 
-    // Real-time SSE stream: instantly shows any wish submitted from any phone/laptop
-    const unsubscribeStream = subscribeBicWishes((incomingWish) => {
-      setWishes((prev) => {
-        if (prev.some((w) => w.id === incomingWish.id)) return prev;
-        return [incomingWish, ...prev];
-      });
-      setWaveIndex(0);
-      fireSkySparkle(Math.floor(Math.random() * 2));
+    // Real-time SSE stream: instantly handles create, update, and delete from any phone/laptop
+    const unsubscribeStream = subscribeBicWishes((evt) => {
+      if (evt.action === 'create' && evt.wish) {
+        setWishes((prev) => {
+          if (prev.some((w) => w.id === evt.wish.id)) return prev;
+          return [evt.wish, ...prev];
+        });
+        setWaveIndex(0);
+        fireSkySparkle(Math.floor(Math.random() * 2));
+      } else if (evt.action === 'update' && evt.wish) {
+        setWishes((prev) => prev.map((w) => (w.id === evt.wish.id ? evt.wish : w)));
+        setSelectedWish((curr) => (curr && curr.id === evt.wish.id ? evt.wish : curr));
+      } else if (evt.action === 'delete' && evt.id) {
+        setWishes((prev) => prev.filter((w) => w.id !== evt.id));
+        setSelectedWish((curr) => (curr && curr.id === evt.id ? null : curr));
+      }
     });
 
     // Safety-net sync every 8 seconds across all devices
@@ -258,6 +282,38 @@ export default function BicPage({ wishesOnly = false }) {
     setActivePillarIdx(idx);
   };
 
+  const openCreateModal = () => {
+    setEditingWish(null);
+    setWishText('');
+    setWishModalOpen(true);
+  };
+
+  const openEditModal = (item) => {
+    setSelectedWish(null);
+    setAllListOpen(false);
+    setEditingWish(item);
+    setAuthor(item.author || '');
+    setRole(item.role === 'BIC Cửu Long' ? '' : item.role || '');
+    setWishText(item.text || '');
+    setWishModalOpen(true);
+  };
+
+  const handleDeleteWish = async (item) => {
+    if (!item || submitting) return;
+    setSubmitting(true);
+    setFeedback('');
+    try {
+      const { all } = await deleteBicWish(item.id);
+      setWishes(all);
+      setSelectedWish((curr) => (curr && curr.id === item.id ? null : curr));
+      setFeedback('Đã xóa lời chúc của bạn!');
+    } catch (err) {
+      setFeedback(err.message || 'Không thể xóa lời chúc!');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   const handleSubmitWish = async (e) => {
     e.preventDefault();
     if (!wishText.trim() || submitting) return;
@@ -265,17 +321,30 @@ export default function BicPage({ wishesOnly = false }) {
     setSubmitting(true);
     setFeedback('');
     try {
-      const { all } = await submitBicWish({
-        author,
-        role,
-        text: wishText,
-      });
-      setWishes(all);
-      setWaveIndex(0);
-      setWishText('');
-      setWishModalOpen(false);
-      setFeedback('Lời chúc của bạn đã tỏa sáng quanh số 12 BIC Cửu Long! ✨');
-      fireGrandVolley();
+      if (editingWish) {
+        const { all } = await updateBicWish(editingWish.id, {
+          author,
+          role,
+          text: wishText,
+        });
+        setWishes(all);
+        setEditingWish(null);
+        setWishText('');
+        setWishModalOpen(false);
+        setFeedback('Đã cập nhật lời chúc của bạn thành công! ✨');
+      } else {
+        const { all } = await submitBicWish({
+          author,
+          role,
+          text: wishText,
+        });
+        setWishes(all);
+        setWaveIndex(0);
+        setWishText('');
+        setWishModalOpen(false);
+        setFeedback('Đã gửi lời chúc & điều ước thành công! ✨');
+        fireGrandVolley();
+      }
     } catch (err) {
       setFeedback(err.message || 'Vui lòng thử gửi lại!');
     } finally {
@@ -509,33 +578,29 @@ export default function BicPage({ wishesOnly = false }) {
                 <span className="c12-label">NĂM • 01/01</span>
               </div>
 
-              {/* Up to 8 Non-Overlapping Wishes Gathered Around the Number 12 (Auto-Cycles for 40–100+ Wishes) */}
+              {/* Up to 8 Non-Overlapping Wishes Smoothly Orbiting Around the Number 12 */}
               <div
                 className="constellation-wishes-layer"
                 onMouseEnter={() => setHoverPaused(true)}
                 onMouseLeave={() => setHoverPaused(false)}
               >
                 {visibleOrbitWishes.map((item, idx) => {
-                  const slot =
-                    visibleOrbitWishes.length === 2
-                      ? idx === 0
-                        ? ORBIT_SLOTS[7]
-                        : ORBIT_SLOTS[3]
-                      : visibleOrbitWishes.length === 3
-                        ? [ORBIT_SLOTS[1], ORBIT_SLOTS[4], ORBIT_SLOTS[6]][idx]
-                        : visibleOrbitWishes.length === 4
-                          ? [ORBIT_SLOTS[0], ORBIT_SLOTS[2], ORBIT_SLOTS[4], ORBIT_SLOTS[6]][idx]
-                          : ORBIT_SLOTS[idx % SLOTS_PER_WAVE];
+                  const count = Math.max(visibleOrbitWishes.length, 1);
+                  const baseAngle = (360 / count) * idx;
+                  const rad = ((baseAngle + orbitDeg) * Math.PI) / 180;
+                  const rx = count <= 3 ? 33 : 36;
+                  const ry = count <= 3 ? 32 : 36;
+                  const leftPct = 50 + Math.cos(rad) * rx;
+                  const topPct = 50 + Math.sin(rad) * ry;
 
                   return (
                     <button
                       key={`${safeWave}-${item.id}`}
                       type="button"
-                      className="orbit-wish-card"
+                      className={`orbit-wish-card ${isMyWish(item) ? 'is-mine' : ''}`}
                       style={{
-                        '--left-pos': slot.left,
-                        '--top-pos': slot.top,
-                        '--float-delay': `${(idx % 5) * 0.55}s`,
+                        '--left-pos': `${leftPct}%`,
+                        '--top-pos': `${topPct}%`,
                       }}
                       onClick={() => {
                         setSelectedWish(item);
@@ -544,6 +609,7 @@ export default function BicPage({ wishesOnly = false }) {
                       <div className="orbit-wish-head">
                         <span className="bic-author-dot" aria-hidden="true" />
                         <span className="orbit-wish-author">{item.author}</span>
+                        {isMyWish(item) && <span className="mine-pill">Của bạn</span>}
                       </div>
                       <p className="orbit-wish-preview">“{item.text}”</p>
                     </button>
@@ -594,10 +660,10 @@ export default function BicPage({ wishesOnly = false }) {
               <button
                 type="button"
                 className="bic-btn-ceremony bic-btn-add-wish"
-                onClick={() => setWishModalOpen(true)}
+                onClick={openCreateModal}
               >
                 <Plus size={18} />
-                <span>Gửi Lời Chúc &amp; Điều Ước Quanh Số 12</span>
+                <span>Gửi Lời Chúc &amp; Điều Ước</span>
               </button>
 
               <button
@@ -667,6 +733,26 @@ export default function BicPage({ wishesOnly = false }) {
                           {item.role && <span className="bic-author-role">• {item.role}</span>}
                         </div>
                         <p className="bic-card-text">“{item.text}”</p>
+                        {isMyWish(item) && (
+                          <div className="bic-owner-actions">
+                            <button
+                              type="button"
+                              className="bic-owner-btn"
+                              onClick={() => openEditModal(item)}
+                            >
+                              <Pencil size={13} />
+                              <span>Sửa</span>
+                            </button>
+                            <button
+                              type="button"
+                              className="bic-owner-btn danger"
+                              onClick={() => handleDeleteWish(item)}
+                            >
+                              <Trash2 size={13} />
+                              <span>Xóa</span>
+                            </button>
+                          </div>
+                        )}
                       </article>
                     ))}
                   </div>
@@ -674,13 +760,16 @@ export default function BicPage({ wishesOnly = false }) {
               </div>
             )}
 
-            {/* Modal: Add New Wish */}
+            {/* Modal: Add or Edit Wish */}
             {wishModalOpen && (
               <div
                 className="bic-modal-backdrop"
                 role="dialog"
                 aria-modal="true"
-                onClick={() => setWishModalOpen(false)}
+                onClick={() => {
+                  setWishModalOpen(false);
+                  setEditingWish(null);
+                }}
               >
                 <div
                   className="bic-modal-card bic-vip-frame"
@@ -697,16 +786,21 @@ export default function BicPage({ wishesOnly = false }) {
                         <Sparkles size={18} />
                       </div>
                       <div>
-                        <h3 className="bic-panel-title">Gửi Lời Chúc &amp; Điều Ước</h3>
+                        <h3 className="bic-panel-title">
+                          {editingWish ? 'Cập Nhật Lời Chúc & Điều Ước' : 'Gửi Lời Chúc & Điều Ước'}
+                        </h3>
                         <p className="bic-panel-sub">
-                          Lời chúc của bạn sẽ tỏa sáng ngay quanh số 12 BIC Cửu Long!
+                          Gửi gắm lời chúc mừng 12 năm BIC Cửu Long &amp; điều ước năm mới 01/01
                         </p>
                       </div>
                     </div>
                     <button
                       type="button"
                       className="bic-modal-close"
-                      onClick={() => setWishModalOpen(false)}
+                      onClick={() => {
+                        setWishModalOpen(false);
+                        setEditingWish(null);
+                      }}
                       aria-label="Đóng"
                     >
                       <X size={18} />
@@ -751,7 +845,13 @@ export default function BicPage({ wishesOnly = false }) {
                         disabled={submitting || !wishText.trim()}
                       >
                         <Send size={15} />
-                        <span>{submitting ? 'Đang gửi...' : 'Gửi Quanh Số 12 ✨'}</span>
+                        <span>
+                          {submitting
+                            ? 'Đang lưu...'
+                            : editingWish
+                              ? 'Lưu Thay Đổi ✨'
+                              : 'Gửi Lời Chúc ✨'}
+                        </span>
                       </button>
                     </div>
                   </form>
@@ -759,7 +859,7 @@ export default function BicPage({ wishesOnly = false }) {
               </div>
             )}
 
-            {/* Modal: Read Full Wish */}
+            {/* Modal: Read Full Wish (+ Edit / Delete for Owner) */}
             {selectedWish && (
               <div
                 className="bic-modal-backdrop"
@@ -795,6 +895,27 @@ export default function BicPage({ wishesOnly = false }) {
                   </div>
 
                   <p className="bic-selected-wish-full">“{selectedWish.text}”</p>
+
+                  {isMyWish(selectedWish) && (
+                    <div className="bic-owner-actions modal-owner-bar">
+                      <button
+                        type="button"
+                        className="bic-owner-btn"
+                        onClick={() => openEditModal(selectedWish)}
+                      >
+                        <Pencil size={14} />
+                        <span>Chỉnh sửa lời chúc</span>
+                      </button>
+                      <button
+                        type="button"
+                        className="bic-owner-btn danger"
+                        onClick={() => handleDeleteWish(selectedWish)}
+                      >
+                        <Trash2 size={14} />
+                        <span>Xóa lời chúc</span>
+                      </button>
+                    </div>
+                  )}
                 </div>
               </div>
             )}

@@ -177,7 +177,7 @@ app.MapPost("/api/messi/wishes", async (CreateWishRequest request) =>
     return Results.Created($"/api/messi/wishes/{newWish.Id}", newWish);
 });
 
-var bicSubscribers = new ConcurrentDictionary<Guid, Channel<BicWishItem>>();
+var bicSubscribers = new ConcurrentDictionary<Guid, Channel<BicWishEvent>>();
 
 async Task<List<BicWishItem>> ReadBicWishesAsync()
 {
@@ -201,6 +201,14 @@ async Task SaveBicWishesAsync(List<BicWishItem> wishes)
     await File.WriteAllTextAsync(bicWishesFilePath, json);
 }
 
+void BroadcastBicEvent(BicWishEvent evt)
+{
+    foreach (var sub in bicSubscribers.Values)
+    {
+        sub.Writer.TryWrite(evt);
+    }
+}
+
 app.MapGet("/api/bic/wishes", async () =>
 {
     await fileLock.WaitAsync();
@@ -222,7 +230,7 @@ app.MapGet("/api/bic/wishes/stream", async (HttpContext ctx, CancellationToken c
     ctx.Response.Headers.Connection = "keep-alive";
 
     var subId = Guid.NewGuid();
-    var channel = Channel.CreateUnbounded<BicWishItem>();
+    var channel = Channel.CreateUnbounded<BicWishEvent>();
     bicSubscribers[subId] = channel;
 
     try
@@ -230,9 +238,9 @@ app.MapGet("/api/bic/wishes/stream", async (HttpContext ctx, CancellationToken c
         await ctx.Response.WriteAsync(": connected\n\n", ct);
         await ctx.Response.Body.FlushAsync(ct);
 
-        await foreach (var wish in channel.Reader.ReadAllAsync(ct))
+        await foreach (var evt in channel.Reader.ReadAllAsync(ct))
         {
-            var payload = JsonSerializer.Serialize(wish, jsonOptions);
+            var payload = JsonSerializer.Serialize(evt, jsonOptions);
             await ctx.Response.WriteAsync($"data: {payload}\n\n", ct);
             await ctx.Response.Body.FlushAsync(ct);
         }
@@ -266,6 +274,7 @@ app.MapPost("/api/bic/wishes", async (CreateBicWishRequest request) =>
         Author: string.IsNullOrWhiteSpace(request.Author) ? "Thành viên BIC Cửu Long" : request.Author.Trim(),
         Role: string.IsNullOrWhiteSpace(request.Role) ? "BIC Cửu Long" : request.Role.Trim(),
         Text: trimmed,
+        OwnerId: string.IsNullOrWhiteSpace(request.OwnerId) ? null : request.OwnerId.Trim(),
         CreatedAt: DateTimeOffset.UtcNow
     );
 
@@ -281,13 +290,88 @@ app.MapPost("/api/bic/wishes", async (CreateBicWishRequest request) =>
         fileLock.Release();
     }
 
-    // Broadcast immediately to all live connected screens (real-time sync!)
-    foreach (var sub in bicSubscribers.Values)
+    BroadcastBicEvent(new BicWishEvent("create", newWish, newWish.Id));
+    return Results.Created($"/api/bic/wishes/{newWish.Id}", newWish);
+});
+
+app.MapPut("/api/bic/wishes/{id}", async (string id, UpdateBicWishRequest request) =>
+{
+    var trimmed = request.Text?.Trim();
+    if (string.IsNullOrWhiteSpace(trimmed))
     {
-        sub.Writer.TryWrite(newWish);
+        return Results.BadRequest(new { error = "Nội dung lời chúc / điều ước không được để trống!" });
     }
 
-    return Results.Created($"/api/bic/wishes/{newWish.Id}", newWish);
+    if (trimmed.Length > 500)
+    {
+        return Results.BadRequest(new { error = "Nội dung hơi dài quá 500 ký tự!" });
+    }
+
+    BicWishItem? updatedWish = null;
+
+    await fileLock.WaitAsync();
+    try
+    {
+        var wishes = await ReadBicWishesAsync();
+        var idx = wishes.FindIndex(w => w.Id == id);
+        if (idx < 0)
+        {
+            return Results.NotFound(new { error = "Không tìm thấy lời chúc!" });
+        }
+
+        var existing = wishes[idx];
+        if (!string.IsNullOrWhiteSpace(existing.OwnerId) && existing.OwnerId != request.OwnerId)
+        {
+            return Results.Json(new { error = "Bạn chỉ có thể sửa lời chúc do chính mình gửi!" }, statusCode: 403);
+        }
+
+        updatedWish = existing with
+        {
+            Author = string.IsNullOrWhiteSpace(request.Author) ? existing.Author : request.Author.Trim(),
+            Role = string.IsNullOrWhiteSpace(request.Role) ? "BIC Cửu Long" : request.Role.Trim(),
+            Text = trimmed
+        };
+
+        wishes[idx] = updatedWish;
+        await SaveBicWishesAsync(wishes);
+    }
+    finally
+    {
+        fileLock.Release();
+    }
+
+    BroadcastBicEvent(new BicWishEvent("update", updatedWish, updatedWish.Id));
+    return Results.Ok(updatedWish);
+});
+
+app.MapDelete("/api/bic/wishes/{id}", async (string id, string? ownerId) =>
+{
+    await fileLock.WaitAsync();
+    try
+    {
+        var wishes = await ReadBicWishesAsync();
+        var idx = wishes.FindIndex(w => w.Id == id);
+        if (idx < 0)
+        {
+            return Results.NotFound(new { error = "Không tìm thấy lời chúc!" });
+        }
+
+        var existing = wishes[idx];
+        if (!string.IsNullOrWhiteSpace(existing.OwnerId) && existing.OwnerId != ownerId)
+        {
+            return Results.Json(new { error = "Bạn chỉ có thể xóa lời chúc do chính mình gửi!" }, statusCode: 403);
+        }
+
+        wishes.RemoveAt(idx);
+        await SaveBicWishesAsync(wishes);
+    }
+    finally
+    {
+        fileLock.Release();
+    }
+
+    BroadcastBicEvent(new BicWishEvent("delete", null, id));
+    return Results.Ok(new { deleted = true, id });
 });
 
 var port = Environment.GetEnvironmentVariable("PORT") ?? "5000";
@@ -295,5 +379,7 @@ app.Run($"http://0.0.0.0:{port}");
 
 record WishItem(string Id, string Text, string Author, DateTimeOffset CreatedAt);
 record CreateWishRequest(string? Text, string? Author);
-record BicWishItem(string Id, string Author, string Role, string Text, DateTimeOffset CreatedAt);
-record CreateBicWishRequest(string? Text, string? Author, string? Role);
+record BicWishItem(string Id, string Author, string Role, string Text, string? OwnerId, DateTimeOffset CreatedAt);
+record CreateBicWishRequest(string? Text, string? Author, string? Role, string? OwnerId);
+record UpdateBicWishRequest(string? Text, string? Author, string? Role, string? OwnerId);
+record BicWishEvent(string Action, BicWishItem? Wish, string Id);
