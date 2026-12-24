@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import confetti from 'canvas-confetti';
 import {
   Award,
@@ -17,18 +17,13 @@ import {
   VolumeX,
   X,
 } from 'lucide-react';
-import {
-  isAudioActuallyRunning,
-  isMusicPlaying,
-  playSuccessChime,
-  startGalaAnthem,
-  stopBirthdayMusic,
-  toggleGalaAnthem,
-} from '../../utils/birthdayAudio';
 import { fetchBicWishes, submitBicWish, subscribeBicWishes } from '../../utils/bicApi';
 import GalaCanvas from './GalaCanvas';
+import YouTubeMusicPlayer from './YouTubeMusicPlayer';
 import logoHorizontal from '../../assets/bic-logo-horizontal.png';
 import logoVertical from '../../assets/bic-logo-vertical.png';
+
+const BIC_YOUTUBE_VIDEO_ID = 'Og25tNifNSs';
 
 const BIC_COLORS = ['#006B68', '#00A896', '#F5A623', '#FFC20E', '#FFF3C4', '#FFFFFF'];
 
@@ -132,7 +127,9 @@ const SLOTS_PER_WAVE = ORBIT_SLOTS.length;
 export default function BicPage({ wishesOnly = false }) {
   const [scene, setScene] = useState(wishesOnly ? 3 : 0);
   const [portalFlash, setPortalFlash] = useState(false);
-  const [musicOn, setMusicOn] = useState(true);
+  const [musicOn, setMusicOn] = useState(false);
+  const ytPlayerRef = useRef(null);
+  const userPausedRef = useRef(false);
   const [activePillarIdx, setActivePillarIdx] = useState(0);
 
   // Scene 3: Constellation of Wishes around "12" (zero overlap even with 100+ wishes)
@@ -185,36 +182,15 @@ export default function BicPage({ wishesOnly = false }) {
       fetchBicWishes().then((loaded) => setWishes(loaded));
     }, 8000);
 
-    // Try auto-start heroic Gala Anthem immediately; unlock on first touchstart/click on iOS/Zalo
-    const startedNow = startGalaAnthem();
-    setMusicOn(startedNow);
-
-    const unlockOnGesture = () => {
-      if (isAudioActuallyRunning()) {
-        cleanupUnlock();
-        return;
-      }
-      if (!isMusicPlaying() && startedNow) return;
-      startGalaAnthem();
-      setMusicOn(true);
-      setTimeout(() => {
-        if (isAudioActuallyRunning()) {
-          cleanupUnlock();
-        }
-      }, 150);
+    // Unlock YouTube music on first user tap/click if browser paused autoplay
+    const unlockYouTube = () => {
+      if (userPausedRef.current) return;
+      ytPlayerRef.current?.play();
     };
 
-    const cleanupUnlock = () => {
-      window.removeEventListener('touchstart', unlockOnGesture);
-      window.removeEventListener('touchend', unlockOnGesture);
-      window.removeEventListener('click', unlockOnGesture);
-      window.removeEventListener('keydown', unlockOnGesture);
-    };
-
-    window.addEventListener('touchstart', unlockOnGesture, { passive: true });
-    window.addEventListener('touchend', unlockOnGesture, { passive: true });
-    window.addEventListener('click', unlockOnGesture);
-    window.addEventListener('keydown', unlockOnGesture);
+    window.addEventListener('touchstart', unlockYouTube, { once: true, passive: true });
+    window.addEventListener('click', unlockYouTube, { once: true });
+    window.addEventListener('keydown', unlockYouTube, { once: true });
 
     // Auto-start continuous fireworks immediately on load
     fireGrandVolley();
@@ -231,14 +207,26 @@ export default function BicPage({ wishesOnly = false }) {
       unsubscribeStream();
       window.clearInterval(wishRefreshTimer);
       window.clearInterval(fireworkTimer);
-      cleanupUnlock();
-      stopBirthdayMusic();
+      window.removeEventListener('touchstart', unlockYouTube);
+      window.removeEventListener('click', unlockYouTube);
+      window.removeEventListener('keydown', unlockYouTube);
     };
   }, []);
 
-  const handleToggleMusic = () => {
-    const playing = toggleGalaAnthem();
+  const handlePlayingChange = useCallback((playing) => {
     setMusicOn(playing);
+  }, []);
+
+  const handleToggleMusic = () => {
+    if (musicOn) {
+      userPausedRef.current = true;
+      ytPlayerRef.current?.pause();
+      setMusicOn(false);
+    } else {
+      userPausedRef.current = false;
+      ytPlayerRef.current?.play();
+      setMusicOn(true);
+    }
   };
 
   const triggerPortalTransition = (nextSceneIdx) => {
@@ -252,15 +240,14 @@ export default function BicPage({ wishesOnly = false }) {
   };
 
   const handleStartCeremony = () => {
-    startGalaAnthem();
-    setMusicOn(true);
+    userPausedRef.current = false;
+    ytPlayerRef.current?.play();
     fireGrandVolley();
     triggerPortalTransition(1);
   };
 
   const goToScene = (nextIdx) => {
     const clamped = Math.max(0, Math.min(3, nextIdx));
-    playSuccessChime();
     if (clamped === 2) {
       fireGrandVolley();
     }
@@ -269,7 +256,6 @@ export default function BicPage({ wishesOnly = false }) {
 
   const handleSelectPillar = (idx) => {
     setActivePillarIdx(idx);
-    playSuccessChime();
   };
 
   const handleSubmitWish = async (e) => {
@@ -290,7 +276,6 @@ export default function BicPage({ wishesOnly = false }) {
       setWishModalOpen(false);
       setFeedback('Lời chúc của bạn đã tỏa sáng quanh số 12 BIC Cửu Long! ✨');
       fireGrandVolley();
-      playSuccessChime();
     } catch (err) {
       setFeedback(err.message || 'Vui lòng thử gửi lại!');
     } finally {
@@ -303,6 +288,13 @@ export default function BicPage({ wishesOnly = false }) {
 
   return (
     <div className="bic-viewport">
+      {/* Hidden Looping YouTube Background Music Player */}
+      <YouTubeMusicPlayer
+        ref={ytPlayerRef}
+        videoId={BIC_YOUTUBE_VIDEO_ID}
+        onPlayingChange={handlePlayingChange}
+      />
+
       {/* 60fps Live Gala Fireworks & Interactive Golden Stardust Canvas */}
       <GalaCanvas />
 
@@ -547,7 +539,6 @@ export default function BicPage({ wishesOnly = false }) {
                       }}
                       onClick={() => {
                         setSelectedWish(item);
-                        playSuccessChime();
                       }}
                     >
                       <div className="orbit-wish-head">
