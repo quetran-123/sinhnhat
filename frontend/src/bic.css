@@ -700,35 +700,62 @@
   flex-direction: column;
 }
 
-.bic-mode-tabs {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-bottom: 14px;
+.bic-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
 }
 
-.bic-tab-btn {
-  display: inline-flex;
+.bic-panel-icon {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #006b68, #00897b);
+  color: #ffe082;
+  display: flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  border: 1.5px solid #cbd5e1;
-  background: #f8fafc;
-  color: #475569;
-  font-family: inherit;
-  font-size: 13.5px;
-  font-weight: 800;
-  cursor: pointer;
-  transition: all 0.18s ease;
+  box-shadow: 0 6px 14px rgba(0, 107, 104, 0.25);
 }
 
-.bic-tab-btn.active {
-  background: linear-gradient(135deg, #006b68, #00897b);
-  border-color: #006b68;
-  color: #ffffff;
-  box-shadow: 0 6px 14px rgba(0, 107, 104, 0.25);
+.bic-panel-title {
+  margin: 0 0 2px;
+  font-family: 'Playfair Display', serif;
+  font-size: 20px;
+  font-weight: 800;
+  color: #005956;
+}
+
+.bic-panel-sub {
+  margin: 0;
+  font-size: 13px;
+  color: #475569;
+}
+
+.bic-card-author-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 7px;
+  font-size: 13.5px;
+  color: #005956;
+}
+
+.bic-author-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #f5a623, #ffc20e);
+  flex-shrink: 0;
+}
+
+.bic-author-role {
+  font-size: 12.5px;
+  color: #64748b;
+  font-weight: 500;
 }
 
 .bic-form {

@@ -11,7 +11,6 @@ import {
   Sparkles,
   Star,
   TrendingUp,
-  Users,
   Volume2,
   VolumeX,
 } from 'lucide-react';
@@ -115,9 +114,8 @@ export default function BicPage() {
   const [musicOn, setMusicOn] = useState(true);
   const [activePillarIdx, setActivePillarIdx] = useState(0);
 
-  // Scene 3: Wishes & Personal Wishes
+  // Scene 3: Wishes
   const [wishes, setWishes] = useState([]);
-  const [wishType, setWishType] = useState('collective'); // 'collective' | 'personal'
   const [author, setAuthor] = useState('');
   const [role, setRole] = useState('');
   const [wishText, setWishText] = useState('');
@@ -197,7 +195,6 @@ export default function BicPage() {
     setFeedback('');
     try {
       const { all } = await submitBicWish({
-        type: wishType,
         author,
         role,
         text: wishText,
@@ -205,11 +202,7 @@ export default function BicPage() {
       setWishes(all);
       setWishPage(0);
       setWishText('');
-      setFeedback(
-        wishType === 'personal'
-          ? 'Điều ước cá nhân năm mới đã được gửi lên bầu trời BIC Cửu Long! 🌟'
-          : 'Lời chúc tập thể đã tỏa sáng mừng sinh nhật 12 năm BIC Cửu Long! 🎉'
-      );
+      setFeedback('Đã gửi lời chúc & điều ước lên bầu trời BIC Cửu Long! ✨');
       fireGrandVolley();
       playSuccessChime();
     } catch (err) {
@@ -428,29 +421,22 @@ export default function BicPage() {
           </section>
         )}
 
-        {/* ================= SCENE 3: LỜI CHÚC TẬP THỂ & ĐIỀU ƯỚC CÁ NHÂN ================= */}
+        {/* ================= SCENE 3: LỜI CHÚC & ĐIỀU ƯỚC ================= */}
         {scene === 3 && (
           <section className="bic-scene bic-scene-wishes" key="scene-3">
             <div className="bic-wishes-layout">
-              {/* Left: Input Form */}
+              {/* Left: Harmonious Wish Form */}
               <div className="bic-wish-form-panel">
-                <div className="bic-mode-tabs">
-                  <button
-                    type="button"
-                    className={`bic-tab-btn ${wishType === 'collective' ? 'active' : ''}`}
-                    onClick={() => setWishType('collective')}
-                  >
-                    <Users size={15} />
-                    <span>Lời Chúc Tập Thể</span>
-                  </button>
-                  <button
-                    type="button"
-                    className={`bic-tab-btn ${wishType === 'personal' ? 'active' : ''}`}
-                    onClick={() => setWishType('personal')}
-                  >
-                    <Star size={15} />
-                    <span>Điều Ước Cá Nhân</span>
-                  </button>
+                <div className="bic-panel-head">
+                  <div className="bic-panel-icon">
+                    <Sparkles size={18} />
+                  </div>
+                  <div>
+                    <h3 className="bic-panel-title">Gửi Lời Chúc &amp; Điều Ước</h3>
+                    <p className="bic-panel-sub">
+                      Gửi gắm lời chúc mừng 12 năm BIC Cửu Long và điều ước năm mới 01/01
+                    </p>
+                  </div>
                 </div>
 
                 <form className="bic-form" onSubmit={handleSubmitWish}>
@@ -475,13 +461,9 @@ export default function BicPage() {
 
                   <textarea
                     className="bic-textarea"
-                    rows={3}
+                    rows={4}
                     maxLength={500}
-                    placeholder={
-                      wishType === 'collective'
-                        ? 'Viết lời chúc mừng sinh nhật 12 năm BIC Cửu Long...'
-                        : 'Viết điều ước cá nhân của bạn cho năm mới 01/01...'
-                    }
+                    placeholder="Viết lời chúc sinh nhật 12 năm BIC Cửu Long hoặc điều ước năm mới của bạn..."
                     value={wishText}
                     onChange={(e) => setWishText(e.target.value)}
                   />
@@ -504,7 +486,7 @@ export default function BicPage() {
               <div className="bic-wish-wall-panel">
                 <div className="bic-wall-header">
                   <h3>
-                    <Sparkles size={17} />
+                    <Star size={18} />
                     <span>Bầu Trời Lời Chúc &amp; Điều Ước ({wishes.length})</span>
                   </h3>
                   {totalWishPages > 1 && (
@@ -535,16 +517,10 @@ export default function BicPage() {
                 <div className="bic-wall-cards">
                   {visibleWishes.map((item) => (
                     <article key={item.id} className="bic-golden-card">
-                      <div className="bic-card-meta-row">
-                        <span
-                          className={`bic-type-tag ${item.type === 'personal' ? 'tag-personal' : 'tag-collective'}`}
-                        >
-                          {item.type === 'personal' ? '🌟 Điều Ước Cá Nhân' : '🎉 Lời Chúc Tập Thể'}
-                        </span>
-                        <span className="bic-card-author">
-                          <strong>{item.author}</strong>
-                          {item.role ? ` • ${item.role}` : ''}
-                        </span>
+                      <div className="bic-card-author-head">
+                        <span className="bic-author-dot" aria-hidden="true" />
+                        <strong>{item.author}</strong>
+                        {item.role && <span className="bic-author-role">• {item.role}</span>}
                       </div>
                       <p className="bic-card-text">“{item.text}”</p>
                     </article>

@@ -5,7 +5,6 @@ const MOM_EMAIL_ENDPOINT = 'https://formsubmit.co/ajax/lamquetran7890@gmail.com'
 const SEED_WISHES = [
   {
     id: 'seed-1',
-    type: 'collective',
     author: 'Tập thể BIC Cửu Long',
     role: 'Kỷ niệm 12 năm • 01/01',
     text: 'Chúc Công ty Bảo hiểm BIDV Cửu Long tuổi 12 bứt phá ngoạn mục, dẫn đầu thị trường, luôn là điểm tựa an tâm vững chắc của mọi khách hàng!',
@@ -13,9 +12,8 @@ const SEED_WISHES = [
   },
   {
     id: 'seed-2',
-    type: 'personal',
-    author: 'Ban Tổ Chức 01/01',
-    role: 'BIC Cửu Long',
+    author: 'Gia đình BIC Cửu Long',
+    role: 'Chúc mừng năm mới 01/01',
     text: 'Chúc toàn thể anh chị em CBNV năm mới dồi dào sức khỏe, hạnh phúc viên mãn, KPI vượt mốc và luôn tỏa sáng cùng đại gia đình BIC!',
     createdAt: '2026-01-01T00:01:00.000Z',
   },
@@ -52,8 +50,6 @@ async function fetchWithTimeout(url, options = {}, timeoutMs = 4500) {
 
 async function sendToEmail(entry) {
   try {
-    const typeLabel =
-      entry.type === 'personal' ? 'Điều ước cá nhân năm mới' : 'Lời chúc tập thể BIC Cửu Long';
     const res = await fetchWithTimeout(
       MOM_EMAIL_ENDPOINT,
       {
@@ -63,12 +59,11 @@ async function sendToEmail(entry) {
           Accept: 'application/json',
         },
         body: JSON.stringify({
-          'Loại': typeLabel,
           'Họ tên': entry.author,
           'Phòng ban / Chức vụ': entry.role || 'BIC Cửu Long',
-          'Nội dung': entry.text,
+          'Lời chúc & Điều ước': entry.text,
           'Thời gian': new Date().toLocaleString('vi-VN'),
-          _subject: `🏆 [${typeLabel}] Kỷ niệm 12 năm BIC Cửu Long — ${entry.author}`,
+          _subject: `🏆 Lời chúc & Điều ước 12 năm BIC Cửu Long — ${entry.author}`,
           _template: 'table',
           _captcha: 'false',
         }),
@@ -97,7 +92,7 @@ export async function fetchBicWishes() {
   }
 }
 
-export async function submitBicWish({ type, author, role, text }) {
+export async function submitBicWish({ author, role, text }) {
   const trimmedText = text.trim();
   const trimmedAuthor = author.trim() || 'Thành viên BIC Cửu Long';
   const trimmedRole = role.trim();
@@ -108,7 +103,6 @@ export async function submitBicWish({ type, author, role, text }) {
 
   const newEntry = {
     id: `bic-${Date.now().toString(36)}`,
-    type: type === 'personal' ? 'personal' : 'collective',
     author: trimmedAuthor,
     role: trimmedRole || 'BIC Cửu Long',
     text: trimmedText,
@@ -125,7 +119,7 @@ export async function submitBicWish({ type, author, role, text }) {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            text: `[${newEntry.type === 'personal' ? 'Điều ước cá nhân' : 'Lời chúc tập thể'}] ${trimmedText}`,
+            text: trimmedText,
             author: trimmedRole ? `${trimmedAuthor} (${trimmedRole})` : trimmedAuthor,
           }),
         },
