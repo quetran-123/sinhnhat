@@ -38,6 +38,23 @@ function saveLocal(wishes) {
   }
 }
 
+function mergeWithSeeds(serverWishes) {
+  const seen = new Set();
+  const result = [];
+  for (const item of [...serverWishes, ...SEED_WISHES]) {
+    if (!item || !item.id || seen.has(item.id)) continue;
+    seen.add(item.id);
+    result.push({
+      id: item.id,
+      author: item.author || 'Thành viên BIC Cửu Long',
+      role: item.role || 'BIC Cửu Long',
+      text: item.text || '',
+      createdAt: item.createdAt || new Date().toISOString(),
+    });
+  }
+  return result;
+}
+
 async function fetchWithTimeout(url, options = {}, timeoutMs = 4500) {
   const controller = new AbortController();
   const id = setTimeout(() => controller.abort(), timeoutMs);
@@ -76,20 +93,72 @@ async function sendToEmail(entry) {
   }
 }
 
+export function isRealtimeConfigured() {
+  return Boolean(API_BASE);
+}
+
 export async function fetchBicWishes() {
   if (!API_BASE) {
     return readLocal();
   }
   try {
-    const res = await fetchWithTimeout(`${API_BASE}/api/bic/wishes`, {}, 2500);
+    const res = await fetchWithTimeout(`${API_BASE}/api/bic/wishes`, {}, 4000);
     if (!res.ok) throw new Error('API unavailable');
     const data = await res.json();
-    const merged = [...data, ...SEED_WISHES];
+    const merged = mergeWithSeeds(Array.isArray(data) ? data : []);
     saveLocal(merged);
     return merged;
   } catch {
     return readLocal();
   }
+}
+
+// Real-time Server-Sent Events (SSE) subscription so wishes appear instantly on ALL devices
+export function subscribeBicWishes(onNewWish) {
+  if (!API_BASE || typeof EventSource === 'undefined') {
+    return () => {};
+  }
+
+  let es = null;
+  let closed = false;
+
+  const connect = () => {
+    if (closed) return;
+    try {
+      es = new EventSource(`${API_BASE}/api/bic/wishes/stream`);
+      es.onmessage = (event) => {
+        try {
+          const wish = JSON.parse(event.data);
+          if (wish && wish.id) {
+            onNewWish(wish);
+          }
+        } catch {
+          // Ignore malformed keepalive frames
+        }
+      };
+      es.onerror = () => {
+        if (es) {
+          es.close();
+          es = null;
+        }
+        if (!closed) {
+          setTimeout(connect, 4000);
+        }
+      };
+    } catch {
+      // Ignore EventSource errors
+    }
+  };
+
+  connect();
+
+  return () => {
+    closed = true;
+    if (es) {
+      es.close();
+      es = null;
+    }
+  };
 }
 
 export async function submitBicWish({ author, role, text }) {
@@ -101,7 +170,7 @@ export async function submitBicWish({ author, role, text }) {
     throw new Error('Vui lòng nhập lời chúc hoặc điều ước trước khi gửi!');
   }
 
-  const newEntry = {
+  let savedEntry = {
     id: `bic-${Date.now().toString(36)}`,
     author: trimmedAuthor,
     role: trimmedRole || 'BIC Cửu Long',
@@ -109,22 +178,26 @@ export async function submitBicWish({ author, role, text }) {
     createdAt: new Date().toISOString(),
   };
 
-  const emailPromise = sendToEmail(newEntry);
+  const emailPromise = sendToEmail(savedEntry);
 
   if (API_BASE) {
     try {
-      await fetchWithTimeout(
+      const res = await fetchWithTimeout(
         `${API_BASE}/api/bic/wishes`,
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             text: trimmedText,
-            author: trimmedRole ? `${trimmedAuthor} (${trimmedRole})` : trimmedAuthor,
+            author: trimmedAuthor,
+            role: trimmedRole || 'BIC Cửu Long',
           }),
         },
-        3000
+        4500
       );
+      if (res.ok) {
+        savedEntry = await res.json();
+      }
     } catch {
       // Non-blocking fallback
     }
@@ -132,7 +205,7 @@ export async function submitBicWish({ author, role, text }) {
 
   await emailPromise;
 
-  const updated = [newEntry, ...readLocal().filter((w) => w.id !== newEntry.id)];
+  const updated = mergeWithSeeds([savedEntry, ...readLocal().filter((w) => w.id !== savedEntry.id)]);
   saveLocal(updated);
-  return { entry: newEntry, all: updated };
+  return { entry: savedEntry, all: updated };
 }

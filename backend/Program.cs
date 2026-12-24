@@ -1,4 +1,6 @@
+using System.Collections.Concurrent;
 using System.Text.Json;
+using System.Threading.Channels;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -175,12 +177,36 @@ app.MapPost("/api/messi/wishes", async (CreateWishRequest request) =>
     return Results.Created($"/api/messi/wishes/{newWish.Id}", newWish);
 });
 
+var bicSubscribers = new ConcurrentDictionary<Guid, Channel<BicWishItem>>();
+
+async Task<List<BicWishItem>> ReadBicWishesAsync()
+{
+    if (!File.Exists(bicWishesFilePath))
+    {
+        return new List<BicWishItem>();
+    }
+
+    var json = await File.ReadAllTextAsync(bicWishesFilePath);
+    if (string.IsNullOrWhiteSpace(json))
+    {
+        return new List<BicWishItem>();
+    }
+
+    return JsonSerializer.Deserialize<List<BicWishItem>>(json, jsonOptions) ?? new List<BicWishItem>();
+}
+
+async Task SaveBicWishesAsync(List<BicWishItem> wishes)
+{
+    var json = JsonSerializer.Serialize(wishes, jsonOptions);
+    await File.WriteAllTextAsync(bicWishesFilePath, json);
+}
+
 app.MapGet("/api/bic/wishes", async () =>
 {
     await fileLock.WaitAsync();
     try
     {
-        var wishes = await ReadWishesFromAsync(bicWishesFilePath);
+        var wishes = await ReadBicWishesAsync();
         return Results.Ok(wishes.OrderByDescending(w => w.CreatedAt));
     }
     finally
@@ -189,7 +215,40 @@ app.MapGet("/api/bic/wishes", async () =>
     }
 });
 
-app.MapPost("/api/bic/wishes", async (CreateWishRequest request) =>
+app.MapGet("/api/bic/wishes/stream", async (HttpContext ctx, CancellationToken ct) =>
+{
+    ctx.Response.Headers.ContentType = "text/event-stream";
+    ctx.Response.Headers.CacheControl = "no-cache";
+    ctx.Response.Headers.Connection = "keep-alive";
+
+    var subId = Guid.NewGuid();
+    var channel = Channel.CreateUnbounded<BicWishItem>();
+    bicSubscribers[subId] = channel;
+
+    try
+    {
+        await ctx.Response.WriteAsync(": connected\n\n", ct);
+        await ctx.Response.Body.FlushAsync(ct);
+
+        await foreach (var wish in channel.Reader.ReadAllAsync(ct))
+        {
+            var payload = JsonSerializer.Serialize(wish, jsonOptions);
+            await ctx.Response.WriteAsync($"data: {payload}\n\n", ct);
+            await ctx.Response.Body.FlushAsync(ct);
+        }
+    }
+    catch (OperationCanceledException)
+    {
+        // Client disconnected cleanly
+    }
+    finally
+    {
+        bicSubscribers.TryRemove(subId, out _);
+        channel.Writer.TryComplete();
+    }
+});
+
+app.MapPost("/api/bic/wishes", async (CreateBicWishRequest request) =>
 {
     var trimmed = request.Text?.Trim();
     if (string.IsNullOrWhiteSpace(trimmed))
@@ -202,23 +261,30 @@ app.MapPost("/api/bic/wishes", async (CreateWishRequest request) =>
         return Results.BadRequest(new { error = "Nội dung hơi dài quá 500 ký tự!" });
     }
 
-    var newWish = new WishItem(
+    var newWish = new BicWishItem(
         Id: Guid.NewGuid().ToString("N")[..8],
-        Text: trimmed,
         Author: string.IsNullOrWhiteSpace(request.Author) ? "Thành viên BIC Cửu Long" : request.Author.Trim(),
+        Role: string.IsNullOrWhiteSpace(request.Role) ? "BIC Cửu Long" : request.Role.Trim(),
+        Text: trimmed,
         CreatedAt: DateTimeOffset.UtcNow
     );
 
     await fileLock.WaitAsync();
     try
     {
-        var wishes = await ReadWishesFromAsync(bicWishesFilePath);
+        var wishes = await ReadBicWishesAsync();
         wishes.Insert(0, newWish);
-        await SaveWishesToAsync(bicWishesFilePath, wishes);
+        await SaveBicWishesAsync(wishes);
     }
     finally
     {
         fileLock.Release();
+    }
+
+    // Broadcast immediately to all live connected screens (real-time sync!)
+    foreach (var sub in bicSubscribers.Values)
+    {
+        sub.Writer.TryWrite(newWish);
     }
 
     return Results.Created($"/api/bic/wishes/{newWish.Id}", newWish);
@@ -229,3 +295,5 @@ app.Run($"http://0.0.0.0:{port}");
 
 record WishItem(string Id, string Text, string Author, DateTimeOffset CreatedAt);
 record CreateWishRequest(string? Text, string? Author);
+record BicWishItem(string Id, string Author, string Role, string Text, DateTimeOffset CreatedAt);
+record CreateBicWishRequest(string? Text, string? Author, string? Role);

@@ -25,7 +25,7 @@ import {
   stopBirthdayMusic,
   toggleGalaAnthem,
 } from '../../utils/birthdayAudio';
-import { fetchBicWishes, submitBicWish } from '../../utils/bicApi';
+import { fetchBicWishes, submitBicWish, subscribeBicWishes } from '../../utils/bicApi';
 import GalaCanvas from './GalaCanvas';
 import logoHorizontal from '../../assets/bic-logo-horizontal.png';
 import logoVertical from '../../assets/bic-logo-vertical.png';
@@ -170,10 +170,20 @@ export default function BicPage({ wishesOnly = false }) {
     document.title = 'Chúc Mừng Sinh Nhật 12 Năm — BIC Cửu Long (01/01)';
     fetchBicWishes().then((loaded) => setWishes(loaded));
 
-    // Refresh wishes periodically so newly submitted wishes appear live
+    // Real-time SSE stream: instantly shows any wish submitted from any phone/laptop
+    const unsubscribeStream = subscribeBicWishes((incomingWish) => {
+      setWishes((prev) => {
+        if (prev.some((w) => w.id === incomingWish.id)) return prev;
+        return [incomingWish, ...prev];
+      });
+      setWaveIndex(0);
+      fireSkySparkle(Math.floor(Math.random() * 2));
+    });
+
+    // Safety-net sync every 8 seconds across all devices
     const wishRefreshTimer = window.setInterval(() => {
       fetchBicWishes().then((loaded) => setWishes(loaded));
-    }, 12000);
+    }, 8000);
 
     // Try auto-start heroic Gala Anthem immediately; unlock on first touchstart/click on iOS/Zalo
     const startedNow = startGalaAnthem();
@@ -218,6 +228,7 @@ export default function BicPage({ wishesOnly = false }) {
     }, 2200);
 
     return () => {
+      unsubscribeStream();
       window.clearInterval(wishRefreshTimer);
       window.clearInterval(fireworkTimer);
       cleanupUnlock();
@@ -504,7 +515,6 @@ export default function BicPage({ wishesOnly = false }) {
                 <span className="c12-kicker">BIC CỬU LONG</span>
                 <span className="c12-number">12</span>
                 <span className="c12-label">NĂM • 01/01</span>
-                <span className="c12-count">{wishes.length} lời chúc</span>
               </div>
 
               {/* Up to 8 Non-Overlapping Wishes Gathered Around the Number 12 (Auto-Cycles for 40–100+ Wishes) */}
