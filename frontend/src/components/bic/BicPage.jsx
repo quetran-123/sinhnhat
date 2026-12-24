@@ -15,6 +15,7 @@ import {
   VolumeX,
 } from 'lucide-react';
 import {
+  isAudioActuallyRunning,
   isMusicPlaying,
   playSuccessChime,
   startBirthdayMusic,
@@ -123,23 +124,52 @@ export default function BicPage() {
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState('');
   const [wishPage, setWishPage] = useState(0);
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth <= 860 : false
+  );
 
-  const WISHES_PER_PAGE = 2;
+  const WISHES_PER_PAGE = isMobile ? 1 : 2;
+
+  useEffect(() => {
+    const onResize = () => setIsMobile(window.innerWidth <= 860);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
 
   useEffect(() => {
     document.title = 'Chúc Mừng Sinh Nhật 12 Năm — BIC Cửu Long (01/01)';
     fetchBicWishes().then((loaded) => setWishes(loaded));
 
-    // Auto-start continuous music immediately + unlock on first touch/click if browser pauses autoplay
-    startBirthdayMusic();
-    setMusicOn(true);
+    // Try auto-start immediately; on iOS/Zalo, unlock on the very first touchstart/click
+    const startedNow = startBirthdayMusic();
+    setMusicOn(startedNow);
 
-    const unlockAudioOnFirstGesture = () => {
-      if (!isMusicPlaying()) return;
+    const unlockOnGesture = () => {
+      if (isAudioActuallyRunning()) {
+        cleanupUnlock();
+        return;
+      }
+      if (!isMusicPlaying() && startedNow) return;
       startBirthdayMusic();
+      setMusicOn(true);
+      setTimeout(() => {
+        if (isAudioActuallyRunning()) {
+          cleanupUnlock();
+        }
+      }, 150);
     };
-    window.addEventListener('pointerdown', unlockAudioOnFirstGesture, { once: true });
-    window.addEventListener('keydown', unlockAudioOnFirstGesture, { once: true });
+
+    const cleanupUnlock = () => {
+      window.removeEventListener('touchstart', unlockOnGesture);
+      window.removeEventListener('touchend', unlockOnGesture);
+      window.removeEventListener('click', unlockOnGesture);
+      window.removeEventListener('keydown', unlockOnGesture);
+    };
+
+    window.addEventListener('touchstart', unlockOnGesture, { passive: true });
+    window.addEventListener('touchend', unlockOnGesture, { passive: true });
+    window.addEventListener('click', unlockOnGesture);
+    window.addEventListener('keydown', unlockOnGesture);
 
     // Auto-start continuous fireworks immediately on load
     fireGrandVolley();
@@ -154,8 +184,7 @@ export default function BicPage() {
 
     return () => {
       window.clearInterval(fireworkTimer);
-      window.removeEventListener('pointerdown', unlockAudioOnFirstGesture);
-      window.removeEventListener('keydown', unlockAudioOnFirstGesture);
+      cleanupUnlock();
       stopBirthdayMusic();
     };
   }, []);
