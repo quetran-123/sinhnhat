@@ -482,7 +482,6 @@ export default function BicPage({ wishesOnly = false }) {
         {scene === 1 && (
           <section className="bic-scene bic-scene-mission" key="scene-1">
             <div className="bic-scene-header">
-              <span className="bic-kicker">BIỂU TƯỢNG 4 CÁNH HOA BIC • 12 NĂM TỰ HÀO</span>
               <h2>Sứ Mệnh &amp; Giá Trị Cốt Lõi BIC Cửu Long</h2>
             </div>
 
@@ -535,7 +534,7 @@ export default function BicPage({ wishesOnly = false }) {
                     <span>Quay lại</span>
                   </button>
                   <button type="button" className="bic-btn-gold" onClick={() => goToScene(2)}>
-                    <span>Vinh Danh 12 Năm 01/01</span>
+                    <span>Điều đặc biệt hơn nè</span>
                     <ChevronRight size={18} />
                   </button>
                 </div>
