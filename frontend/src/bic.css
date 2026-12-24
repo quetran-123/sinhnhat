@@ -11,13 +11,112 @@
   display: grid;
   grid-template-rows: auto 1fr;
   background:
-    radial-gradient(circle at 18% 20%, rgba(255, 194, 14, 0.3), transparent 40%),
-    radial-gradient(circle at 84% 18%, rgba(0, 180, 168, 0.34), transparent 42%),
-    radial-gradient(circle at 50% 88%, rgba(245, 166, 35, 0.25), transparent 46%),
-    linear-gradient(145deg, #005b58 0%, #007d77 48%, #00524f 100%);
+    radial-gradient(circle at 18% 20%, rgba(255, 194, 14, 0.34), transparent 42%),
+    radial-gradient(circle at 84% 18%, rgba(0, 200, 185, 0.34), transparent 42%),
+    radial-gradient(circle at 50% 88%, rgba(245, 166, 35, 0.28), transparent 48%),
+    linear-gradient(145deg, #004744 0%, #00756f 48%, #003e3b 100%);
   color: #ffffff;
   font-family: 'Be Vietnam Pro', system-ui, sans-serif;
 }
+
+/* Gala Stage Spotlights */
+.bic-spotlights {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.spotlight {
+  position: absolute;
+  top: -15%;
+  width: 46vw;
+  height: 130vh;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 224, 130, 0.24) 0%,
+    rgba(255, 194, 14, 0.08) 45%,
+    transparent 85%
+  );
+  filter: blur(18px);
+  transform-origin: top center;
+}
+
+.sp-left {
+  left: -6%;
+  transform: rotate(-22deg);
+  animation: bicSpotlightLeft 7s ease-in-out infinite alternate;
+}
+
+.sp-right {
+  right: -6%;
+  transform: rotate(22deg);
+  animation: bicSpotlightRight 7.5s ease-in-out infinite alternate;
+}
+
+.bic-watermark-12 {
+  position: absolute;
+  top: 46%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(220px, 34vw, 430px);
+  font-weight: 800;
+  line-height: 1;
+  color: rgba(255, 214, 102, 0.09);
+  letter-spacing: -12px;
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+}
+
+.bic-scene-opening > *:not(.bic-watermark-12) {
+  position: relative;
+  z-index: 2;
+}
+
+/* Luxury VIP Gala Frame with Gold Corner Ornaments & Light Sweep */
+.bic-vip-frame {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.98) 0%, rgba(246, 253, 251, 0.96) 55%, rgba(255, 251, 235, 0.97) 100%) !important;
+  box-shadow:
+    0 26px 65px rgba(0, 32, 30, 0.42),
+    0 0 0 1px rgba(255, 243, 196, 0.7),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+}
+
+.bic-vip-frame::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -130%;
+  width: 65%;
+  height: 100%;
+  background: linear-gradient(
+    105deg,
+    transparent 20%,
+    rgba(255, 215, 100, 0.16) 50%,
+    transparent 80%
+  );
+  pointer-events: none;
+  animation: bicCardSheen 6.5s ease-in-out infinite;
+}
+
+.vip-corner {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  border-color: #f5a623;
+  border-style: solid;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.vc-tl { top: 10px; left: 10px; border-width: 3px 0 0 3px; border-top-left-radius: 6px; }
+.vc-tr { top: 10px; right: 10px; border-width: 3px 3px 0 0; border-top-right-radius: 6px; }
+.vc-bl { bottom: 10px; left: 10px; border-width: 0 0 3px 3px; border-bottom-left-radius: 6px; }
+.vc-br { bottom: 10px; right: 10px; border-width: 0 3px 3px 0; border-bottom-right-radius: 6px; }
 
 .bic-bg-rays {
   position: absolute;
@@ -155,8 +254,9 @@
 }
 
 .bic-scene {
+  position: relative;
   width: 100%;
-  max-width: 1080px;
+  max-width: 1240px;
   animation: bicSceneIn 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -534,13 +634,12 @@
 }
 
 .bic-mission-tagline {
-  margin: 0 0 10px;
+  margin: 0 0 12px;
   font-family: 'Playfair Display', serif;
-  font-size: clamp(20px, 2.3vw, 25px);
+  font-size: clamp(20px, 1.9vw, 25px);
   font-weight: 700;
   color: #005956;
   line-height: 1.35;
-  text-wrap: balance;
 }
 
 .bic-mission-desc {
@@ -654,11 +753,10 @@
 .bic-celebrate-heading h2 {
   margin: 0;
   font-family: 'Playfair Display', serif;
-  font-size: clamp(23px, 3vw, 33px);
+  font-size: clamp(22px, 2.25vw, 31px);
   color: #005956;
   font-weight: 800;
-  line-height: 1.24;
-  text-wrap: balance;
+  line-height: 1.26;
 }
 
 .bic-celebrate-message {
@@ -1029,6 +1127,28 @@
 @keyframes bicLightSweep {
   0% { left: -120%; }
   45%, 100% { left: 140%; }
+}
+
+@keyframes bicSpotlightLeft {
+  0% { transform: rotate(-28deg); opacity: 0.65; }
+  100% { transform: rotate(-12deg); opacity: 1; }
+}
+
+@keyframes bicSpotlightRight {
+  0% { transform: rotate(28deg); opacity: 0.65; }
+  100% { transform: rotate(12deg); opacity: 1; }
+}
+
+@keyframes bicCardSheen {
+  0% { left: -130%; }
+  35%, 100% { left: 150%; }
+}
+
+@media (min-width: 960px) {
+  .bic-mission-tagline,
+  .bic-celebrate-heading h2 {
+    white-space: nowrap;
+  }
 }
 
 @keyframes bicBokehRise {

@@ -253,7 +253,11 @@ export default function BicPage() {
 
   return (
     <div className="bic-viewport">
-      {/* Ambient Gala Effects: Rotating Light Rays + Rising Golden Bokeh */}
+      {/* Ambient Gala Effects: Stage Spotlights + Rotating Rays + Rising Golden Bokeh */}
+      <div className="bic-spotlights" aria-hidden="true">
+        <span className="spotlight sp-left" />
+        <span className="spotlight sp-right" />
+      </div>
       <div className="bic-bg-rays" aria-hidden="true" />
       <div className="bic-bg-particles" aria-hidden="true" />
       <div className="bic-bokeh-layer" aria-hidden="true">
@@ -290,6 +294,9 @@ export default function BicPage() {
         {/* ================= SCENE 0: KHAI LỄ 12 NĂM ================= */}
         {scene === 0 && (
           <section className="bic-scene bic-scene-opening" key="scene-0">
+            <div className="bic-watermark-12" aria-hidden="true">
+              12
+            </div>
             <div className="bic-ceremony-medallion">
               <span className="medallion-pulse pulse-1" aria-hidden="true" />
               <span className="medallion-pulse pulse-2" aria-hidden="true" />
@@ -360,7 +367,11 @@ export default function BicPage() {
                 })}
               </div>
 
-              <div className="bic-mission-card" key={activePillar.id}>
+              <div className="bic-mission-card bic-vip-frame" key={activePillar.id}>
+                <span className="vip-corner vc-tl" aria-hidden="true" />
+                <span className="vip-corner vc-tr" aria-hidden="true" />
+                <span className="vip-corner vc-bl" aria-hidden="true" />
+                <span className="vip-corner vc-br" aria-hidden="true" />
                 <div className="bic-mission-badge">
                   <ActivePillarIcon size={18} />
                   <span>{activePillar.title}</span>
@@ -393,7 +404,11 @@ export default function BicPage() {
         {/* ================= SCENE 2: VINH DANH 12 NĂM 01/01 ================= */}
         {scene === 2 && (
           <section className="bic-scene bic-scene-celebrate" key="scene-2">
-            <div className="bic-celebrate-card">
+            <div className="bic-celebrate-card bic-vip-frame">
+              <span className="vip-corner vc-tl" aria-hidden="true" />
+              <span className="vip-corner vc-tr" aria-hidden="true" />
+              <span className="vip-corner vc-bl" aria-hidden="true" />
+              <span className="vip-corner vc-br" aria-hidden="true" />
               <div className="bic-celebrate-top">
                 <div className="bic-giant-12">
                   <span>12</span>
@@ -401,11 +416,7 @@ export default function BicPage() {
                 </div>
                 <div className="bic-celebrate-heading">
                   <span className="bic-kicker-dark">NGÀY THÀNH LẬP 01/01 • KHAI XUÂN RỰC RỠ</span>
-                  <h2>
-                    Chúc Mừng Sinh Nhật
-                    <br />
-                    Công Ty Bảo Hiểm BIDV Cửu&nbsp;Long!
-                  </h2>
+                  <h2>Chúc Mừng Sinh Nhật Công Ty Bảo Hiểm BIDV Cửu Long!</h2>
                 </div>
               </div>
 
@@ -448,7 +459,9 @@ export default function BicPage() {
           <section className="bic-scene bic-scene-wishes" key="scene-3">
             <div className="bic-wishes-layout">
               {/* Left: Harmonious Wish Form */}
-              <div className="bic-wish-form-panel">
+              <div className="bic-wish-form-panel bic-vip-frame">
+                <span className="vip-corner vc-tl" aria-hidden="true" />
+                <span className="vip-corner vc-br" aria-hidden="true" />
                 <div className="bic-panel-head">
                   <div className="bic-panel-icon">
                     <Sparkles size={18} />
@@ -505,7 +518,9 @@ export default function BicPage() {
               </div>
 
               {/* Right: Golden Wishes Wall */}
-              <div className="bic-wish-wall-panel">
+              <div className="bic-wish-wall-panel bic-vip-frame">
+                <span className="vip-corner vc-tr" aria-hidden="true" />
+                <span className="vip-corner vc-bl" aria-hidden="true" />
                 <div className="bic-wall-header">
                   <h3>
                     <Star size={18} />
