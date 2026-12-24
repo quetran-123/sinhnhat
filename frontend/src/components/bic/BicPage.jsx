@@ -5,6 +5,7 @@ import {
   ChevronLeft,
   ChevronRight,
   HeartHandshake,
+  List,
   Plus,
   RotateCcw,
   Send,
@@ -114,21 +115,56 @@ function fireSkySparkle(side) {
   });
 }
 
-export default function BicPage() {
-  const [scene, setScene] = useState(0);
+// 8 collision-free golden constellation coordinates around the central "12"
+const ORBIT_SLOTS = [
+  { left: '16%', top: '19%' },
+  { left: '50%', top: '10%' },
+  { left: '84%', top: '19%' },
+  { left: '86%', top: '50%' },
+  { left: '84%', top: '81%' },
+  { left: '50%', top: '90%' },
+  { left: '16%', top: '81%' },
+  { left: '14%', top: '50%' },
+];
+
+const SLOTS_PER_WAVE = ORBIT_SLOTS.length;
+
+export default function BicPage({ wishesOnly = false }) {
+  const [scene, setScene] = useState(wishesOnly ? 3 : 0);
   const [portalFlash, setPortalFlash] = useState(false);
   const [musicOn, setMusicOn] = useState(true);
   const [activePillarIdx, setActivePillarIdx] = useState(0);
 
-  // Scene 3: Constellation of Wishes around "12"
+  // Scene 3: Constellation of Wishes around "12" (zero overlap even with 100+ wishes)
   const [wishes, setWishes] = useState([]);
+  const [waveIndex, setWaveIndex] = useState(0);
+  const [hoverPaused, setHoverPaused] = useState(false);
   const [wishModalOpen, setWishModalOpen] = useState(false);
+  const [allListOpen, setAllListOpen] = useState(false);
   const [selectedWish, setSelectedWish] = useState(null);
   const [author, setAuthor] = useState('');
   const [role, setRole] = useState('');
   const [wishText, setWishText] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState('');
+
+  const totalWaves = Math.max(1, Math.ceil(wishes.length / SLOTS_PER_WAVE));
+  const safeWave = waveIndex % totalWaves;
+  const visibleOrbitWishes = wishes.slice(
+    safeWave * SLOTS_PER_WAVE,
+    safeWave * SLOTS_PER_WAVE + SLOTS_PER_WAVE
+  );
+
+  // Auto-cycle waves every 7 seconds when there are > 8 wishes (handles 40–100+ wishes cleanly)
+  useEffect(() => {
+    if (scene !== 3 || totalWaves <= 1 || hoverPaused || wishModalOpen || allListOpen || selectedWish) {
+      return undefined;
+    }
+    const timer = window.setInterval(() => {
+      setWaveIndex((w) => (w + 1) % totalWaves);
+    }, 7000);
+    return () => window.clearInterval(timer);
+  }, [scene, totalWaves, hoverPaused, wishModalOpen, allListOpen, selectedWish]);
 
   useEffect(() => {
     document.title = 'Chúc Mừng Sinh Nhật 12 Năm — BIC Cửu Long (01/01)';
@@ -238,6 +274,7 @@ export default function BicPage() {
         text: wishText,
       });
       setWishes(all);
+      setWaveIndex(0);
       setWishText('');
       setWishModalOpen(false);
       setFeedback('Lời chúc của bạn đã tỏa sáng quanh số 12 BIC Cửu Long! ✨');
@@ -470,27 +507,33 @@ export default function BicPage() {
                 <span className="c12-count">{wishes.length} lời chúc</span>
               </div>
 
-              {/* All Wishes Gathered Around the Number 12 */}
-              <div className="constellation-wishes-layer">
-                {wishes.map((item, idx) => {
-                  const total = Math.max(wishes.length, 1);
-                  const angleDeg = (360 / total) * idx - 90;
-                  const angleRad = (angleDeg * Math.PI) / 180;
-                  // Elliptical orbit around center 12 (wide on desktop)
-                  const rx = total <= 4 ? 34 : 38;
-                  const ry = total <= 4 ? 32 : 36;
-                  const leftPct = 50 + Math.cos(angleRad) * rx;
-                  const topPct = 50 + Math.sin(angleRad) * ry;
+              {/* Up to 8 Non-Overlapping Wishes Gathered Around the Number 12 (Auto-Cycles for 40–100+ Wishes) */}
+              <div
+                className="constellation-wishes-layer"
+                onMouseEnter={() => setHoverPaused(true)}
+                onMouseLeave={() => setHoverPaused(false)}
+              >
+                {visibleOrbitWishes.map((item, idx) => {
+                  const slot =
+                    visibleOrbitWishes.length === 2
+                      ? idx === 0
+                        ? ORBIT_SLOTS[7]
+                        : ORBIT_SLOTS[3]
+                      : visibleOrbitWishes.length === 3
+                        ? [ORBIT_SLOTS[1], ORBIT_SLOTS[4], ORBIT_SLOTS[6]][idx]
+                        : visibleOrbitWishes.length === 4
+                          ? [ORBIT_SLOTS[0], ORBIT_SLOTS[2], ORBIT_SLOTS[4], ORBIT_SLOTS[6]][idx]
+                          : ORBIT_SLOTS[idx % SLOTS_PER_WAVE];
 
                   return (
                     <button
-                      key={item.id}
+                      key={`${safeWave}-${item.id}`}
                       type="button"
                       className="orbit-wish-card"
                       style={{
-                        '--left-pos': `${leftPct}%`,
-                        '--top-pos': `${topPct}%`,
-                        '--float-delay': `${(idx % 5) * 0.6}s`,
+                        '--left-pos': slot.left,
+                        '--top-pos': slot.top,
+                        '--float-delay': `${(idx % 5) * 0.55}s`,
                       }}
                       onClick={() => {
                         setSelectedWish(item);
@@ -516,10 +559,36 @@ export default function BicPage() {
 
             {/* Floating Action Bar at Bottom */}
             <div className="constellation-actions">
-              <button type="button" className="bic-btn-ghost-dark" onClick={() => goToScene(2)}>
-                <ChevronLeft size={16} />
-                <span>Quay lại</span>
-              </button>
+              {!wishesOnly && (
+                <button type="button" className="bic-btn-ghost-dark" onClick={() => goToScene(2)}>
+                  <ChevronLeft size={16} />
+                  <span>Quay lại</span>
+                </button>
+              )}
+
+              {totalWaves > 1 && (
+                <div className="constellation-wave-pager">
+                  <button
+                    type="button"
+                    className="bic-btn-ghost-dark bic-icon-only"
+                    onClick={() => setWaveIndex((w) => (w - 1 + totalWaves) % totalWaves)}
+                    aria-label="Đợt lời chúc trước"
+                  >
+                    <ChevronLeft size={16} />
+                  </button>
+                  <span className="wave-indicator">
+                    Đợt {safeWave + 1}/{totalWaves}
+                  </span>
+                  <button
+                    type="button"
+                    className="bic-btn-ghost-dark bic-icon-only"
+                    onClick={() => setWaveIndex((w) => (w + 1) % totalWaves)}
+                    aria-label="Đợt lời chúc tiếp"
+                  >
+                    <ChevronRight size={16} />
+                  </button>
+                </div>
+              )}
 
               <button
                 type="button"
@@ -530,11 +599,79 @@ export default function BicPage() {
                 <span>Gửi Lời Chúc &amp; Điều Ước Quanh Số 12</span>
               </button>
 
-              <button type="button" className="bic-btn-ghost-dark" onClick={() => goToScene(0)}>
-                <RotateCcw size={15} />
-                <span>Xem lại Khai Lễ</span>
+              <button
+                type="button"
+                className="bic-btn-ghost-dark"
+                onClick={() => setAllListOpen(true)}
+              >
+                <List size={15} />
+                <span>Xem tất cả ({wishes.length})</span>
               </button>
+
+              {!wishesOnly && (
+                <button type="button" className="bic-btn-ghost-dark" onClick={() => goToScene(0)}>
+                  <RotateCcw size={15} />
+                  <span>Xem lại Khai Lễ</span>
+                </button>
+              )}
             </div>
+
+            {/* Modal: Browse All Wishes (40–100+ wishes cleanly readable) */}
+            {allListOpen && (
+              <div
+                className="bic-modal-backdrop"
+                role="dialog"
+                aria-modal="true"
+                onClick={() => setAllListOpen(false)}
+              >
+                <div
+                  className="bic-modal-card bic-modal-wide bic-vip-frame"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <span className="vip-corner vc-tl" aria-hidden="true" />
+                  <span className="vip-corner vc-tr" aria-hidden="true" />
+                  <span className="vip-corner vc-bl" aria-hidden="true" />
+                  <span className="vip-corner vc-br" aria-hidden="true" />
+
+                  <div className="bic-modal-head">
+                    <div className="bic-panel-head" style={{ marginBottom: 0 }}>
+                      <div className="bic-panel-icon">
+                        <Star size={18} />
+                      </div>
+                      <div>
+                        <h3 className="bic-panel-title">
+                          Toàn Bộ Lời Chúc &amp; Điều Ước ({wishes.length})
+                        </h3>
+                        <p className="bic-panel-sub">
+                          Kỷ niệm 12 năm thành lập Công ty Bảo hiểm BIDV Cửu Long • 01/01
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      className="bic-modal-close"
+                      onClick={() => setAllListOpen(false)}
+                      aria-label="Đóng"
+                    >
+                      <X size={18} />
+                    </button>
+                  </div>
+
+                  <div className="bic-all-list-grid bic-wall-scroll">
+                    {wishes.map((item) => (
+                      <article key={item.id} className="bic-golden-card">
+                        <div className="bic-card-author-head">
+                          <span className="bic-author-dot" aria-hidden="true" />
+                          <strong>{item.author}</strong>
+                          {item.role && <span className="bic-author-role">• {item.role}</span>}
+                        </div>
+                        <p className="bic-card-text">“{item.text}”</p>
+                      </article>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
 
             {/* Modal: Add New Wish */}
             {wishModalOpen && (

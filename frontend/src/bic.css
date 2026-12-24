@@ -1350,6 +1350,39 @@
   font-size: 14.5px !important;
 }
 
+.constellation-wave-pager {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bic-icon-only {
+  padding: 9px 10px !important;
+}
+
+.wave-indicator {
+  font-size: 13px;
+  font-weight: 800;
+  color: #ffe082;
+}
+
+.bic-modal-wide {
+  max-width: 820px;
+}
+
+.bic-all-list-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  max-height: 58vh !important;
+}
+
+@media (max-width: 720px) {
+  .bic-all-list-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Modal Popup */
 .bic-modal-backdrop {
   position: fixed;
