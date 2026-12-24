@@ -5,6 +5,7 @@ import {
   ChevronLeft,
   ChevronRight,
   HeartHandshake,
+  Plus,
   RotateCcw,
   Send,
   ShieldCheck,
@@ -13,6 +14,7 @@ import {
   TrendingUp,
   Volume2,
   VolumeX,
+  X,
 } from 'lucide-react';
 import {
   isAudioActuallyRunning,
@@ -118,8 +120,10 @@ export default function BicPage() {
   const [musicOn, setMusicOn] = useState(true);
   const [activePillarIdx, setActivePillarIdx] = useState(0);
 
-  // Scene 3: All Wishes
+  // Scene 3: Constellation of Wishes around "12"
   const [wishes, setWishes] = useState([]);
+  const [wishModalOpen, setWishModalOpen] = useState(false);
+  const [selectedWish, setSelectedWish] = useState(null);
   const [author, setAuthor] = useState('');
   const [role, setRole] = useState('');
   const [wishText, setWishText] = useState('');
@@ -235,7 +239,8 @@ export default function BicPage() {
       });
       setWishes(all);
       setWishText('');
-      setFeedback('Đã gửi lời chúc & điều ước lên bầu trời BIC Cửu Long! ✨');
+      setWishModalOpen(false);
+      setFeedback('Lời chúc của bạn đã tỏa sáng quanh số 12 BIC Cửu Long! ✨');
       fireGrandVolley();
       playSuccessChime();
     } catch (err) {
@@ -449,113 +454,212 @@ export default function BicPage() {
           </section>
         )}
 
-        {/* ================= SCENE 3: LỜI CHÚC & ĐIỀU ƯỚC ================= */}
+        {/* ================= SCENE 3: LỜI CHÚC GOM QUANH SỐ 12 ================= */}
         {scene === 3 && (
-          <section className="bic-scene bic-scene-wishes" key="scene-3">
-            <div className="bic-wishes-layout">
-              {/* Left: Harmonious Wish Form */}
-              <div className="bic-wish-form-panel bic-vip-frame">
-                <span className="vip-corner vc-tl" aria-hidden="true" />
-                <span className="vip-corner vc-br" aria-hidden="true" />
-                <div className="bic-panel-head">
-                  <div className="bic-panel-icon">
-                    <Sparkles size={18} />
-                  </div>
-                  <div>
-                    <h3 className="bic-panel-title">Gửi Lời Chúc &amp; Điều Ước</h3>
-                    <p className="bic-panel-sub">
-                      Gửi gắm lời chúc mừng 12 năm BIC Cửu Long và điều ước năm mới 01/01
-                    </p>
-                  </div>
-                </div>
+          <section className="bic-scene bic-scene-constellation" key="scene-3">
+            <div className="bic-constellation-stage">
+              {/* Glowing Orbit Rings */}
+              <div className="constellation-ring cr-outer" aria-hidden="true" />
+              <div className="constellation-ring cr-inner" aria-hidden="true" />
 
-                <form className="bic-form" onSubmit={handleSubmitWish}>
-                  <div className="bic-form-row">
-                    <input
-                      type="text"
-                      className="bic-input"
-                      placeholder="Họ tên của bạn..."
-                      value={author}
-                      onChange={(e) => setAuthor(e.target.value)}
-                      maxLength={60}
-                    />
-                    <input
-                      type="text"
-                      className="bic-input"
-                      placeholder="Phòng ban (tùy chọn)"
-                      value={role}
-                      onChange={(e) => setRole(e.target.value)}
-                      maxLength={50}
-                    />
-                  </div>
-
-                  <textarea
-                    className="bic-textarea"
-                    rows={4}
-                    maxLength={500}
-                    placeholder="Viết lời chúc sinh nhật 12 năm BIC Cửu Long hoặc điều ước năm mới của bạn..."
-                    value={wishText}
-                    onChange={(e) => setWishText(e.target.value)}
-                  />
-
-                  <div className="bic-form-bottom">
-                    <span className="bic-feedback-inline">{feedback}</span>
-                    <button
-                      type="submit"
-                      className="bic-btn-submit"
-                      disabled={submitting || !wishText.trim()}
-                    >
-                      <Send size={15} />
-                      <span>{submitting ? 'Đang gửi...' : 'Gửi Lên Bầu Trời BIC'}</span>
-                    </button>
-                  </div>
-                </form>
+              {/* Radiant Centerpiece "12 NĂM" */}
+              <div className="constellation-center-12">
+                <span className="c12-kicker">BIC CỬU LONG</span>
+                <span className="c12-number">12</span>
+                <span className="c12-label">NĂM • 01/01</span>
+                <span className="c12-count">{wishes.length} lời chúc</span>
               </div>
 
-              {/* Right: All Golden Wishes Wall */}
-              <div className="bic-wish-wall-panel bic-vip-frame">
-                <span className="vip-corner vc-tr" aria-hidden="true" />
-                <span className="vip-corner vc-bl" aria-hidden="true" />
-                <div className="bic-wall-header">
-                  <h3>
-                    <Star size={18} />
-                    <span>Bầu Trời Lời Chúc &amp; Điều Ước ({wishes.length})</span>
-                  </h3>
-                </div>
+              {/* All Wishes Gathered Around the Number 12 */}
+              <div className="constellation-wishes-layer">
+                {wishes.map((item, idx) => {
+                  const total = Math.max(wishes.length, 1);
+                  const angleDeg = (360 / total) * idx - 90;
+                  const angleRad = (angleDeg * Math.PI) / 180;
+                  // Elliptical orbit around center 12 (wide on desktop)
+                  const rx = total <= 4 ? 34 : 38;
+                  const ry = total <= 4 ? 32 : 36;
+                  const leftPct = 50 + Math.cos(angleRad) * rx;
+                  const topPct = 50 + Math.sin(angleRad) * ry;
 
-                <div className="bic-wall-cards bic-wall-scroll">
-                  {wishes.map((item) => (
-                    <article key={item.id} className="bic-golden-card">
-                      <div className="bic-card-author-head">
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className="orbit-wish-card"
+                      style={{
+                        '--left-pos': `${leftPct}%`,
+                        '--top-pos': `${topPct}%`,
+                        '--float-delay': `${(idx % 5) * 0.6}s`,
+                      }}
+                      onClick={() => {
+                        setSelectedWish(item);
+                        playSuccessChime();
+                      }}
+                    >
+                      <div className="orbit-wish-head">
                         <span className="bic-author-dot" aria-hidden="true" />
-                        <strong>{item.author}</strong>
-                        {item.role && <span className="bic-author-role">• {item.role}</span>}
+                        <span className="orbit-wish-author">{item.author}</span>
                       </div>
-                      <p className="bic-card-text">“{item.text}”</p>
-                    </article>
-                  ))}
-                </div>
-
-                <div className="bic-wall-footer-nav">
-                  <button
-                    type="button"
-                    className="bic-btn-ghost-dark"
-                    onClick={() => goToScene(2)}
-                  >
-                    <ChevronLeft size={16} />
-                    <span>Quay lại</span>
-                  </button>
-                  <button
-                    type="button"
-                    className="bic-btn-ghost-dark"
-                    onClick={() => goToScene(0)}
-                  >
-                    <RotateCcw size={15} />
-                    <span>Xem lại Khai Lễ</span>
-                  </button>
-                </div>
+                      <p className="orbit-wish-preview">“{item.text}”</p>
+                    </button>
+                  );
+                })}
               </div>
             </div>
+
+            {feedback && (
+              <div className="constellation-toast" role="status">
+                {feedback}
+              </div>
+            )}
+
+            {/* Floating Action Bar at Bottom */}
+            <div className="constellation-actions">
+              <button type="button" className="bic-btn-ghost-dark" onClick={() => goToScene(2)}>
+                <ChevronLeft size={16} />
+                <span>Quay lại</span>
+              </button>
+
+              <button
+                type="button"
+                className="bic-btn-ceremony bic-btn-add-wish"
+                onClick={() => setWishModalOpen(true)}
+              >
+                <Plus size={18} />
+                <span>Gửi Lời Chúc &amp; Điều Ước Quanh Số 12</span>
+              </button>
+
+              <button type="button" className="bic-btn-ghost-dark" onClick={() => goToScene(0)}>
+                <RotateCcw size={15} />
+                <span>Xem lại Khai Lễ</span>
+              </button>
+            </div>
+
+            {/* Modal: Add New Wish */}
+            {wishModalOpen && (
+              <div
+                className="bic-modal-backdrop"
+                role="dialog"
+                aria-modal="true"
+                onClick={() => setWishModalOpen(false)}
+              >
+                <div
+                  className="bic-modal-card bic-vip-frame"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <span className="vip-corner vc-tl" aria-hidden="true" />
+                  <span className="vip-corner vc-tr" aria-hidden="true" />
+                  <span className="vip-corner vc-bl" aria-hidden="true" />
+                  <span className="vip-corner vc-br" aria-hidden="true" />
+
+                  <div className="bic-modal-head">
+                    <div className="bic-panel-head" style={{ marginBottom: 0 }}>
+                      <div className="bic-panel-icon">
+                        <Sparkles size={18} />
+                      </div>
+                      <div>
+                        <h3 className="bic-panel-title">Gửi Lời Chúc &amp; Điều Ước</h3>
+                        <p className="bic-panel-sub">
+                          Lời chúc của bạn sẽ tỏa sáng ngay quanh số 12 BIC Cửu Long!
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      className="bic-modal-close"
+                      onClick={() => setWishModalOpen(false)}
+                      aria-label="Đóng"
+                    >
+                      <X size={18} />
+                    </button>
+                  </div>
+
+                  <form className="bic-form" onSubmit={handleSubmitWish}>
+                    <div className="bic-form-row">
+                      <input
+                        type="text"
+                        className="bic-input"
+                        placeholder="Họ tên của bạn..."
+                        value={author}
+                        onChange={(e) => setAuthor(e.target.value)}
+                        maxLength={60}
+                      />
+                      <input
+                        type="text"
+                        className="bic-input"
+                        placeholder="Phòng ban (tùy chọn)"
+                        value={role}
+                        onChange={(e) => setRole(e.target.value)}
+                        maxLength={50}
+                      />
+                    </div>
+
+                    <textarea
+                      className="bic-textarea"
+                      rows={4}
+                      maxLength={500}
+                      placeholder="Viết lời chúc mừng 12 năm BIC Cửu Long hoặc điều ước năm mới 01/01..."
+                      value={wishText}
+                      onChange={(e) => setWishText(e.target.value)}
+                      autoFocus
+                    />
+
+                    <div className="bic-form-bottom">
+                      <span className="bic-feedback-inline" />
+                      <button
+                        type="submit"
+                        className="bic-btn-submit"
+                        disabled={submitting || !wishText.trim()}
+                      >
+                        <Send size={15} />
+                        <span>{submitting ? 'Đang gửi...' : 'Gửi Quanh Số 12 ✨'}</span>
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            )}
+
+            {/* Modal: Read Full Wish */}
+            {selectedWish && (
+              <div
+                className="bic-modal-backdrop"
+                role="dialog"
+                aria-modal="true"
+                onClick={() => setSelectedWish(null)}
+              >
+                <div
+                  className="bic-modal-card bic-vip-frame"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <span className="vip-corner vc-tl" aria-hidden="true" />
+                  <span className="vip-corner vc-tr" aria-hidden="true" />
+                  <span className="vip-corner vc-bl" aria-hidden="true" />
+                  <span className="vip-corner vc-br" aria-hidden="true" />
+
+                  <div className="bic-modal-head">
+                    <div className="bic-card-author-head" style={{ marginBottom: 0 }}>
+                      <Star size={18} />
+                      <strong>{selectedWish.author}</strong>
+                      {selectedWish.role && (
+                        <span className="bic-author-role">• {selectedWish.role}</span>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      className="bic-modal-close"
+                      onClick={() => setSelectedWish(null)}
+                      aria-label="Đóng"
+                    >
+                      <X size={18} />
+                    </button>
+                  </div>
+
+                  <p className="bic-selected-wish-full">“{selectedWish.text}”</p>
+                </div>
+              </div>
+            )}
           </section>
         )}
       </main>
