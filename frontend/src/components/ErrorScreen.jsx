@@ -64,7 +64,7 @@ export default function ErrorScreen({ onFixBug }) {
             </div>
             <div className="code-line indent">
               <span className="code-comment">
-                // Message: Quá tải sự đẹp trai, tài giỏi và dễ thương (OverflowException)
+                // Message: Quá tải sự tài giỏi và dễ thương (OverflowException)
               </span>
             </div>
             <div className="code-line indent">

@@ -18,6 +18,7 @@ app.UseCors();
 var dataDir = Path.Combine(app.Environment.ContentRootPath, "data");
 Directory.CreateDirectory(dataDir);
 var wishesFilePath = Path.Combine(dataDir, "wishes.json");
+var messiWishesFilePath = Path.Combine(dataDir, "messi-wishes.json");
 var fileLock = new SemaphoreSlim(1, 1);
 
 var jsonOptions = new JsonSerializerOptions
@@ -26,14 +27,14 @@ var jsonOptions = new JsonSerializerOptions
     WriteIndented = true
 };
 
-async Task<List<WishItem>> ReadWishesAsync()
+async Task<List<WishItem>> ReadWishesFromAsync(string path)
 {
-    if (!File.Exists(wishesFilePath))
+    if (!File.Exists(path))
     {
         return new List<WishItem>();
     }
 
-    var json = await File.ReadAllTextAsync(wishesFilePath);
+    var json = await File.ReadAllTextAsync(path);
     if (string.IsNullOrWhiteSpace(json))
     {
         return new List<WishItem>();
@@ -42,11 +43,14 @@ async Task<List<WishItem>> ReadWishesAsync()
     return JsonSerializer.Deserialize<List<WishItem>>(json, jsonOptions) ?? new List<WishItem>();
 }
 
-async Task SaveWishesAsync(List<WishItem> wishes)
+async Task SaveWishesToAsync(string path, List<WishItem> wishes)
 {
     var json = JsonSerializer.Serialize(wishes, jsonOptions);
-    await File.WriteAllTextAsync(wishesFilePath, json);
+    await File.WriteAllTextAsync(path, json);
 }
+
+Task<List<WishItem>> ReadWishesAsync() => ReadWishesFromAsync(wishesFilePath);
+Task SaveWishesAsync(List<WishItem> wishes) => SaveWishesToAsync(wishesFilePath, wishes);
 
 app.MapGet("/api/health", () => Results.Ok(new
 {
@@ -119,6 +123,55 @@ app.MapPost("/api/wishes", async (CreateWishRequest request) =>
     }
 
     return Results.Created($"/api/wishes/{newWish.Id}", newWish);
+});
+
+app.MapGet("/api/messi/wishes", async () =>
+{
+    await fileLock.WaitAsync();
+    try
+    {
+        var wishes = await ReadWishesFromAsync(messiWishesFilePath);
+        return Results.Ok(wishes.OrderByDescending(w => w.CreatedAt));
+    }
+    finally
+    {
+        fileLock.Release();
+    }
+});
+
+app.MapPost("/api/messi/wishes", async (CreateWishRequest request) =>
+{
+    var trimmed = request.Text?.Trim();
+    if (string.IsNullOrWhiteSpace(trimmed))
+    {
+        return Results.BadRequest(new { error = "Messi hãy viết một điều ước trước khi gửi nha!" });
+    }
+
+    if (trimmed.Length > 500)
+    {
+        return Results.BadRequest(new { error = "Điều ước hơi dài quá 500 ký tự rồi!" });
+    }
+
+    var newWish = new WishItem(
+        Id: Guid.NewGuid().ToString("N")[..8],
+        Text: trimmed,
+        Author: string.IsNullOrWhiteSpace(request.Author) ? "Bé Messi" : request.Author.Trim(),
+        CreatedAt: DateTimeOffset.UtcNow
+    );
+
+    await fileLock.WaitAsync();
+    try
+    {
+        var wishes = await ReadWishesFromAsync(messiWishesFilePath);
+        wishes.Insert(0, newWish);
+        await SaveWishesToAsync(messiWishesFilePath, wishes);
+    }
+    finally
+    {
+        fileLock.Release();
+    }
+
+    return Results.Created($"/api/messi/wishes/{newWish.Id}", newWish);
 });
 
 var port = Environment.GetEnvironmentVariable("PORT") ?? "5000";
