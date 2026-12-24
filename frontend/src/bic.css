@@ -11,18 +11,28 @@
   display: grid;
   grid-template-rows: auto 1fr;
   background:
-    radial-gradient(circle at 18% 20%, rgba(255, 194, 14, 0.34), transparent 42%),
-    radial-gradient(circle at 84% 18%, rgba(0, 200, 185, 0.34), transparent 42%),
-    radial-gradient(circle at 50% 88%, rgba(245, 166, 35, 0.28), transparent 48%),
-    linear-gradient(145deg, #004744 0%, #00756f 48%, #003e3b 100%);
+    radial-gradient(circle at 20% 22%, rgba(255, 194, 14, 0.22), transparent 44%),
+    radial-gradient(circle at 82% 20%, rgba(0, 210, 190, 0.22), transparent 44%),
+    radial-gradient(circle at 50% 88%, rgba(245, 166, 35, 0.2), transparent 48%),
+    linear-gradient(155deg, #012b29 0%, #005551 48%, #011f1e 100%);
   color: #ffffff;
   font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+}
+
+.bic-gala-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
 }
 
 /* Gala Stage Spotlights */
 .bic-spotlights {
   position: absolute;
   inset: 0;
+  z-index: 1;
   pointer-events: none;
   overflow: hidden;
 }
@@ -30,15 +40,15 @@
 .spotlight {
   position: absolute;
   top: -15%;
-  width: 46vw;
+  width: 48vw;
   height: 130vh;
   background: linear-gradient(
     180deg,
-    rgba(255, 224, 130, 0.24) 0%,
+    rgba(255, 224, 130, 0.26) 0%,
     rgba(255, 194, 14, 0.08) 45%,
     transparent 85%
   );
-  filter: blur(18px);
+  filter: blur(20px);
   transform-origin: top center;
 }
 
@@ -60,11 +70,11 @@
   left: 50%;
   transform: translate(-50%, -50%);
   font-family: 'Playfair Display', serif;
-  font-size: clamp(220px, 34vw, 430px);
+  font-size: clamp(230px, 36vw, 450px);
   font-weight: 800;
   line-height: 1;
-  color: rgba(255, 214, 102, 0.09);
-  letter-spacing: -12px;
+  color: rgba(255, 214, 102, 0.08);
+  letter-spacing: -14px;
   pointer-events: none;
   user-select: none;
   z-index: 0;
@@ -75,15 +85,47 @@
   z-index: 2;
 }
 
-/* Luxury VIP Gala Frame with Gold Corner Ornaments & Light Sweep */
+/* 3D Glowing Orbital Rings around Logo */
+.gala-3d-ring {
+  position: absolute;
+  inset: -26px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 214, 102, 0.55);
+  box-shadow: 0 0 24px rgba(255, 194, 14, 0.35);
+  pointer-events: none;
+}
+
+.ring-a {
+  transform: rotateX(68deg) rotateY(22deg);
+  animation: galaRingSpinA 9s linear infinite;
+}
+
+.ring-b {
+  inset: -34px;
+  border-color: rgba(94, 234, 212, 0.5);
+  box-shadow: 0 0 24px rgba(45, 212, 191, 0.3);
+  transform: rotateX(68deg) rotateY(-24deg);
+  animation: galaRingSpinB 11s linear infinite;
+}
+
+/* Luxury Frosted Emerald-Gold Glass VIP Panels */
 .bic-vip-frame {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.98) 0%, rgba(246, 253, 251, 0.96) 55%, rgba(255, 251, 235, 0.97) 100%) !important;
+  background: linear-gradient(
+    145deg,
+    rgba(2, 62, 58, 0.78) 0%,
+    rgba(1, 40, 38, 0.86) 60%,
+    rgba(2, 52, 48, 0.82) 100%
+  ) !important;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 2px solid rgba(255, 214, 102, 0.65) !important;
+  color: #f8fafc !important;
   box-shadow:
-    0 26px 65px rgba(0, 32, 30, 0.42),
-    0 0 0 1px rgba(255, 243, 196, 0.7),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+    0 28px 70px rgba(0, 14, 13, 0.62),
+    0 0 36px rgba(255, 194, 14, 0.14),
+    inset 0 1px 0 rgba(255, 243, 196, 0.28) !important;
 }
 
 .bic-vip-frame::before {
@@ -96,18 +138,18 @@
   background: linear-gradient(
     105deg,
     transparent 20%,
-    rgba(255, 215, 100, 0.16) 50%,
+    rgba(255, 224, 130, 0.12) 50%,
     transparent 80%
   );
   pointer-events: none;
-  animation: bicCardSheen 6.5s ease-in-out infinite;
+  animation: bicCardSheen 6s ease-in-out infinite;
 }
 
 .vip-corner {
   position: absolute;
   width: 24px;
   height: 24px;
-  border-color: #f5a623;
+  border-color: #ffc20e;
   border-style: solid;
   pointer-events: none;
   z-index: 3;
@@ -625,8 +667,9 @@
   gap: 8px;
   padding: 7px 14px;
   border-radius: 999px;
-  background: #e6f7f6;
-  color: #006b68;
+  background: rgba(255, 194, 14, 0.16);
+  border: 1px solid rgba(255, 214, 102, 0.45);
+  color: #ffe082;
   font-size: 13px;
   font-weight: 800;
   letter-spacing: 0.6px;
@@ -638,7 +681,7 @@
   font-family: 'Playfair Display', serif;
   font-size: clamp(20px, 1.9vw, 25px);
   font-weight: 700;
-  color: #005956;
+  color: #fff8dc;
   line-height: 1.35;
 }
 
@@ -646,17 +689,17 @@
   margin: 0 0 16px;
   font-size: 15px;
   line-height: 1.75;
-  color: #334155;
+  color: #d9f3f0;
   text-wrap: pretty;
 }
 
 .bic-mission-motto {
   padding-top: 12px;
-  border-top: 1.5px dashed rgba(0, 107, 104, 0.25);
+  border-top: 1px dashed rgba(255, 224, 130, 0.35);
   font-family: 'Cormorant Garamond', 'Playfair Display', serif;
-  font-size: 19px;
+  font-size: 20px;
   font-weight: 700;
-  color: #d97706;
+  color: #ffc20e;
   font-style: italic;
   margin-bottom: 18px;
 }
@@ -675,9 +718,9 @@
   gap: 6px;
   padding: 10px 16px;
   border-radius: 12px;
-  border: 1.5px solid #cbd5e1;
-  background: #f8fafc;
-  color: #005956;
+  border: 1.5px solid rgba(255, 224, 130, 0.45);
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffe082;
   font-family: inherit;
   font-size: 13.5px;
   font-weight: 700;
@@ -686,8 +729,8 @@
 }
 
 .bic-btn-ghost-dark:hover {
-  background: #e6f7f6;
-  border-color: #006b68;
+  background: rgba(255, 224, 130, 0.18);
+  border-color: #ffc20e;
 }
 
 /* =========================================================
@@ -745,8 +788,8 @@
   display: inline-block;
   font-size: 12px;
   font-weight: 800;
-  letter-spacing: 1.6px;
-  color: #d97706;
+  letter-spacing: 1.8px;
+  color: #ffc20e;
   margin-bottom: 6px;
 }
 
@@ -754,9 +797,10 @@
   margin: 0;
   font-family: 'Playfair Display', serif;
   font-size: clamp(22px, 2.25vw, 31px);
-  color: #005956;
+  color: #ffffff;
   font-weight: 800;
   line-height: 1.26;
+  text-shadow: 0 3px 16px rgba(0, 0, 0, 0.25);
 }
 
 .bic-celebrate-message {
@@ -765,9 +809,13 @@
   gap: 12px;
   font-size: 15.5px;
   line-height: 1.78;
-  color: #334155;
+  color: #d9f3f0;
   margin-bottom: 24px;
   text-wrap: pretty;
+}
+
+.bic-celebrate-message strong {
+  color: #ffe082;
 }
 
 .bic-celebrate-message p {
@@ -857,12 +905,12 @@
   width: 40px;
   height: 40px;
   border-radius: 12px;
-  background: linear-gradient(135deg, #006b68, #00897b);
-  color: #ffe082;
+  background: linear-gradient(135deg, #ffc20e, #f59e0b);
+  color: #003e3b;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 6px 14px rgba(0, 107, 104, 0.25);
+  box-shadow: 0 6px 18px rgba(245, 166, 35, 0.35);
 }
 
 .bic-panel-title {
@@ -870,13 +918,13 @@
   font-family: 'Playfair Display', serif;
   font-size: 20px;
   font-weight: 800;
-  color: #005956;
+  color: #fff8dc;
 }
 
 .bic-panel-sub {
   margin: 0;
   font-size: 13px;
-  color: #475569;
+  color: #b2dfdb;
 }
 
 .bic-card-author-head {
@@ -886,7 +934,7 @@
   gap: 7px;
   margin-bottom: 7px;
   font-size: 13.5px;
-  color: #005956;
+  color: #ffe082;
 }
 
 .bic-author-dot {
@@ -899,7 +947,7 @@
 
 .bic-author-role {
   font-size: 12.5px;
-  color: #64748b;
+  color: #99d5cf;
   font-weight: 500;
 }
 
@@ -921,13 +969,18 @@
   width: 100%;
   padding: 10px 13px;
   border-radius: 12px;
-  border: 1.5px solid #cbd5e1;
-  background: #f8fafc;
-  color: #0f172a;
+  border: 1.5px solid rgba(255, 224, 130, 0.32);
+  background: rgba(0, 26, 25, 0.55);
+  color: #ffffff;
   font-family: inherit;
   font-size: 14px;
   outline: none;
   transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.bic-input::placeholder,
+.bic-textarea::placeholder {
+  color: rgba(204, 235, 232, 0.6);
 }
 
 .bic-textarea {
@@ -938,8 +991,8 @@
 
 .bic-input:focus,
 .bic-textarea:focus {
-  border-color: #006b68;
-  box-shadow: 0 0 0 3px rgba(0, 107, 104, 0.14);
+  border-color: #ffc20e;
+  box-shadow: 0 0 0 3px rgba(255, 194, 14, 0.2);
 }
 
 .bic-form-bottom {
@@ -952,7 +1005,7 @@
 .bic-feedback-inline {
   font-size: 12.5px;
   font-weight: 700;
-  color: #047857;
+  color: #5eead4;
 }
 
 .bic-btn-submit {
@@ -969,7 +1022,7 @@
   font-size: 14px;
   font-weight: 800;
   cursor: pointer;
-  box-shadow: 0 8px 18px rgba(245, 166, 35, 0.35);
+  box-shadow: 0 8px 22px rgba(245, 166, 35, 0.42);
 }
 
 .bic-btn-submit:disabled {
@@ -991,8 +1044,8 @@
   align-items: center;
   gap: 8px;
   font-family: 'Playfair Display', serif;
-  font-size: 18px;
-  color: #006b68;
+  font-size: 19px;
+  color: #ffe082;
 }
 
 .bic-wall-pager {
@@ -1001,16 +1054,16 @@
   gap: 8px;
   font-size: 13px;
   font-weight: 800;
-  color: #006b68;
+  color: #ffe082;
 }
 
 .bic-wall-pager button {
   width: 28px;
   height: 28px;
   border-radius: 8px;
-  border: 1.5px solid #cbd5e1;
-  background: #ffffff;
-  color: #006b68;
+  border: 1.5px solid rgba(255, 224, 130, 0.45);
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffe082;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1032,46 +1085,15 @@
 .bic-golden-card {
   padding: 14px 16px;
   border-radius: 16px;
-  background: linear-gradient(135deg, #f0fdfa, #fffbeb);
-  border: 1.5px solid rgba(245, 166, 35, 0.55);
-}
-
-.bic-card-meta-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  margin-bottom: 6px;
-}
-
-.bic-type-tag {
-  font-size: 11.5px;
-  font-weight: 800;
-  padding: 3px 9px;
-  border-radius: 999px;
-}
-
-.tag-collective {
-  background: #ccfbf1;
-  color: #005956;
-}
-
-.tag-personal {
-  background: #fef3c7;
-  color: #b45309;
-}
-
-.bic-card-author {
-  font-size: 12.5px;
-  color: #475569;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.09), rgba(255, 194, 14, 0.1));
+  border: 1.5px solid rgba(255, 214, 102, 0.4);
 }
 
 .bic-card-text {
   margin: 0;
   font-size: 14px;
-  line-height: 1.55;
-  color: #0f2928;
+  line-height: 1.58;
+  color: #f0fdfa;
   font-weight: 500;
 }
 
@@ -1127,6 +1149,16 @@
 @keyframes bicLightSweep {
   0% { left: -120%; }
   45%, 100% { left: 140%; }
+}
+
+@keyframes galaRingSpinA {
+  from { transform: rotateX(68deg) rotateY(22deg) rotateZ(0deg); }
+  to { transform: rotateX(68deg) rotateY(22deg) rotateZ(360deg); }
+}
+
+@keyframes galaRingSpinB {
+  from { transform: rotateX(68deg) rotateY(-24deg) rotateZ(360deg); }
+  to { transform: rotateX(68deg) rotateY(-24deg) rotateZ(0deg); }
 }
 
 @keyframes bicSpotlightLeft {

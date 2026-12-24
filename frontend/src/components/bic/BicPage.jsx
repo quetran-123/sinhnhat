@@ -23,6 +23,7 @@ import {
   toggleBirthdayMusic,
 } from '../../utils/birthdayAudio';
 import { fetchBicWishes, submitBicWish } from '../../utils/bicApi';
+import GalaCanvas from './GalaCanvas';
 import logoHorizontal from '../../assets/bic-logo-horizontal.png';
 import logoVertical from '../../assets/bic-logo-vertical.png';
 
@@ -253,23 +254,15 @@ export default function BicPage() {
 
   return (
     <div className="bic-viewport">
-      {/* Ambient Gala Effects: Stage Spotlights + Rotating Rays + Rising Golden Bokeh */}
+      {/* 60fps Live Gala Fireworks & Interactive Golden Stardust Canvas */}
+      <GalaCanvas />
+
+      {/* Ambient Gala Effects: Stage Spotlights + Rotating Rays */}
       <div className="bic-spotlights" aria-hidden="true">
         <span className="spotlight sp-left" />
         <span className="spotlight sp-right" />
       </div>
       <div className="bic-bg-rays" aria-hidden="true" />
-      <div className="bic-bg-particles" aria-hidden="true" />
-      <div className="bic-bokeh-layer" aria-hidden="true">
-        <span className="bokeh b1" />
-        <span className="bokeh b2" />
-        <span className="bokeh b3" />
-        <span className="bokeh b4" />
-        <span className="bokeh b5" />
-        <span className="bokeh b6" />
-        <span className="bokeh b7" />
-        <span className="bokeh b8" />
-      </div>
 
       {/* Top Executive Bar */}
       <header className="bic-topbar">
@@ -298,6 +291,8 @@ export default function BicPage() {
               12
             </div>
             <div className="bic-ceremony-medallion">
+              <span className="gala-3d-ring ring-a" aria-hidden="true" />
+              <span className="gala-3d-ring ring-b" aria-hidden="true" />
               <span className="medallion-pulse pulse-1" aria-hidden="true" />
               <span className="medallion-pulse pulse-2" aria-hidden="true" />
               <div className="bic-petal-orbit" aria-hidden="true">
