@@ -246,15 +246,6 @@ export default function BicPage() {
         <div className="bic-topbar-actions">
           <button
             type="button"
-            className="bic-top-btn"
-            onClick={fireGrandVolley}
-            title="Bắn thêm pháo hoa chúc mừng"
-          >
-            <Sparkles size={15} />
-            <span>Bắn pháo hoa</span>
-          </button>
-          <button
-            type="button"
             className={`bic-top-btn ${musicOn ? 'active' : ''}`}
             onClick={handleToggleMusic}
           >
@@ -281,6 +272,7 @@ export default function BicPage() {
               <div className="bic-logo-circle">
                 <img src={logoVertical} alt="Logo BIC Cửu Long" className="bic-center-logo" />
               </div>
+              <div className="bic-medallion-12-badge">12 NĂM</div>
             </div>
 
             <div className="bic-date-ribbon">
@@ -290,13 +282,13 @@ export default function BicPage() {
             </div>
 
             <h1 className="bic-opening-title">
-              Chúc Mừng Sinh Nhật <span className="bic-gold-shimmer">12 Năm</span>
+              Chúc Mừng Sinh Nhật <span className="bic-gold-shimmer bic-12-hero">12 Năm</span>
               <br />
               BIC Cửu Long
             </h1>
 
             <p className="bic-opening-subtitle">
-              12 năm Vững Niềm Tin — Trọn An Tâm — Khởi Đầu Năm Mới Rực Rỡ
+              <strong className="bic-12-highlight">12 năm</strong> Vững Niềm Tin — Trọn An Tâm — Khởi Đầu Năm Mới Rực Rỡ
             </p>
 
             <button type="button" className="bic-btn-ceremony" onClick={handleStartCeremony}>
@@ -408,11 +400,7 @@ export default function BicPage() {
                   <ChevronLeft size={16} />
                   <span>Xem Sứ Mệnh</span>
                 </button>
-                <button type="button" className="bic-btn-gold" onClick={fireGrandVolley}>
-                  <Sparkles size={18} />
-                  <span>Bắn Pháo Hoa</span>
-                </button>
-                <button type="button" className="bic-btn-teal" onClick={() => goToScene(3)}>
+                <button type="button" className="bic-btn-gold" onClick={() => goToScene(3)}>
                   <span>Gửi Lời Chúc &amp; Điều Ước</span>
                   <ChevronRight size={18} />
                 </button>
