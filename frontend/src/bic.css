@@ -1,0 +1,968 @@
+/* =========================================================
+   BIC CỬU LONG — 12TH ANNIVERSARY (01/01)
+   100% FULL-SCREEN SINGLE-VIEWPORT GALA (NO PAGE SCROLL)
+   Brand Colors: Emerald Teal (#006B68) & Golden Amber (#F5A623)
+   ========================================================= */
+.bic-viewport {
+  position: relative;
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  background:
+    radial-gradient(circle at 18% 20%, rgba(255, 194, 14, 0.28), transparent 40%),
+    radial-gradient(circle at 84% 18%, rgba(0, 180, 168, 0.32), transparent 42%),
+    radial-gradient(circle at 50% 88%, rgba(245, 166, 35, 0.22), transparent 46%),
+    linear-gradient(145deg, #005b58 0%, #007873 45%, #005552 100%);
+  color: #ffffff;
+  font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+}
+
+.bic-bg-rays {
+  position: absolute;
+  inset: -20%;
+  pointer-events: none;
+  background: conic-gradient(
+    from 0deg at 50% 50%,
+    transparent 0deg,
+    rgba(255, 194, 14, 0.07) 25deg,
+    transparent 50deg,
+    rgba(255, 255, 255, 0.05) 95deg,
+    transparent 130deg,
+    rgba(255, 194, 14, 0.06) 195deg,
+    transparent 240deg,
+    rgba(255, 255, 255, 0.05) 300deg,
+    transparent 360deg
+  );
+  animation: bicRaySpin 48s linear infinite;
+}
+
+.bic-bg-particles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(3px 3px at 12% 24%, rgba(255, 224, 130, 0.85), transparent),
+    radial-gradient(2.5px 2.5px at 26% 74%, rgba(255, 255, 255, 0.7), transparent),
+    radial-gradient(3px 3px at 44% 16%, rgba(255, 194, 14, 0.8), transparent),
+    radial-gradient(2px 2px at 66% 28%, rgba(255, 255, 255, 0.75), transparent),
+    radial-gradient(3px 3px at 84% 22%, rgba(255, 224, 130, 0.9), transparent),
+    radial-gradient(2.5px 2.5px at 90% 72%, rgba(255, 194, 14, 0.8), transparent),
+    radial-gradient(2px 2px at 16% 84%, rgba(255, 224, 130, 0.7), transparent);
+}
+
+/* =========================================================
+   TOP EXECUTIVE BAR
+   ========================================================= */
+.bic-topbar {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 28px;
+}
+
+.bic-topbar-brand {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 16px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1.5px solid rgba(255, 194, 14, 0.7);
+  box-shadow: 0 8px 22px rgba(0, 40, 38, 0.22);
+}
+
+.bic-topbar-logo {
+  height: 34px;
+  width: auto;
+  display: block;
+}
+
+.bic-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.bic-top-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 15px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 224, 130, 0.55);
+  background: rgba(0, 62, 59, 0.65);
+  backdrop-filter: blur(10px);
+  color: #ffe082;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.18s ease, background 0.18s ease;
+}
+
+.bic-top-btn:hover {
+  transform: translateY(-2px);
+  background: rgba(0, 82, 78, 0.9);
+}
+
+.bic-top-btn.active {
+  background: linear-gradient(135deg, #f5a623, #ffc20e);
+  color: #00423f;
+  border-color: #fff3c4;
+}
+
+/* =========================================================
+   MAIN CENTER STAGE
+   ========================================================= */
+.bic-stage-center {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 28px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.bic-scene {
+  width: 100%;
+  max-width: 1080px;
+  animation: bicSceneIn 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* =========================================================
+   SCENE 0: KHAI LỄ 12 NĂM
+   ========================================================= */
+.bic-scene-opening {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.bic-ceremony-medallion {
+  position: relative;
+  width: 210px;
+  height: 210px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 18px;
+}
+
+.bic-petal-orbit {
+  position: absolute;
+  inset: 0;
+  animation: bicOrbitSpin 16s linear infinite;
+}
+
+.orbit-petal {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  border-radius: 50% 0 50% 50%;
+  box-shadow: 0 0 18px rgba(255, 194, 14, 0.5);
+}
+
+.p-teal-1 {
+  top: -6px;
+  left: 50%;
+  transform: translateX(-50%) rotate(45deg);
+  background: linear-gradient(135deg, #2dd4bf, #006b68);
+}
+
+.p-gold-1 {
+  right: -6px;
+  top: 50%;
+  transform: translateY(-50%) rotate(135deg);
+  background: linear-gradient(135deg, #ffe082, #f5a623);
+}
+
+.p-teal-2 {
+  bottom: -6px;
+  left: 50%;
+  transform: translateX(-50%) rotate(225deg);
+  background: linear-gradient(135deg, #2dd4bf, #006b68);
+}
+
+.p-gold-2 {
+  left: -6px;
+  top: 50%;
+  transform: translateY(-50%) rotate(315deg);
+  background: linear-gradient(135deg, #ffe082, #f5a623);
+}
+
+.bic-logo-circle {
+  width: 172px;
+  height: 172px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 4px solid #ffc20e;
+  box-shadow:
+    0 0 0 8px rgba(255, 194, 14, 0.2),
+    0 20px 50px rgba(0, 38, 36, 0.42);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+.bic-center-logo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.bic-date-ribbon {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 20px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1.5px solid rgba(255, 224, 130, 0.65);
+  color: #ffe082;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  margin-bottom: 12px;
+}
+
+.bic-opening-title {
+  margin: 0 0 10px;
+  font-size: clamp(28px, 4.4vw, 48px);
+  line-height: 1.18;
+  font-weight: 900;
+  letter-spacing: 0.4px;
+  text-shadow: 0 6px 24px rgba(0, 42, 40, 0.35);
+}
+
+.bic-gold-text {
+  background: linear-gradient(135deg, #fff3c4 0%, #ffc20e 45%, #f59e0b 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.bic-opening-subtitle {
+  margin: 0 0 24px;
+  font-size: clamp(14.5px, 1.8vw, 18px);
+  color: #e6fffa;
+  font-weight: 500;
+}
+
+.bic-btn-ceremony {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 34px;
+  border-radius: 999px;
+  border: 2px solid #fff3c4;
+  background: linear-gradient(135deg, #ffc20e 0%, #f5a623 100%);
+  color: #004542;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  box-shadow:
+    0 12px 34px rgba(245, 166, 35, 0.48),
+    0 0 0 6px rgba(255, 194, 14, 0.2);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.bic-btn-ceremony:hover {
+  transform: translateY(-3px) scale(1.02);
+  box-shadow:
+    0 16px 40px rgba(245, 166, 35, 0.6),
+    0 0 0 10px rgba(255, 194, 14, 0.24);
+}
+
+/* =========================================================
+   SCENE 1: 4 CÁNH HOA SỨ MỆNH
+   ========================================================= */
+.bic-scene-header {
+  text-align: center;
+  margin-bottom: 22px;
+}
+
+.bic-kicker {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: #ffe082;
+  margin-bottom: 6px;
+}
+
+.bic-scene-header h2 {
+  margin: 0;
+  font-size: clamp(22px, 3.2vw, 34px);
+  font-weight: 900;
+}
+
+.bic-mission-grid {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 34px;
+  align-items: center;
+}
+
+.bic-emblem-interactive {
+  position: relative;
+  width: 290px;
+  height: 290px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bic-emblem-interactive::before {
+  content: '';
+  position: absolute;
+  inset: 26px;
+  border-radius: 50%;
+  border: 2px dashed rgba(255, 224, 130, 0.45);
+}
+
+.bic-emblem-core {
+  width: 102px;
+  height: 102px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ffffff, #f0fdfa);
+  border: 3px solid #ffc20e;
+  box-shadow: 0 12px 28px rgba(0, 42, 40, 0.35);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #006b68;
+  z-index: 2;
+}
+
+.core-num {
+  font-size: 32px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.core-sub {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  color: #d97706;
+}
+
+.bic-petal-node {
+  position: absolute;
+  width: 96px;
+  height: 76px;
+  border-radius: 20px;
+  border: 2px solid rgba(255, 224, 130, 0.6);
+  background: rgba(255, 255, 255, 0.94);
+  color: #006b68;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 800;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(0, 40, 38, 0.28);
+  transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease;
+  z-index: 3;
+}
+
+.bic-petal-node:hover {
+  transform: scale(1.06);
+}
+
+.bic-petal-node.active {
+  background: linear-gradient(135deg, #ffc20e, #f5a623);
+  color: #00423f;
+  border-color: #ffffff;
+  box-shadow: 0 0 28px rgba(255, 194, 14, 0.65);
+}
+
+.pos-top { top: 0; left: 50%; transform: translateX(-50%); }
+.pos-top:hover, .pos-top.active { transform: translateX(-50%) scale(1.06); }
+
+.pos-bottom { bottom: 0; left: 50%; transform: translateX(-50%); }
+.pos-bottom:hover, .pos-bottom.active { transform: translateX(-50%) scale(1.06); }
+
+.pos-left { left: -6px; top: 50%; transform: translateY(-50%); }
+.pos-left:hover, .pos-left.active { transform: translateY(-50%) scale(1.06); }
+
+.pos-right { right: -6px; top: 50%; transform: translateY(-50%); }
+.pos-right:hover, .pos-right.active { transform: translateY(-50%) scale(1.06); }
+
+.bic-mission-card {
+  background: rgba(255, 255, 255, 0.96);
+  border: 2.5px solid #ffc20e;
+  border-radius: 26px;
+  padding: 30px 32px;
+  color: #0f2928;
+  box-shadow: 0 22px 50px rgba(0, 38, 36, 0.3);
+  animation: bicSceneIn 0.35s ease;
+}
+
+.bic-mission-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: #e6f7f6;
+  color: #006b68;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  margin-bottom: 14px;
+}
+
+.bic-mission-tagline {
+  margin: 0 0 12px;
+  font-size: clamp(19px, 2.3vw, 24px);
+  font-weight: 800;
+  color: #005956;
+  line-height: 1.35;
+}
+
+.bic-mission-desc {
+  margin: 0 0 18px;
+  font-size: 15px;
+  line-height: 1.75;
+  color: #334155;
+}
+
+.bic-mission-motto {
+  padding-top: 14px;
+  border-top: 1.5px dashed rgba(0, 107, 104, 0.25);
+  font-size: 15px;
+  font-weight: 800;
+  color: #d97706;
+  font-style: italic;
+}
+
+/* =========================================================
+   SCENE 2: CHÚC MỪNG SINH NHẬT 12 NĂM (01/01)
+   ========================================================= */
+.bic-celebrate-card {
+  background: rgba(255, 255, 255, 0.97);
+  border: 3px solid #ffc20e;
+  border-radius: 30px;
+  padding: 34px 38px;
+  color: #0f2928;
+  box-shadow: 0 26px 60px rgba(0, 38, 36, 0.35);
+}
+
+.bic-celebrate-top {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 20px;
+}
+
+.bic-giant-12 {
+  flex-shrink: 0;
+  width: 112px;
+  height: 112px;
+  border-radius: 26px;
+  background: linear-gradient(135deg, #006b68, #009688);
+  border: 3px solid #ffc20e;
+  box-shadow: 0 14px 30px rgba(0, 107, 104, 0.32);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #ffe082;
+}
+
+.bic-giant-12 span {
+  font-size: 48px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.bic-giant-12 small {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: #ffffff;
+}
+
+.bic-kicker-dark {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.6px;
+  color: #d97706;
+  margin-bottom: 6px;
+}
+
+.bic-celebrate-heading h2 {
+  margin: 0;
+  font-size: clamp(22px, 3vw, 31px);
+  color: #005956;
+  font-weight: 900;
+  line-height: 1.25;
+}
+
+.bic-celebrate-message {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 15.5px;
+  line-height: 1.75;
+  color: #334155;
+  margin-bottom: 24px;
+}
+
+.bic-celebrate-message p {
+  margin: 0;
+}
+
+.bic-celebrate-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.bic-btn-gold {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 13px 24px;
+  border-radius: 14px;
+  border: none;
+  background: linear-gradient(135deg, #ffc20e, #f5a623);
+  color: #00423f;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(245, 166, 35, 0.35);
+  transition: transform 0.18s ease;
+}
+
+.bic-btn-gold:hover {
+  transform: translateY(-2px);
+}
+
+.bic-btn-teal {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 24px;
+  border-radius: 14px;
+  border: none;
+  background: linear-gradient(135deg, #006b68, #00897b);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(0, 107, 104, 0.3);
+  transition: transform 0.18s ease;
+}
+
+.bic-btn-teal:hover {
+  transform: translateY(-2px);
+}
+
+/* =========================================================
+   SCENE 3: LỜI CHÚC TẬP THỂ & ĐIỀU ƯỚC CÁ NHÂN (NO SCROLL)
+   ========================================================= */
+.bic-wishes-layout {
+  display: grid;
+  grid-template-columns: 1fr 1.05fr;
+  gap: 22px;
+  align-items: stretch;
+}
+
+.bic-wish-form-panel,
+.bic-wish-wall-panel {
+  background: rgba(255, 255, 255, 0.96);
+  border: 2px solid #ffc20e;
+  border-radius: 24px;
+  padding: 22px 24px;
+  color: #0f2928;
+  box-shadow: 0 20px 45px rgba(0, 38, 36, 0.3);
+  display: flex;
+  flex-direction: column;
+}
+
+.bic-mode-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.bic-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1.5px solid #cbd5e1;
+  background: #f8fafc;
+  color: #475569;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.bic-tab-btn.active {
+  background: linear-gradient(135deg, #006b68, #00897b);
+  border-color: #006b68;
+  color: #ffffff;
+  box-shadow: 0 6px 14px rgba(0, 107, 104, 0.25);
+}
+
+.bic-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+
+.bic-form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.bic-input,
+.bic-textarea {
+  width: 100%;
+  padding: 10px 13px;
+  border-radius: 12px;
+  border: 1.5px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.bic-textarea {
+  resize: none;
+  flex: 1;
+  min-height: 92px;
+}
+
+.bic-input:focus,
+.bic-textarea:focus {
+  border-color: #006b68;
+  box-shadow: 0 0 0 3px rgba(0, 107, 104, 0.14);
+}
+
+.bic-form-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.bic-feedback-inline {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #047857;
+}
+
+.bic-btn-submit {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 11px 18px;
+  border-radius: 12px;
+  border: none;
+  background: linear-gradient(135deg, #f5a623, #ffc20e);
+  color: #00423f;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 8px 18px rgba(245, 166, 35, 0.35);
+}
+
+.bic-btn-submit:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.bic-wall-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.bic-wall-header h3 {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  color: #006b68;
+}
+
+.bic-wall-pager {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #006b68;
+}
+
+.bic-wall-pager button {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1.5px solid #cbd5e1;
+  background: #ffffff;
+  color: #006b68;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.bic-wall-pager button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.bic-wall-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+
+.bic-golden-card {
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #f0fdfa, #fffbeb);
+  border: 1.5px solid rgba(245, 166, 35, 0.55);
+}
+
+.bic-card-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.bic-type-tag {
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.tag-collective {
+  background: #ccfbf1;
+  color: #005956;
+}
+
+.tag-personal {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.bic-card-author {
+  font-size: 12.5px;
+  color: #475569;
+}
+
+.bic-card-text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #0f2928;
+  font-weight: 500;
+}
+
+/* =========================================================
+   BOTTOM STAGE NAVIGATION BAR
+   ========================================================= */
+.bic-bottom-nav {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 12px 20px 18px;
+}
+
+.bic-nav-arrow {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 224, 130, 0.55);
+  background: rgba(0, 58, 55, 0.72);
+  color: #ffe082;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.18s ease, background 0.18s ease;
+}
+
+.bic-nav-arrow:hover:not(:disabled) {
+  transform: scale(1.08);
+  background: rgba(0, 88, 84, 0.95);
+}
+
+.bic-nav-arrow:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.bic-nav-pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.bic-nav-pill {
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  background: rgba(0, 58, 55, 0.65);
+  color: #e6fffa;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.bic-nav-pill:hover {
+  border-color: #ffe082;
+}
+
+.bic-nav-pill.active {
+  background: linear-gradient(135deg, #ffc20e, #f5a623);
+  border-color: #fff3c4;
+  color: #00423f;
+  font-weight: 900;
+  box-shadow: 0 6px 18px rgba(245, 166, 35, 0.4);
+}
+
+/* =========================================================
+   ANIMATIONS & RESPONSIVE (STAY SINGLE-VIEWPORT!)
+   ========================================================= */
+@keyframes bicSceneIn {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes bicRaySpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes bicOrbitSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@media (max-width: 860px) {
+  .bic-topbar {
+    padding: 10px 14px;
+  }
+
+  .bic-topbar-logo {
+    height: 24px;
+  }
+
+  .bic-stage-center {
+    padding: 4px 14px;
+  }
+
+  .bic-mission-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .bic-emblem-interactive {
+    width: 210px;
+    height: 210px;
+  }
+
+  .bic-emblem-core {
+    width: 72px;
+    height: 72px;
+  }
+
+  .core-num {
+    font-size: 22px;
+  }
+
+  .bic-petal-node {
+    width: 78px;
+    height: 58px;
+    font-size: 11px;
+  }
+
+  .bic-mission-card,
+  .bic-celebrate-card {
+    padding: 18px 18px;
+  }
+
+  .bic-giant-12 {
+    width: 76px;
+    height: 76px;
+  }
+
+  .bic-giant-12 span {
+    font-size: 32px;
+  }
+
+  .bic-wishes-layout {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .bic-wish-form-panel,
+  .bic-wish-wall-panel {
+    padding: 14px 16px;
+  }
+
+  .bic-textarea {
+    min-height: 58px;
+  }
+
+  .bic-nav-pill {
+    padding: 6px 11px;
+    font-size: 11.5px;
+  }
+}

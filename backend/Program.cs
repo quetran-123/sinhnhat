@@ -19,6 +19,7 @@ var dataDir = Path.Combine(app.Environment.ContentRootPath, "data");
 Directory.CreateDirectory(dataDir);
 var wishesFilePath = Path.Combine(dataDir, "wishes.json");
 var messiWishesFilePath = Path.Combine(dataDir, "messi-wishes.json");
+var bicWishesFilePath = Path.Combine(dataDir, "bic-wishes.json");
 var fileLock = new SemaphoreSlim(1, 1);
 
 var jsonOptions = new JsonSerializerOptions
@@ -172,6 +173,55 @@ app.MapPost("/api/messi/wishes", async (CreateWishRequest request) =>
     }
 
     return Results.Created($"/api/messi/wishes/{newWish.Id}", newWish);
+});
+
+app.MapGet("/api/bic/wishes", async () =>
+{
+    await fileLock.WaitAsync();
+    try
+    {
+        var wishes = await ReadWishesFromAsync(bicWishesFilePath);
+        return Results.Ok(wishes.OrderByDescending(w => w.CreatedAt));
+    }
+    finally
+    {
+        fileLock.Release();
+    }
+});
+
+app.MapPost("/api/bic/wishes", async (CreateWishRequest request) =>
+{
+    var trimmed = request.Text?.Trim();
+    if (string.IsNullOrWhiteSpace(trimmed))
+    {
+        return Results.BadRequest(new { error = "Nội dung lời chúc / điều ước không được để trống!" });
+    }
+
+    if (trimmed.Length > 500)
+    {
+        return Results.BadRequest(new { error = "Nội dung hơi dài quá 500 ký tự!" });
+    }
+
+    var newWish = new WishItem(
+        Id: Guid.NewGuid().ToString("N")[..8],
+        Text: trimmed,
+        Author: string.IsNullOrWhiteSpace(request.Author) ? "Thành viên BIC Cửu Long" : request.Author.Trim(),
+        CreatedAt: DateTimeOffset.UtcNow
+    );
+
+    await fileLock.WaitAsync();
+    try
+    {
+        var wishes = await ReadWishesFromAsync(bicWishesFilePath);
+        wishes.Insert(0, newWish);
+        await SaveWishesToAsync(bicWishesFilePath, wishes);
+    }
+    finally
+    {
+        fileLock.Release();
+    }
+
+    return Results.Created($"/api/bic/wishes/{newWish.Id}", newWish);
 });
 
 var port = Environment.GetEnvironmentVariable("PORT") ?? "5000";

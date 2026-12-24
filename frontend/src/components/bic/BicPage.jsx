@@ -1,0 +1,526 @@
+import { useEffect, useState } from 'react';
+import confetti from 'canvas-confetti';
+import {
+  Award,
+  ChevronLeft,
+  ChevronRight,
+  HeartHandshake,
+  Send,
+  ShieldCheck,
+  Sparkles,
+  Star,
+  TrendingUp,
+  Users,
+  Volume2,
+  VolumeX,
+} from 'lucide-react';
+import {
+  playSuccessChime,
+  startBirthdayMusic,
+  stopBirthdayMusic,
+  toggleBirthdayMusic,
+} from '../../utils/birthdayAudio';
+import { fetchBicWishes, submitBicWish } from '../../utils/bicApi';
+import logoHorizontal from '../../assets/bic-logo-horizontal.png';
+import logoVertical from '../../assets/bic-logo-vertical.png';
+
+const BIC_COLORS = ['#006B68', '#009688', '#F5A623', '#FFC20E', '#FFFFFF'];
+
+const MISSION_PILLARS = [
+  {
+    id: 'protect',
+    title: 'BẢO VỆ VỮNG BỀN',
+    short: 'Bảo Vệ',
+    position: 'top',
+    icon: ShieldCheck,
+    tagline: 'Lá chắn tài chính an tâm cho mọi gia đình & doanh nghiệp',
+    detail:
+      'Suốt 12 năm qua, BIC Cửu Long kiên định sứ mệnh bảo vệ tài sản, sức khỏe và tương lai khách hàng bằng các giải pháp bảo hiểm toàn diện, minh bạch và kịp thời.',
+  },
+  {
+    id: 'pioneer',
+    title: 'TIÊN PHONG ĐỔI MỚI',
+    short: 'Tiên Phong',
+    position: 'right',
+    icon: TrendingUp,
+    tagline: 'Chuyển đổi số mạnh mẽ — nâng chuẩn dịch vụ bảo hiểm hiện đại',
+    detail:
+      'Không ngừng bứt phá công nghệ và quy trình phục vụ, khẳng định vị thế thương hiệu Bảo hiểm BIDV uy tín hàng đầu khu vực Đồng bằng Sông Cửu Long.',
+  },
+  {
+    id: 'dedication',
+    title: 'TẬN TÂM CHUYÊN NGHIỆP',
+    short: 'Tận Tâm',
+    position: 'bottom',
+    icon: Award,
+    tagline: 'Đặt quyền lợi và sự hài lòng của khách hàng làm trọng tâm',
+    detail:
+      'Mỗi hợp đồng là một lời cam kết danh dự. Đội ngũ BIC Cửu Long luôn lắng nghe, thấu hiểu và đồng hành nhanh chóng trong mọi thời điểm.',
+  },
+  {
+    id: 'companion',
+    title: 'ĐỒNG HÀNH GẮN KẾT',
+    short: 'Đồng Hành',
+    position: 'left',
+    icon: HeartHandshake,
+    tagline: 'Sát cánh cùng đối tác, cộng đồng và đại gia đình CBNV',
+    detail:
+      'Gắn kết nội bộ bền chặt, sẻ chia giá trị nhân văn cùng cộng đồng địa phương — cùng nhau kiến tạo tương lai thịnh vượng và hạnh phúc.',
+  },
+];
+
+const SCENES = [
+  { id: 0, label: '1. Khai Lễ' },
+  { id: 1, label: '2. Sứ Mệnh' },
+  { id: 2, label: '3. 12 Năm 01/01' },
+  { id: 3, label: '4. Lời Chúc & Điều Ước' },
+];
+
+function fireBicFireworks() {
+  confetti({
+    particleCount: 95,
+    spread: 85,
+    origin: { y: 0.62 },
+    colors: BIC_COLORS,
+  });
+  setTimeout(() => {
+    confetti({
+      particleCount: 60,
+      angle: 60,
+      spread: 60,
+      origin: { x: 0.08, y: 0.65 },
+      colors: BIC_COLORS,
+    });
+    confetti({
+      particleCount: 60,
+      angle: 120,
+      spread: 60,
+      origin: { x: 0.92, y: 0.65 },
+      colors: BIC_COLORS,
+    });
+  }, 260);
+}
+
+export default function BicPage() {
+  const [scene, setScene] = useState(0);
+  const [musicOn, setMusicOn] = useState(false);
+  const [activePillarIdx, setActivePillarIdx] = useState(0);
+
+  // Scene 4: Wishes & Personal Wishes
+  const [wishes, setWishes] = useState([]);
+  const [wishType, setWishType] = useState('collective'); // 'collective' | 'personal'
+  const [author, setAuthor] = useState('');
+  const [role, setRole] = useState('');
+  const [wishText, setWishText] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [feedback, setFeedback] = useState('');
+  const [wishPage, setWishPage] = useState(0);
+
+  const WISHES_PER_PAGE = 2;
+
+  useEffect(() => {
+    document.title = 'Chúc Mừng Sinh Nhật 12 Năm — BIC Cửu Long (01/01)';
+    fetchBicWishes().then((loaded) => setWishes(loaded));
+    return () => {
+      stopBirthdayMusic();
+    };
+  }, []);
+
+  const handleToggleMusic = () => {
+    const playing = toggleBirthdayMusic();
+    setMusicOn(playing);
+  };
+
+  const handleStartCeremony = () => {
+    startBirthdayMusic();
+    setMusicOn(true);
+    fireBicFireworks();
+    setTimeout(() => {
+      setScene(1);
+    }, 520);
+  };
+
+  const goToScene = (nextIdx) => {
+    const clamped = Math.max(0, Math.min(SCENES.length - 1, nextIdx));
+    setScene(clamped);
+    playSuccessChime();
+    if (clamped === 2) {
+      fireBicFireworks();
+    }
+  };
+
+  const handleSelectPillar = (idx) => {
+    setActivePillarIdx(idx);
+    playSuccessChime();
+  };
+
+  const handleSubmitWish = async (e) => {
+    e.preventDefault();
+    if (!wishText.trim() || submitting) return;
+
+    setSubmitting(true);
+    setFeedback('');
+    try {
+      const { all } = await submitBicWish({
+        type: wishType,
+        author,
+        role,
+        text: wishText,
+      });
+      setWishes(all);
+      setWishPage(0);
+      setWishText('');
+      setFeedback(
+        wishType === 'personal'
+          ? 'Điều ước cá nhân năm mới đã được gửi lên bầu trời BIC Cửu Long! 🌟'
+          : 'Lời chúc tập thể đã tỏa sáng mừng sinh nhật 12 năm BIC Cửu Long! 🎉'
+      );
+      fireBicFireworks();
+      playSuccessChime();
+    } catch (err) {
+      setFeedback(err.message || 'Vui lòng thử gửi lại!');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const activePillar = MISSION_PILLARS[activePillarIdx];
+  const ActivePillarIcon = activePillar.icon;
+
+  const totalWishPages = Math.max(1, Math.ceil(wishes.length / WISHES_PER_PAGE));
+  const visibleWishes = wishes.slice(
+    wishPage * WISHES_PER_PAGE,
+    wishPage * WISHES_PER_PAGE + WISHES_PER_PAGE
+  );
+
+  return (
+    <div className="bic-viewport">
+      {/* Ambient radiant particles & geometric glow */}
+      <div className="bic-bg-rays" aria-hidden="true" />
+      <div className="bic-bg-particles" aria-hidden="true" />
+
+      {/* Top Executive Bar */}
+      <header className="bic-topbar">
+        <div className="bic-topbar-brand">
+          <img src={logoHorizontal} alt="BIC Cửu Long" className="bic-topbar-logo" />
+        </div>
+
+        <div className="bic-topbar-actions">
+          <button
+            type="button"
+            className="bic-top-btn"
+            onClick={fireBicFireworks}
+            title="Bắn pháo hoa chúc mừng"
+          >
+            <Sparkles size={15} />
+            <span>Pháo hoa</span>
+          </button>
+          <button
+            type="button"
+            className={`bic-top-btn ${musicOn ? 'active' : ''}`}
+            onClick={handleToggleMusic}
+          >
+            {musicOn ? <Volume2 size={15} /> : <VolumeX size={15} />}
+            <span>{musicOn ? 'Nhạc đang phát' : 'Bật nhạc'}</span>
+          </button>
+        </div>
+      </header>
+
+      {/* Main Single-Viewport Stage (Zero Vertical Scroll) */}
+      <main className="bic-stage-center">
+        {/* ================= SCENE 0: KHAI LỄ 12 NĂM ================= */}
+        {scene === 0 && (
+          <section className="bic-scene bic-scene-opening" key="scene-0">
+            <div className="bic-ceremony-medallion">
+              <div className="bic-petal-orbit" aria-hidden="true">
+                <span className="orbit-petal p-teal-1" />
+                <span className="orbit-petal p-gold-1" />
+                <span className="orbit-petal p-teal-2" />
+                <span className="orbit-petal p-gold-2" />
+              </div>
+              <div className="bic-logo-circle">
+                <img src={logoVertical} alt="Logo BIC Cửu Long" className="bic-center-logo" />
+              </div>
+            </div>
+
+            <div className="bic-date-ribbon">
+              <span>01 / 01</span>
+              <span className="ribbon-dot">•</span>
+              <span>KỶ NIỆM 12 NĂM THÀNH LẬP</span>
+            </div>
+
+            <h1 className="bic-opening-title">
+              CHÚC MỪNG SINH NHẬT <span className="bic-gold-text">12 NĂM</span>
+              <br />
+              BIC CỬU LONG
+            </h1>
+
+            <p className="bic-opening-subtitle">
+              12 năm Vững Niềm Tin — Trọn An Tâm — Khởi Đầu Năm Mới Rực Rỡ
+            </p>
+
+            <button type="button" className="bic-btn-ceremony" onClick={handleStartCeremony}>
+              <Sparkles size={20} />
+              <span>CHẠM ĐỂ KHAI LỄ SINH NHẬT 12 NĂM</span>
+            </button>
+          </section>
+        )}
+
+        {/* ================= SCENE 1: 4 CÁNH HOA SỨ MỆNH ================= */}
+        {scene === 1 && (
+          <section className="bic-scene bic-scene-mission" key="scene-1">
+            <div className="bic-scene-header">
+              <span className="bic-kicker">BIỂU TƯỢNG 4 CÁNH HOA BIC • 12 NĂM TỰ HÀO</span>
+              <h2>Sứ Mệnh &amp; Giá Trị Cốt Lõi BIC Cửu Long</h2>
+            </div>
+
+            <div className="bic-mission-grid">
+              <div className="bic-emblem-interactive">
+                <div className="bic-emblem-core">
+                  <span className="core-num">12</span>
+                  <span className="core-sub">NĂM</span>
+                </div>
+
+                {MISSION_PILLARS.map((pillar, idx) => {
+                  const Icon = pillar.icon;
+                  const isActive = idx === activePillarIdx;
+                  return (
+                    <button
+                      key={pillar.id}
+                      type="button"
+                      className={`bic-petal-node pos-${pillar.position} ${isActive ? 'active' : ''}`}
+                      onClick={() => handleSelectPillar(idx)}
+                    >
+                      <Icon size={20} />
+                      <span>{pillar.short}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="bic-mission-card" key={activePillar.id}>
+                <div className="bic-mission-badge">
+                  <ActivePillarIcon size={18} />
+                  <span>{activePillar.title}</span>
+                </div>
+                <h3 className="bic-mission-tagline">{activePillar.tagline}</h3>
+                <p className="bic-mission-desc">{activePillar.detail}</p>
+                <div className="bic-mission-motto">
+                  “Vững Niềm Tin — Trọn An Tâm — Sáng Tương Lai”
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* ================= SCENE 2: VINH DANH 12 NĂM 01/01 ================= */}
+        {scene === 2 && (
+          <section className="bic-scene bic-scene-celebrate" key="scene-2">
+            <div className="bic-celebrate-card">
+              <div className="bic-celebrate-top">
+                <div className="bic-giant-12">
+                  <span>12</span>
+                  <small>NĂM</small>
+                </div>
+                <div className="bic-celebrate-heading">
+                  <span className="bic-kicker-dark">NGÀY THÀNH LẬP 01/01 • KHAI XUÂN RỰC RỠ</span>
+                  <h2>Chúc Mừng Sinh Nhật Công Ty Bảo Hiểm BIDV Cửu Long!</h2>
+                </div>
+              </div>
+
+              <div className="bic-celebrate-message">
+                <p>
+                  Trải qua hành trình <strong>12 năm xây dựng và phát triển</strong>,{' '}
+                  <strong>BIC Cửu Long</strong> tự hào là điểm tựa bảo vệ tin cậy của hàng ngàn
+                  khách hàng, đối tác và doanh nghiệp.
+                </p>
+                <p>
+                  Nhân dịp sinh nhật ngày đầu năm mới <strong>01/01</strong>, kính chúc{' '}
+                  <strong>BIC Cửu Long</strong> bước sang tuổi mới{' '}
+                  <strong>
+                    Vững Vàng Bản Lĩnh — Bứt Phá Doanh Thu — Dẫn Đầu Chất Lượng — Tỏa Sáng Vươn Xa
+                  </strong>
+                  , chúc toàn thể đại gia đình CBNV luôn đoàn kết, hạnh phúc và thành công viên mãn!
+                </p>
+              </div>
+
+              <div className="bic-celebrate-actions">
+                <button type="button" className="bic-btn-gold" onClick={fireBicFireworks}>
+                  <Sparkles size={18} />
+                  <span>Bắn Pháo Hoa Chúc Mừng</span>
+                </button>
+                <button type="button" className="bic-btn-teal" onClick={() => goToScene(3)}>
+                  <span>Gửi Lời Chúc &amp; Điều Ước</span>
+                  <ChevronRight size={18} />
+                </button>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* ================= SCENE 3: LỜI CHÚC TẬP THỂ & ĐIỀU ƯỚC CÁ NHÂN ================= */}
+        {scene === 3 && (
+          <section className="bic-scene bic-scene-wishes" key="scene-3">
+            <div className="bic-wishes-layout">
+              {/* Left: Input Form */}
+              <div className="bic-wish-form-panel">
+                <div className="bic-mode-tabs">
+                  <button
+                    type="button"
+                    className={`bic-tab-btn ${wishType === 'collective' ? 'active' : ''}`}
+                    onClick={() => setWishType('collective')}
+                  >
+                    <Users size={15} />
+                    <span>Lời Chúc Tập Thể</span>
+                  </button>
+                  <button
+                    type="button"
+                    className={`bic-tab-btn ${wishType === 'personal' ? 'active' : ''}`}
+                    onClick={() => setWishType('personal')}
+                  >
+                    <Star size={15} />
+                    <span>Điều Ước Cá Nhân</span>
+                  </button>
+                </div>
+
+                <form className="bic-form" onSubmit={handleSubmitWish}>
+                  <div className="bic-form-row">
+                    <input
+                      type="text"
+                      className="bic-input"
+                      placeholder="Họ tên của bạn..."
+                      value={author}
+                      onChange={(e) => setAuthor(e.target.value)}
+                      maxLength={60}
+                    />
+                    <input
+                      type="text"
+                      className="bic-input"
+                      placeholder="Phòng ban (tùy chọn)"
+                      value={role}
+                      onChange={(e) => setRole(e.target.value)}
+                      maxLength={50}
+                    />
+                  </div>
+
+                  <textarea
+                    className="bic-textarea"
+                    rows={3}
+                    maxLength={500}
+                    placeholder={
+                      wishType === 'collective'
+                        ? 'Viết lời chúc mừng sinh nhật 12 năm BIC Cửu Long...'
+                        : 'Viết điều ước cá nhân của bạn cho năm mới 01/01...'
+                    }
+                    value={wishText}
+                    onChange={(e) => setWishText(e.target.value)}
+                  />
+
+                  <div className="bic-form-bottom">
+                    <span className="bic-feedback-inline">{feedback}</span>
+                    <button
+                      type="submit"
+                      className="bic-btn-submit"
+                      disabled={submitting || !wishText.trim()}
+                    >
+                      <Send size={15} />
+                      <span>{submitting ? 'Đang gửi...' : 'Gửi Lên Bầu Trời BIC'}</span>
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              {/* Right: Golden Wishes Wall (Paginated, Zero Page Scroll) */}
+              <div className="bic-wish-wall-panel">
+                <div className="bic-wall-header">
+                  <h3>
+                    <Sparkles size={17} />
+                    <span>Bầu Trời Lời Chúc &amp; Điều Ước ({wishes.length})</span>
+                  </h3>
+                  {totalWishPages > 1 && (
+                    <div className="bic-wall-pager">
+                      <button
+                        type="button"
+                        onClick={() => setWishPage((p) => Math.max(0, p - 1))}
+                        disabled={wishPage === 0}
+                        aria-label="Trang trước"
+                      >
+                        <ChevronLeft size={16} />
+                      </button>
+                      <span>
+                        {wishPage + 1}/{totalWishPages}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setWishPage((p) => Math.min(totalWishPages - 1, p + 1))}
+                        disabled={wishPage >= totalWishPages - 1}
+                        aria-label="Trang sau"
+                      >
+                        <ChevronRight size={16} />
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                <div className="bic-wall-cards">
+                  {visibleWishes.map((item) => (
+                    <article key={item.id} className="bic-golden-card">
+                      <div className="bic-card-meta-row">
+                        <span
+                          className={`bic-type-tag ${item.type === 'personal' ? 'tag-personal' : 'tag-collective'}`}
+                        >
+                          {item.type === 'personal' ? '🌟 Điều Ước Cá Nhân' : '🎉 Lời Chúc Tập Thể'}
+                        </span>
+                        <span className="bic-card-author">
+                          <strong>{item.author}</strong>
+                          {item.role ? ` • ${item.role}` : ''}
+                        </span>
+                      </div>
+                      <p className="bic-card-text">“{item.text}”</p>
+                    </article>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
+      </main>
+
+      {/* Bottom Stage Navigation Bar (No Scroll Needed!) */}
+      <nav className="bic-bottom-nav" aria-label="Chuyển cảnh sân khấu BIC Cửu Long">
+        <button
+          type="button"
+          className="bic-nav-arrow"
+          onClick={() => goToScene(scene - 1)}
+          disabled={scene === 0}
+          aria-label="Cảnh trước"
+        >
+          <ChevronLeft size={18} />
+        </button>
+
+        <div className="bic-nav-pills">
+          {SCENES.map((s) => (
+            <button
+              key={s.id}
+              type="button"
+              className={`bic-nav-pill ${scene === s.id ? 'active' : ''}`}
+              onClick={() => goToScene(s.id)}
+            >
+              {s.label}
+            </button>
+          ))}
+        </div>
+
+        <button
+          type="button"
+          className="bic-nav-arrow"
+          onClick={() => goToScene(scene + 1)}
+          disabled={scene === SCENES.length - 1}
+          aria-label="Cảnh tiếp theo"
+        >
+          <ChevronRight size={18} />
+        </button>
+      </nav>
+    </div>
+  );
+}
