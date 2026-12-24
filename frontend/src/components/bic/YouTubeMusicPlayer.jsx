@@ -61,6 +61,12 @@ const YouTubeMusicPlayer = forwardRef(function YouTubeMusicPlayer(
             if (destroyed) return;
             readyRef.current = true;
             try {
+              const iframe = event.target.getIframe?.();
+              if (iframe) {
+                iframe.removeAttribute('allowfullscreen');
+                iframe.setAttribute('playsinline', '1');
+                iframe.setAttribute('webkit-playsinline', '1');
+              }
               event.target.setVolume(85);
               if (wantPlayRef.current) {
                 event.target.playVideo();

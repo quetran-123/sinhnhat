@@ -27,12 +27,14 @@ import {
   subscribeBicWishes,
   updateBicWish,
 } from '../../utils/bicApi';
+import { startGalaAnthem, stopBirthdayMusic, toggleGalaAnthem } from '../../utils/birthdayAudio';
 import GalaCanvas from './GalaCanvas';
 import YouTubeMusicPlayer from './YouTubeMusicPlayer';
-import logoHorizontal from '../../assets/bic-logo-horizontal.png';
 import logoVertical from '../../assets/bic-logo-vertical.png';
 
 const BIC_YOUTUBE_VIDEO_ID = 'Og25tNifNSs';
+const IS_IOS =
+  typeof navigator !== 'undefined' && /iPhone|iPad|iPod/i.test(navigator.userAgent);
 
 const BIC_COLORS = ['#006B68', '#00A896', '#F5A623', '#FFC20E', '#FFF3C4', '#FFFFFF'];
 
@@ -206,15 +208,20 @@ export default function BicPage({ wishesOnly = false }) {
       fetchBicWishes().then((loaded) => setWishes(loaded));
     }, 8000);
 
-    // Unlock YouTube music on first user tap/click if browser paused autoplay
-    const unlockYouTube = () => {
+    // Unlock music on first user tap/click (uses native Web Audio on iOS to avoid fullscreen YouTube jump)
+    const unlockMusic = () => {
       if (userPausedRef.current) return;
-      ytPlayerRef.current?.play();
+      if (IS_IOS) {
+        startGalaAnthem();
+        setMusicOn(true);
+      } else {
+        ytPlayerRef.current?.play();
+      }
     };
 
-    window.addEventListener('touchstart', unlockYouTube, { once: true, passive: true });
-    window.addEventListener('click', unlockYouTube, { once: true });
-    window.addEventListener('keydown', unlockYouTube, { once: true });
+    window.addEventListener('touchstart', unlockMusic, { once: true, passive: true });
+    window.addEventListener('click', unlockMusic, { once: true });
+    window.addEventListener('keydown', unlockMusic, { once: true });
 
     // Auto-start continuous fireworks immediately on load
     fireGrandVolley();
@@ -231,9 +238,10 @@ export default function BicPage({ wishesOnly = false }) {
       unsubscribeStream();
       window.clearInterval(wishRefreshTimer);
       window.clearInterval(fireworkTimer);
-      window.removeEventListener('touchstart', unlockYouTube);
-      window.removeEventListener('click', unlockYouTube);
-      window.removeEventListener('keydown', unlockYouTube);
+      window.removeEventListener('touchstart', unlockMusic);
+      window.removeEventListener('click', unlockMusic);
+      window.removeEventListener('keydown', unlockMusic);
+      stopBirthdayMusic();
     };
   }, []);
 
@@ -242,6 +250,13 @@ export default function BicPage({ wishesOnly = false }) {
   }, []);
 
   const handleToggleMusic = () => {
+    if (IS_IOS) {
+      const playing = toggleGalaAnthem();
+      userPausedRef.current = !playing;
+      setMusicOn(playing);
+      return;
+    }
+
     if (musicOn) {
       userPausedRef.current = true;
       ytPlayerRef.current?.pause();
@@ -265,7 +280,12 @@ export default function BicPage({ wishesOnly = false }) {
 
   const handleStartCeremony = () => {
     userPausedRef.current = false;
-    ytPlayerRef.current?.play();
+    if (IS_IOS) {
+      startGalaAnthem();
+      setMusicOn(true);
+    } else {
+      ytPlayerRef.current?.play();
+    }
     fireGrandVolley();
     triggerPortalTransition(1);
   };
@@ -357,12 +377,14 @@ export default function BicPage({ wishesOnly = false }) {
 
   return (
     <div className="bic-viewport">
-      {/* Hidden Looping YouTube Background Music Player */}
-      <YouTubeMusicPlayer
-        ref={ytPlayerRef}
-        videoId={BIC_YOUTUBE_VIDEO_ID}
-        onPlayingChange={handlePlayingChange}
-      />
+      {/* Hidden Looping YouTube Background Music Player (Desktop / Android) */}
+      {!IS_IOS && (
+        <YouTubeMusicPlayer
+          ref={ytPlayerRef}
+          videoId={BIC_YOUTUBE_VIDEO_ID}
+          onPlayingChange={handlePlayingChange}
+        />
+      )}
 
       {/* 60fps Live Gala Fireworks & Interactive Golden Stardust Canvas */}
       <GalaCanvas />
@@ -378,12 +400,8 @@ export default function BicPage({ wishesOnly = false }) {
       <div className="bic-stage-horizon" aria-hidden="true" />
       <div className="bic-bg-rays" aria-hidden="true" />
 
-      {/* Top Executive Bar */}
-      <header className="bic-topbar">
-        <div className="bic-topbar-brand">
-          <img src={logoHorizontal} alt="BIC Cửu Long" className="bic-topbar-logo" />
-        </div>
-
+      {/* Minimal Top Bar (Music Control Only) */}
+      <header className="bic-topbar bic-topbar-minimal">
         <div className="bic-topbar-actions">
           <button
             type="button"
