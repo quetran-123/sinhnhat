@@ -18,9 +18,9 @@ import {
   isAudioActuallyRunning,
   isMusicPlaying,
   playSuccessChime,
-  startBirthdayMusic,
+  startGalaAnthem,
   stopBirthdayMusic,
-  toggleBirthdayMusic,
+  toggleGalaAnthem,
 } from '../../utils/birthdayAudio';
 import { fetchBicWishes, submitBicWish } from '../../utils/bicApi';
 import GalaCanvas from './GalaCanvas';
@@ -114,35 +114,29 @@ function fireSkySparkle(side) {
 
 export default function BicPage() {
   const [scene, setScene] = useState(0);
+  const [portalFlash, setPortalFlash] = useState(false);
   const [musicOn, setMusicOn] = useState(true);
   const [activePillarIdx, setActivePillarIdx] = useState(0);
 
-  // Scene 3: Wishes
+  // Scene 3: All Wishes
   const [wishes, setWishes] = useState([]);
   const [author, setAuthor] = useState('');
   const [role, setRole] = useState('');
   const [wishText, setWishText] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState('');
-  const [wishPage, setWishPage] = useState(0);
-  const [isMobile, setIsMobile] = useState(() =>
-    typeof window !== 'undefined' ? window.innerWidth <= 860 : false
-  );
-
-  const WISHES_PER_PAGE = isMobile ? 1 : 2;
-
-  useEffect(() => {
-    const onResize = () => setIsMobile(window.innerWidth <= 860);
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
-  }, []);
 
   useEffect(() => {
     document.title = 'Chúc Mừng Sinh Nhật 12 Năm — BIC Cửu Long (01/01)';
     fetchBicWishes().then((loaded) => setWishes(loaded));
 
-    // Try auto-start immediately; on iOS/Zalo, unlock on the very first touchstart/click
-    const startedNow = startBirthdayMusic();
+    // Refresh wishes periodically so newly submitted wishes appear live
+    const wishRefreshTimer = window.setInterval(() => {
+      fetchBicWishes().then((loaded) => setWishes(loaded));
+    }, 12000);
+
+    // Try auto-start heroic Gala Anthem immediately; unlock on first touchstart/click on iOS/Zalo
+    const startedNow = startGalaAnthem();
     setMusicOn(startedNow);
 
     const unlockOnGesture = () => {
@@ -151,7 +145,7 @@ export default function BicPage() {
         return;
       }
       if (!isMusicPlaying() && startedNow) return;
-      startBirthdayMusic();
+      startGalaAnthem();
       setMusicOn(true);
       setTimeout(() => {
         if (isAudioActuallyRunning()) {
@@ -184,6 +178,7 @@ export default function BicPage() {
     }, 2200);
 
     return () => {
+      window.clearInterval(wishRefreshTimer);
       window.clearInterval(fireworkTimer);
       cleanupUnlock();
       stopBirthdayMusic();
@@ -191,26 +186,34 @@ export default function BicPage() {
   }, []);
 
   const handleToggleMusic = () => {
-    const playing = toggleBirthdayMusic();
+    const playing = toggleGalaAnthem();
     setMusicOn(playing);
   };
 
+  const triggerPortalTransition = (nextSceneIdx) => {
+    setPortalFlash(true);
+    setTimeout(() => {
+      setScene(nextSceneIdx);
+    }, 180);
+    setTimeout(() => {
+      setPortalFlash(false);
+    }, 620);
+  };
+
   const handleStartCeremony = () => {
-    startBirthdayMusic();
+    startGalaAnthem();
     setMusicOn(true);
     fireGrandVolley();
-    setTimeout(() => {
-      setScene(1);
-    }, 480);
+    triggerPortalTransition(1);
   };
 
   const goToScene = (nextIdx) => {
     const clamped = Math.max(0, Math.min(3, nextIdx));
-    setScene(clamped);
     playSuccessChime();
     if (clamped === 2) {
       fireGrandVolley();
     }
+    triggerPortalTransition(clamped);
   };
 
   const handleSelectPillar = (idx) => {
@@ -231,7 +234,6 @@ export default function BicPage() {
         text: wishText,
       });
       setWishes(all);
-      setWishPage(0);
       setWishText('');
       setFeedback('Đã gửi lời chúc & điều ước lên bầu trời BIC Cửu Long! ✨');
       fireGrandVolley();
@@ -246,22 +248,20 @@ export default function BicPage() {
   const activePillar = MISSION_PILLARS[activePillarIdx];
   const ActivePillarIcon = activePillar.icon;
 
-  const totalWishPages = Math.max(1, Math.ceil(wishes.length / WISHES_PER_PAGE));
-  const visibleWishes = wishes.slice(
-    wishPage * WISHES_PER_PAGE,
-    wishPage * WISHES_PER_PAGE + WISHES_PER_PAGE
-  );
-
   return (
     <div className="bic-viewport">
       {/* 60fps Live Gala Fireworks & Interactive Golden Stardust Canvas */}
       <GalaCanvas />
 
-      {/* Ambient Gala Effects: Stage Spotlights + Rotating Rays */}
+      {/* Cinematic Golden Portal Transition Overlay */}
+      {portalFlash && <div className="bic-portal-flash" aria-hidden="true" />}
+
+      {/* Ambient Gala Effects: Stage Spotlights + Rotating Rays + Stage Floor */}
       <div className="bic-spotlights" aria-hidden="true">
         <span className="spotlight sp-left" />
         <span className="spotlight sp-right" />
       </div>
+      <div className="bic-stage-horizon" aria-hidden="true" />
       <div className="bic-bg-rays" aria-hidden="true" />
 
       {/* Top Executive Bar */}
@@ -512,7 +512,7 @@ export default function BicPage() {
                 </form>
               </div>
 
-              {/* Right: Golden Wishes Wall */}
+              {/* Right: All Golden Wishes Wall */}
               <div className="bic-wish-wall-panel bic-vip-frame">
                 <span className="vip-corner vc-tr" aria-hidden="true" />
                 <span className="vip-corner vc-bl" aria-hidden="true" />
@@ -521,33 +521,10 @@ export default function BicPage() {
                     <Star size={18} />
                     <span>Bầu Trời Lời Chúc &amp; Điều Ước ({wishes.length})</span>
                   </h3>
-                  {totalWishPages > 1 && (
-                    <div className="bic-wall-pager">
-                      <button
-                        type="button"
-                        onClick={() => setWishPage((p) => Math.max(0, p - 1))}
-                        disabled={wishPage === 0}
-                        aria-label="Trang trước"
-                      >
-                        <ChevronLeft size={16} />
-                      </button>
-                      <span>
-                        {wishPage + 1}/{totalWishPages}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => setWishPage((p) => Math.min(totalWishPages - 1, p + 1))}
-                        disabled={wishPage >= totalWishPages - 1}
-                        aria-label="Trang sau"
-                      >
-                        <ChevronRight size={16} />
-                      </button>
-                    </div>
-                  )}
                 </div>
 
-                <div className="bic-wall-cards">
-                  {visibleWishes.map((item) => (
+                <div className="bic-wall-cards bic-wall-scroll">
+                  {wishes.map((item) => (
                     <article key={item.id} className="bic-golden-card">
                       <div className="bic-card-author-head">
                         <span className="bic-author-dot" aria-hidden="true" />

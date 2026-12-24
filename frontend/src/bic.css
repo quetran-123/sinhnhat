@@ -1111,11 +1111,13 @@
 @keyframes bicSceneIn {
   from {
     opacity: 0;
-    transform: scale(0.95) translateY(14px);
+    filter: blur(6px);
+    transform: perspective(1000px) scale(0.92) translateY(18px) rotateX(4deg);
   }
   to {
     opacity: 1;
-    transform: scale(1) translateY(0);
+    filter: blur(0);
+    transform: perspective(1000px) scale(1) translateY(0) rotateX(0deg);
   }
 }
 
@@ -1149,6 +1151,77 @@
 @keyframes bicLightSweep {
   0% { left: -120%; }
   45%, 100% { left: 140%; }
+}
+
+/* Cinematic Golden Light-Portal Transition */
+.bic-portal-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(255, 248, 220, 0.92) 0%,
+    rgba(255, 194, 14, 0.52) 34%,
+    rgba(0, 107, 104, 0.25) 68%,
+    transparent 100%
+  );
+  animation: bicPortalBurst 0.62s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Illuminated Gala Stage Horizon Floor */
+.bic-stage-horizon {
+  position: fixed;
+  left: -10%;
+  right: -10%;
+  bottom: -14vh;
+  height: 30vh;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 194, 14, 0.26) 0%,
+    rgba(0, 168, 150, 0.16) 45%,
+    transparent 75%
+  );
+  border-top: 1.5px solid rgba(255, 224, 130, 0.28);
+  filter: blur(2px);
+}
+
+.bic-wall-scroll {
+  max-height: 290px;
+  overflow-y: auto;
+  padding-right: 6px;
+}
+
+.bic-wall-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.bic-wall-scroll::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 99px;
+}
+
+.bic-wall-scroll::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #ffc20e, #f59e0b);
+  border-radius: 99px;
+}
+
+@keyframes bicPortalBurst {
+  0% {
+    opacity: 0;
+    transform: scale(0.35);
+  }
+  35% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.65);
+  }
 }
 
 @keyframes galaRingSpinA {
@@ -1442,5 +1515,9 @@
 
   .bic-wall-footer-nav {
     margin-top: 8px;
+  }
+
+  .bic-wall-scroll {
+    max-height: 155px;
   }
 }

@@ -7,6 +7,7 @@ let masterGain = null;
 let lowpassFilter = null;
 let isPlaying = false;
 let isLoopActive = false;
+let activeMode = 'waltz'; // 'waltz' | 'gala'
 let loopTimer = null;
 let currentSessionId = 0;
 let activeNodes = [];
@@ -210,6 +211,190 @@ function schedulePassNow(sessionId) {
   }, waitMs);
 }
 
+// Heroic Brass + Timpani + Orchestral Bells "Happy Birthday Gala Anthem"
+const GALA_FANFARE = [
+  ['C5', 0.45, ['C3', 'G3', 'C4', 'E4'], true],
+  ['G4', 0.3, null, false],
+  ['C5', 0.45, ['C3', 'G3', 'E4'], true],
+  ['E5', 0.5, ['C3', 'G3', 'C4', 'G4'], true],
+  ['G5', 1.1, ['C3', 'G3', 'C4', 'E4', 'G4'], true],
+];
+
+const GALA_ANTHEM = [
+  ['G4', 0.55, null, false],
+  ['G4', 0.25, null, false],
+  ['A4', 0.8, ['C3', 'G3', 'C4', 'E4'], true],
+  ['G4', 0.8, ['C3', 'G3', 'E4'], false],
+  ['C5', 0.8, ['C3', 'G3', 'C4', 'E4'], true],
+  ['B4', 1.5, ['G3', 'B3', 'D4', 'G4'], true],
+
+  ['G4', 0.55, null, false],
+  ['G4', 0.25, null, false],
+  ['A4', 0.8, ['G3', 'B3', 'D4', 'F4'], true],
+  ['G4', 0.8, ['G3', 'D4', 'F4'], false],
+  ['D5', 0.8, ['G3', 'B3', 'D4', 'G4'], true],
+  ['C5', 1.5, ['C3', 'G3', 'C4', 'E4'], true],
+
+  ['G4', 0.55, null, false],
+  ['G4', 0.25, null, false],
+  ['G5', 0.8, ['C3', 'G3', 'C4', 'E4'], true],
+  ['E5', 0.8, ['E3', 'G3', 'C4', 'E4'], true],
+  ['C5', 0.8, ['F3', 'A3', 'C4', 'F4'], true],
+  ['B4', 0.8, ['F3', 'A3', 'D4'], false],
+  ['A4', 1.2, ['F3', 'A3', 'C4', 'F4'], true],
+
+  ['F5', 0.55, null, false],
+  ['F5', 0.25, null, false],
+  ['E5', 0.8, ['C3', 'G3', 'C4', 'E4'], true],
+  ['C5', 0.8, ['G3', 'C4', 'E4'], false],
+  ['D5', 0.8, ['G3', 'B3', 'D4', 'G4'], true],
+  ['C5', 1.8, ['C3', 'G3', 'C4', 'E4', 'G4'], true],
+];
+
+function playBrassNote(ctx, dest, freq, startTime, duration, volume = 0.24) {
+  const osc1 = ctx.createOscillator();
+  const osc2 = ctx.createOscillator();
+  const filter = ctx.createBiquadFilter();
+  const gain = ctx.createGain();
+
+  osc1.type = 'sawtooth';
+  osc1.frequency.setValueAtTime(freq, startTime);
+
+  osc2.type = 'triangle';
+  osc2.frequency.setValueAtTime(freq, startTime);
+  osc2.detune.setValueAtTime(6, startTime);
+
+  filter.type = 'lowpass';
+  filter.frequency.setValueAtTime(900, startTime);
+  filter.frequency.linearRampToValueAtTime(2800, startTime + 0.08);
+  filter.frequency.exponentialRampToValueAtTime(1400, startTime + duration);
+
+  gain.gain.setValueAtTime(0.0001, startTime);
+  gain.gain.linearRampToValueAtTime(volume, startTime + 0.035);
+  gain.gain.setValueAtTime(volume * 0.85, startTime + duration * 0.72);
+  gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration + 0.14);
+
+  osc1.connect(filter);
+  osc2.connect(filter);
+  filter.connect(gain);
+  gain.connect(dest);
+
+  osc1.start(startTime);
+  osc2.start(startTime);
+  osc1.stop(startTime + duration + 0.18);
+  osc2.stop(startTime + duration + 0.18);
+
+  activeNodes.push(osc1, osc2);
+}
+
+function playTimpaniHit(ctx, dest, startTime, pitch = 110, volume = 0.34) {
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(pitch * 1.4, startTime);
+  osc.frequency.exponentialRampToValueAtTime(pitch * 0.65, startTime + 0.22);
+
+  gain.gain.setValueAtTime(0.0001, startTime);
+  gain.gain.linearRampToValueAtTime(volume, startTime + 0.01);
+  gain.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.32);
+
+  osc.connect(gain);
+  gain.connect(dest);
+  osc.start(startTime);
+  osc.stop(startTime + 0.36);
+
+  activeNodes.push(osc);
+}
+
+function scheduleGalaPassNow(sessionId, includeFanfare) {
+  const engine = getAudioEngine();
+  if (!engine || !isPlaying || sessionId !== currentSessionId) return;
+
+  const { ctx, dest } = engine;
+  isLoopActive = true;
+
+  const beatSec = 0.36; // Upbeat, exciting Gala tempo!
+  let cursor = ctx.currentTime + 0.05;
+
+  const sequence = includeFanfare ? [...GALA_FANFARE, ...GALA_ANTHEM] : GALA_ANTHEM;
+
+  for (const [melodyKey, beats, chordKeys, hasDrum] of sequence) {
+    const dur = beats * beatSec;
+    const freq = NOTE[melodyKey];
+    if (freq) {
+      playBrassNote(ctx, dest, freq, cursor, dur, 0.24);
+      // Bright celebratory bell shimmer on top
+      playHarpNote(ctx, dest, freq * 2, cursor, dur * 0.8, 0.07);
+    }
+
+    if (chordKeys) {
+      chordKeys.forEach((key) => {
+        const cFreq = NOTE[key];
+        if (cFreq) {
+          playPianoNote(ctx, dest, cFreq, cursor, dur * 1.05, 0.11);
+        }
+      });
+    }
+
+    if (hasDrum) {
+      playTimpaniHit(ctx, dest, cursor, 108, 0.32);
+    }
+
+    cursor += dur;
+  }
+
+  const waitMs = Math.max(1200, (cursor - ctx.currentTime + 0.85) * 1000);
+  loopTimer = window.setTimeout(() => {
+    if (isPlaying && sessionId === currentSessionId) {
+      activeNodes = [];
+      scheduleGalaPassNow(sessionId, false);
+    }
+  }, waitMs);
+}
+
+export function startGalaAnthem() {
+  const engine = getAudioEngine();
+  if (!engine) return false;
+
+  const { ctx } = engine;
+  if (isPlaying && isLoopActive && activeMode === 'gala' && ctx.state === 'running') {
+    return true;
+  }
+
+  stopAllScheduledNodes();
+  activeMode = 'gala';
+  isPlaying = true;
+  currentSessionId += 1;
+  const mySession = currentSessionId;
+
+  unlockIOSHardware(ctx);
+
+  if (ctx.state === 'suspended') {
+    ctx
+      .resume()
+      .then(() => {
+        if (isPlaying && mySession === currentSessionId && ctx.state === 'running') {
+          scheduleGalaPassNow(mySession, true);
+        }
+      })
+      .catch(() => {});
+    return false;
+  }
+
+  scheduleGalaPassNow(mySession, true);
+  return true;
+}
+
+export function toggleGalaAnthem() {
+  if (isPlaying && isAudioActuallyRunning()) {
+    stopBirthdayMusic();
+    return false;
+  }
+  startGalaAnthem();
+  return true;
+}
+
 export function startBirthdayMusic() {
   const engine = getAudioEngine();
   if (!engine) return false;
@@ -217,11 +402,12 @@ export function startBirthdayMusic() {
   const { ctx } = engine;
 
   // Already running and actively looping -> never duplicate!
-  if (isPlaying && isLoopActive && ctx.state === 'running') {
+  if (isPlaying && isLoopActive && activeMode === 'waltz' && ctx.state === 'running') {
     return true;
   }
 
   stopAllScheduledNodes();
+  activeMode = 'waltz';
   isPlaying = true;
   currentSessionId += 1;
   const mySession = currentSessionId;
