@@ -269,21 +269,58 @@ app.MapPost("/api/bic/wishes", async (CreateBicWishRequest request) =>
         return Results.BadRequest(new { error = "Nội dung hơi dài quá 500 ký tự!" });
     }
 
-    var newWish = new BicWishItem(
-        Id: Guid.NewGuid().ToString("N")[..8],
-        Author: string.IsNullOrWhiteSpace(request.Author) ? "Thành viên BIC Cửu Long" : request.Author.Trim(),
-        Role: string.IsNullOrWhiteSpace(request.Role) ? "BIC Cửu Long" : request.Role.Trim(),
-        Keyword: string.IsNullOrWhiteSpace(request.Keyword) ? "Gắn kết" : request.Keyword.Trim(),
-        Text: trimmed,
-        PieceIndex: request.PieceIndex,
-        OwnerId: string.IsNullOrWhiteSpace(request.OwnerId) ? null : request.OwnerId.Trim(),
-        CreatedAt: DateTimeOffset.UtcNow
-    );
+    BicWishItem? newWish = null;
 
     await fileLock.WaitAsync();
     try
     {
         var wishes = await ReadBicWishesAsync();
+        var usedPieces = wishes
+            .Where(w => w.PieceIndex.HasValue)
+            .Select(w => w.PieceIndex!.Value)
+            .ToHashSet();
+
+        int? chosenPiece = request.PieceIndex;
+        if (chosenPiece.HasValue)
+        {
+            if (chosenPiece.Value < 1 || chosenPiece.Value > 41)
+            {
+                return Results.BadRequest(new { error = "Mảnh ghép không hợp lệ (chỉ từ #1 đến #41)!" });
+            }
+
+            if (usedPieces.Contains(chosenPiece.Value))
+            {
+                return Results.Conflict(new
+                {
+                    code = "PIECE_TAKEN",
+                    error = $"Mảnh ghép #{chosenPiece.Value} vừa có đồng đội khác chọn trước rồi! Bạn hãy chọn mảnh ghép khác chưa sáng nha!"
+                });
+            }
+        }
+        else
+        {
+            chosenPiece = Enumerable.Range(1, 41).FirstOrDefault(i => !usedPieces.Contains(i));
+            if (chosenPiece == 0)
+            {
+                return Results.Conflict(new
+                {
+                    code = "ALL_TAKEN",
+                    error = "Cả 41 mảnh ghép của số 12 đã được thắp sáng trọn vẹn rồi!"
+                });
+            }
+        }
+
+        newWish = new BicWishItem(
+            Id: Guid.NewGuid().ToString("N")[..8],
+            Author: string.IsNullOrWhiteSpace(request.Author) ? "Thành viên BIC Cửu Long" : request.Author.Trim(),
+            Role: string.IsNullOrWhiteSpace(request.Role) ? "BIC Cửu Long" : request.Role.Trim(),
+            Keyword: string.IsNullOrWhiteSpace(request.Keyword) ? "Gắn kết" : request.Keyword.Trim(),
+            Text: trimmed,
+            PieceIndex: chosenPiece,
+            OwnerId: string.IsNullOrWhiteSpace(request.OwnerId) ? null : request.OwnerId.Trim(),
+            CreatedAt: DateTimeOffset.UtcNow
+        );
+
         wishes.Insert(0, newWish);
         await SaveBicWishesAsync(wishes);
     }

@@ -153,6 +153,7 @@ export default function BicPage({ wishesOnly = false }) {
   const [wishText, setWishText] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState('');
+  const [modalError, setModalError] = useState('');
 
   // Map wishes onto the 41 mosaic pieces (1..41)
   const wishByPiece = useMemo(() => {
@@ -323,9 +324,10 @@ export default function BicPage({ wishesOnly = false }) {
   const handleOpenWishFormFromEnvelope = () => {
     setEnvelopesOpen(false);
     setEditingWish(null);
+    setModalError('');
     setWishText('');
     setKeyword('');
-    if (!activePieceIndex) {
+    if (!activePieceIndex || wishByPiece.has(activePieceIndex)) {
       setActivePieceIndex(findNextEmptyPiece());
     }
     setWishModalOpen(true);
@@ -334,6 +336,7 @@ export default function BicPage({ wishesOnly = false }) {
   const openEditModal = (item) => {
     setSelectedWish(null);
     setEditingWish(item);
+    setModalError('');
     setActivePieceIndex(item.pieceIndex || null);
     setAuthor(item.author || '');
     setRole(item.role === 'BIC Cửu Long' ? '' : item.role || '');
@@ -364,6 +367,7 @@ export default function BicPage({ wishesOnly = false }) {
 
     setSubmitting(true);
     setFeedback('');
+    setModalError('');
     try {
       if (editingWish) {
         const { all } = await updateBicWish(editingWish.id, {
@@ -379,6 +383,12 @@ export default function BicPage({ wishesOnly = false }) {
         setFeedback('Đã cập nhật điều ước thành công! ✨');
       } else {
         const pieceToFill = activePieceIndex || findNextEmptyPiece();
+        if (wishByPiece.has(pieceToFill)) {
+          setModalError(
+            `Mảnh ghép #${pieceToFill} vừa có đồng đội chọn trước rồi! Bấm nút bên dưới để chuyển sang mảnh trống khác mà không mất chữ bạn đã gõ nha.`
+          );
+          return;
+        }
         const { all } = await submitBicWish({
           author,
           role,
@@ -394,7 +404,12 @@ export default function BicPage({ wishesOnly = false }) {
         fireGrandVolley();
       }
     } catch (err) {
-      setFeedback(err.message || 'Vui lòng thử gửi lại!');
+      if (err.code === 'PIECE_TAKEN' || err.code === 'ALL_TAKEN') {
+        setModalError(err.message);
+        fetchBicWishes().then((loaded) => setWishes(loaded));
+      } else {
+        setModalError(err.message || 'Vui lòng thử gửi lại!');
+      }
     } finally {
       setSubmitting(false);
     }
@@ -719,6 +734,28 @@ export default function BicPage({ wishesOnly = false }) {
                       ? `Mảnh ghép số #${activePieceIndex} / 41 — gửi xong mảnh ghép sẽ tỏa sáng ngay!`
                       : 'Gửi gắm điều ước của bạn để thắp sáng số 12 BIC Cửu Long!'}
                   </p>
+
+                  {!editingWish && (modalError || (activePieceIndex && wishByPiece.has(activePieceIndex))) && (
+                    <div className="cream-conflict-alert" role="alert">
+                      <p>
+                        {modalError ||
+                          `Mảnh ghép #${activePieceIndex} vừa có đồng đội khác chọn trước rồi!`}
+                      </p>
+                      {wishByPiece.size < TOTAL_PIECES && (
+                        <button
+                          type="button"
+                          className="cream-switch-piece-btn"
+                          onClick={() => {
+                            const nextFree = findNextEmptyPiece();
+                            setActivePieceIndex(nextFree);
+                            setModalError('');
+                          }}
+                        >
+                          Chuyển sang mảnh trống #{findNextEmptyPiece()}
+                        </button>
+                      )}
+                    </div>
+                  )}
 
                   <form className="cream-form" onSubmit={handleSubmitWish}>
                     <label className="cream-field">

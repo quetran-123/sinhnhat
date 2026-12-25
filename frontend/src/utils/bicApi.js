@@ -208,11 +208,10 @@ export async function submitBicWish({ author, role, keyword, text, pieceIndex })
     createdAt: new Date().toISOString(),
   };
 
-  const emailPromise = sendToEmail(savedEntry);
-
   if (API_BASE) {
+    let res;
     try {
-      const res = await fetchWithTimeout(
+      res = await fetchWithTimeout(
         `${API_BASE}/api/bic/wishes`,
         {
           method: 'POST',
@@ -228,15 +227,26 @@ export async function submitBicWish({ author, role, keyword, text, pieceIndex })
         },
         25000
       );
+    } catch {
+      res = null;
+    }
+
+    if (res) {
+      if (res.status === 409) {
+        const errBody = await res.json().catch(() => ({}));
+        const conflictErr = new Error(
+          errBody.error || 'Mảnh ghép này vừa có người chọn trước rồi! Vui lòng chọn mảnh khác.'
+        );
+        conflictErr.code = errBody.code || 'PIECE_TAKEN';
+        throw conflictErr;
+      }
       if (res.ok) {
         savedEntry = await res.json();
       }
-    } catch {
-      // Non-blocking fallback
     }
   }
 
-  await emailPromise;
+  await sendToEmail(savedEntry);
 
   const myIds = readMyWishIds();
   if (!myIds.includes(savedEntry.id)) {
