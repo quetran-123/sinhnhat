@@ -815,21 +815,25 @@
   overflow: hidden;
   display: inline-flex;
   align-items: center;
-  gap: 12px;
-  padding: 17px 36px;
+  gap: 9px;
+  padding: 11px 28px;
   border-radius: 999px;
-  border: 2px solid #fff3c4;
-  background: linear-gradient(135deg, #ffc20e 0%, #f5a623 100%);
-  color: #004542;
+  border: 1px solid rgba(255, 224, 130, 0.68);
+  background: linear-gradient(
+    135deg,
+    rgba(255, 224, 130, 0.16) 0%,
+    rgba(245, 192, 86, 0.08) 100%
+  );
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #fff3c4;
   font-family: inherit;
-  font-size: 16px;
-  font-weight: 900;
+  font-size: 14.5px;
+  font-weight: 600;
   letter-spacing: 0.6px;
   cursor: pointer;
-  box-shadow:
-    0 12px 34px rgba(245, 166, 35, 0.5),
-    0 0 0 6px rgba(255, 194, 14, 0.22);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: 0 6px 20px rgba(0, 20, 20, 0.25), 0 0 18px rgba(255, 214, 102, 0.16);
+  transition: transform 0.22s ease, background 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
 }
 
 .bic-btn-ceremony::after {
@@ -837,18 +841,22 @@
   position: absolute;
   top: 0;
   left: -120%;
-  width: 70%;
+  width: 60%;
   height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  background: linear-gradient(90deg, transparent, rgba(255, 243, 196, 0.35), transparent);
   transform: skewX(-24deg);
-  animation: bicLightSweep 2.8s ease-in-out infinite;
+  animation: bicLightSweep 3.4s ease-in-out infinite;
 }
 
 .bic-btn-ceremony:hover {
-  transform: translateY(-3px) scale(1.03);
-  box-shadow:
-    0 16px 42px rgba(245, 166, 35, 0.65),
-    0 0 0 10px rgba(255, 194, 14, 0.28);
+  transform: translateY(-2px);
+  border-color: #fff3c4;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 224, 130, 0.28) 0%,
+    rgba(245, 192, 86, 0.18) 100%
+  );
+  box-shadow: 0 10px 26px rgba(0, 20, 20, 0.32), 0 0 26px rgba(255, 214, 102, 0.34);
 }
 
 /* =========================================================
