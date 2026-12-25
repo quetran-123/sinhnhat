@@ -43,6 +43,40 @@ export const PIECE_MESSAGES = [
   { title: 'Mảnh Ghép Hoàn Hảo', text: 'Mảnh ghép rực rỡ này góp phần khép lại bức tranh 12 năm thật trọn vẹn! Chúc đại gia đình BIC Cửu Long mãi vững mạnh và thịnh vượng!' },
 ];
 
+const PIECE_SEEN_KEY = 'bic_seen_piece_msgs_v1';
+
+export function pickRandomPieceMessage() {
+  const total = PIECE_MESSAGES.length;
+  let seen = [];
+  try {
+    const raw = localStorage.getItem(PIECE_SEEN_KEY);
+    seen = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(seen)) seen = [];
+  } catch {
+    seen = [];
+  }
+
+  let available = [];
+  for (let i = 0; i < total; i++) {
+    if (!seen.includes(i)) available.push(i);
+  }
+
+  if (available.length === 0) {
+    const lastIdx = seen[seen.length - 1];
+    seen = [];
+    available = Array.from({ length: total }, (_, i) => i).filter((i) => i !== lastIdx);
+  }
+
+  const chosenIdx = available[Math.floor(Math.random() * available.length)];
+  try {
+    localStorage.setItem(PIECE_SEEN_KEY, JSON.stringify([...seen, chosenIdx]));
+  } catch {
+    // Ignore
+  }
+
+  return PIECE_MESSAGES[chosenIdx];
+}
+
 export function getPieceMessage(pieceIndex) {
   const idx = ((pieceIndex || 1) - 1) % PIECE_MESSAGES.length;
   return PIECE_MESSAGES[idx];

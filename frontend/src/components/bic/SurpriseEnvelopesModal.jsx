@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Sparkles, X, ChevronLeft } from 'lucide-react';
+import { ChevronRight, X } from 'lucide-react';
 import { pickRandomUniqueLetter } from '../../utils/bicEnvelopeLetters';
 
 const ENVELOPES = [
@@ -26,12 +26,19 @@ const ENVELOPES = [
   },
 ];
 
-export default function SurpriseEnvelopesModal({ pieceIndex, onClose, onOpenWishForm }) {
-  const [opened, setOpened] = useState(null); // { env, letter }
+export default function SurpriseEnvelopesModal({ onClose }) {
+  const [opened, setOpened] = useState(null); // { envIdx, env, letter }
 
-  const handleOpenEnvelope = (env) => {
+  const handleOpenEnvelope = (idx) => {
+    const env = ENVELOPES[idx];
     const letter = pickRandomUniqueLetter(env.id);
-    setOpened({ env, letter });
+    setOpened({ envIdx: idx, env, letter });
+  };
+
+  const handleNextEnvelope = () => {
+    if (!opened) return;
+    const nextIdx = (opened.envIdx + 1) % ENVELOPES.length;
+    handleOpenEnvelope(nextIdx);
   };
 
   return (
@@ -57,13 +64,13 @@ export default function SurpriseEnvelopesModal({ pieceIndex, onClose, onOpenWish
             <h3 className="env-modal-title">Một lá thư dành cho bạn</h3>
             <p className="env-modal-sub">Chạm vào phong bì để mở thư</p>
 
-            <div className="env-cards-row">
-              {ENVELOPES.map((item) => (
+            <div className="env-cards-row" style={{ marginBottom: 8 }}>
+              {ENVELOPES.map((item, idx) => (
                 <button
                   key={item.id}
                   type="button"
                   className={`env-item env-theme-${item.theme}`}
-                  onClick={() => handleOpenEnvelope(item)}
+                  onClick={() => handleOpenEnvelope(idx)}
                 >
                   <div className="env-graphic">
                     <div className="env-paper" />
@@ -74,17 +81,6 @@ export default function SurpriseEnvelopesModal({ pieceIndex, onClose, onOpenWish
                   <span className="env-label">{item.title}</span>
                 </button>
               ))}
-            </div>
-
-            <div className="env-modal-footer">
-              <button type="button" className="env-send-wish-btn" onClick={onOpenWishForm}>
-                <Sparkles size={16} />
-                <span>
-                  {pieceIndex
-                    ? `Gửi điều ước thắp sáng mảnh ghép #${pieceIndex}`
-                    : 'Gửi điều ước tuổi mới'}
-                </span>
-              </button>
             </div>
           </>
         ) : (
@@ -101,24 +97,9 @@ export default function SurpriseEnvelopesModal({ pieceIndex, onClose, onOpenWish
               <p className="piece-msg-text">“{opened.letter.text}”</p>
             </div>
             <div className="opened-letter-actions">
-              <button
-                type="button"
-                className="bic-btn-ghost-dark"
-                onClick={() => setOpened(null)}
-              >
-                <ChevronLeft size={16} />
-                <span>Chọn phong bì khác</span>
-              </button>
-              <button
-                type="button"
-                className="bic-btn-ghost-dark"
-                onClick={() => handleOpenEnvelope(opened.env)}
-              >
-                <span>Mở lá thư khác</span>
-              </button>
-              <button type="button" className="env-send-wish-btn" onClick={onOpenWishForm}>
-                <Sparkles size={16} />
-                <span>Gửi điều ước tuổi mới</span>
+              <button type="button" className="env-send-wish-btn" onClick={handleNextEnvelope}>
+                <span>Phong bì tiếp theo</span>
+                <ChevronRight size={17} />
               </button>
             </div>
           </div>

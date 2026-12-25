@@ -24,7 +24,7 @@ import {
   subscribeBicWishes,
   updateBicWish,
 } from '../../utils/bicApi';
-import { getPieceMessage } from '../../utils/bicPieceMessages';
+import { pickRandomPieceMessage } from '../../utils/bicPieceMessages';
 import GalaCanvas from './GalaCanvas';
 import SilkWavesBg from './SilkWavesBg';
 import MosaicTwelve from './MosaicTwelve';
@@ -118,17 +118,24 @@ function fireSkySparkle(side) {
   });
 }
 
-function getCountdownText() {
-  const target = new Date('2027-01-01T00:00:00+07:00').getTime();
-  const diff = target - Date.now();
+const TARGET_TIME_MS = new Date('2027-01-01T00:00:00+07:00').getTime();
+
+function getCountdownParts() {
+  const diff = TARGET_TIME_MS - Date.now();
   if (diff <= 0) {
-    return 'Chúc Mừng Sinh Nhật 12 Năm BIC Cửu Long • 01.01.2027!';
+    return { finished: true, days: 0, hours: 0, mins: 0, secs: 0 };
   }
-  const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-  const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-  const mins = Math.floor((diff / (1000 * 60)) % 60);
-  const secs = Math.floor((diff / 1000) % 60);
-  return `Còn ${days} ngày ${hours} giờ ${mins} phút ${secs} giây`;
+  return {
+    finished: false,
+    days: Math.floor(diff / (1000 * 60 * 60 * 24)),
+    hours: Math.floor((diff / (1000 * 60 * 60)) % 24),
+    mins: Math.floor((diff / (1000 * 60)) % 60),
+    secs: Math.floor((diff / 1000) % 60),
+  };
+}
+
+function pad2(n) {
+  return String(n).padStart(2, '0');
 }
 
 export default function BicPage({ wishesOnly = false }) {
@@ -139,11 +146,15 @@ export default function BicPage({ wishesOnly = false }) {
   const userPausedRef = useRef(false);
   const [activePillarIdx, setActivePillarIdx] = useState(0);
 
-  // Scene 3: 41-Piece Mosaic "12" + Modals
+  // Countdown (displayed on Scene 0 + triggers Midnight Surprise when reaching 0!)
+  const [countdown, setCountdown] = useState(getCountdownParts);
+  const [midnightSurpriseOpen, setMidnightSurpriseOpen] = useState(false);
+  const midnightTriggeredRef = useRef(false);
+
+  // Scene 2: 41-Piece Mosaic "12" + Modals
   const [wishes, setWishes] = useState([]);
-  const [countdownText, setCountdownText] = useState(getCountdownText);
   const [envelopesOpen, setEnvelopesOpen] = useState(false);
-  const [pieceMessageModal, setPieceMessageModal] = useState(null); // pieceIndex (1..41)
+  const [pieceMessageModal, setPieceMessageModal] = useState(null); // { pieceIndex, msg }
   const [activePieceIndex, setActivePieceIndex] = useState(null);
   const [wishModalOpen, setWishModalOpen] = useState(false);
   const [editingWish, setEditingWish] = useState(null);
@@ -194,7 +205,19 @@ export default function BicPage({ wishesOnly = false }) {
   };
 
   useEffect(() => {
-    const t = window.setInterval(() => setCountdownText(getCountdownText()), 1000);
+    const checkTick = () => {
+      const next = getCountdownParts();
+      setCountdown(next);
+      if (next.finished && !midnightTriggeredRef.current) {
+        midnightTriggeredRef.current = true;
+        setMidnightSurpriseOpen(true);
+        fireGrandVolley();
+        setTimeout(() => fireGrandVolley(), 650);
+        setTimeout(() => fireGrandVolley(), 1300);
+      }
+    };
+    checkTick();
+    const t = window.setInterval(checkTick, 1000);
     return () => window.clearInterval(t);
   }, []);
 
@@ -318,9 +341,9 @@ export default function BicPage({ wishesOnly = false }) {
       setSelectedWish(existingWish);
       return;
     }
-    // Empty piece -> opens that piece's own unique inspiring message + button to send wish!
+    // Every time user opens an empty piece (even after closing X), pick a fresh random inspiring message!
     setActivePieceIndex(pieceIndex);
-    setPieceMessageModal(pieceIndex);
+    setPieceMessageModal({ pieceIndex, msg: pickRandomPieceMessage() });
   };
 
   const handleOpenWishFormForPiece = (pieceNum) => {
@@ -491,8 +514,44 @@ export default function BicPage({ wishesOnly = false }) {
               Sáng Tương Lai
             </h1>
 
+            {/* Live Countdown to 01.01.2027 on Scene 0 */}
+            {!countdown.finished ? (
+              <div className="opening-countdown-bar" aria-label="Đếm ngược sinh nhật 12 năm BIC Cửu Long">
+                <div className="cd-unit">
+                  <span className="cd-val">{pad2(countdown.days)}</span>
+                  <span className="cd-lbl">Ngày</span>
+                </div>
+                <span className="cd-sep">:</span>
+                <div className="cd-unit">
+                  <span className="cd-val">{pad2(countdown.hours)}</span>
+                  <span className="cd-lbl">Giờ</span>
+                </div>
+                <span className="cd-sep">:</span>
+                <div className="cd-unit">
+                  <span className="cd-val">{pad2(countdown.mins)}</span>
+                  <span className="cd-lbl">Phút</span>
+                </div>
+                <span className="cd-sep">:</span>
+                <div className="cd-unit">
+                  <span className="cd-val">{pad2(countdown.secs)}</span>
+                  <span className="cd-lbl">Giây</span>
+                </div>
+              </div>
+            ) : (
+              <button
+                type="button"
+                className="opening-midnight-pill"
+                onClick={() => {
+                  fireGrandVolley();
+                  setMidnightSurpriseOpen(true);
+                }}
+              >
+                🎆 Đã đến 01.01.2027! Chạm để mở bất ngờ 12 Năm 🎆
+              </button>
+            )}
+
             <button type="button" className="bic-btn-ceremony" onClick={handleStartCeremony}>
-              <Sparkles size={20} />
+              <Sparkles size={17} />
               <span>Chạm nhẹ thôi, bất ngờ đang đến…</span>
             </button>
           </section>
@@ -580,8 +639,6 @@ export default function BicPage({ wishesOnly = false }) {
               <span className="gold-italic">12 năm</span> – Cùng nhau viết nên hành trình
             </div>
 
-            <div className="mosaic-countdown">{countdownText}</div>
-
             {/* Smooth Scrolling Marquee Ribbon with Slogan */}
             <div className="mosaic-marquee-wrap" aria-label="Thông điệp kỷ niệm 12 năm BIC Cửu Long">
               <div className="mosaic-marquee-track">
@@ -623,58 +680,49 @@ export default function BicPage({ wishesOnly = false }) {
               )}
             </div>
 
-            {/* Modal 0: Unique Message for Each Piece + Button to Send Wish */}
-            {pieceMessageModal && (() => {
-              const msg = getPieceMessage(pieceMessageModal);
-              return (
-                <div
-                  className="bic-modal-backdrop"
-                  role="dialog"
-                  aria-modal="true"
-                  onClick={() => setPieceMessageModal(null)}
-                >
-                  <div className="envelope-modal-box piece-msg-box" onClick={(e) => e.stopPropagation()}>
+            {/* Modal 0: Fresh Random Inspiring Message Each Open + Button to Send Wish */}
+            {pieceMessageModal && (
+              <div
+                className="bic-modal-backdrop"
+                role="dialog"
+                aria-modal="true"
+                onClick={() => setPieceMessageModal(null)}
+              >
+                <div className="envelope-modal-box piece-msg-box" onClick={(e) => e.stopPropagation()}>
+                  <button
+                    type="button"
+                    className="envelope-modal-close"
+                    onClick={() => setPieceMessageModal(null)}
+                    aria-label="Đóng"
+                  >
+                    <X size={18} />
+                  </button>
+
+                  <div className="piece-num-badge">
+                    <span>✦</span>
+                    <span>MẢNH GHÉP #{pieceMessageModal.pieceIndex}</span>
+                    <span>✦</span>
+                  </div>
+
+                  <h3 className="env-modal-title">{pieceMessageModal.msg.title}</h3>
+                  <p className="piece-msg-text">“{pieceMessageModal.msg.text}”</p>
+
+                  <div className="env-modal-footer">
                     <button
                       type="button"
-                      className="envelope-modal-close"
-                      onClick={() => setPieceMessageModal(null)}
-                      aria-label="Đóng"
+                      className="env-send-wish-btn"
+                      onClick={() => handleOpenWishFormForPiece(pieceMessageModal.pieceIndex)}
                     >
-                      <X size={18} />
+                      <Sparkles size={16} />
+                      <span>Gửi điều ước thắp sáng mảnh ghép #{pieceMessageModal.pieceIndex}</span>
                     </button>
-
-                    <div className="piece-num-badge">
-                      <span>✦</span>
-                      <span>MẢNH GHÉP #{pieceMessageModal}</span>
-                      <span>✦</span>
-                    </div>
-
-                    <h3 className="env-modal-title">{msg.title}</h3>
-                    <p className="piece-msg-text">“{msg.text}”</p>
-
-                    <div className="env-modal-footer">
-                      <button
-                        type="button"
-                        className="env-send-wish-btn"
-                        onClick={() => handleOpenWishFormForPiece(pieceMessageModal)}
-                      >
-                        <Sparkles size={16} />
-                        <span>Gửi điều ước thắp sáng mảnh ghép #{pieceMessageModal}</span>
-                      </button>
-                    </div>
                   </div>
                 </div>
-              );
-            })()}
-
-            {/* Modal 1 (Image 2): 3 Envelopes + Button to Send Wish */}
-            {envelopesOpen && (
-              <SurpriseEnvelopesModal
-                pieceIndex={activePieceIndex}
-                onClose={() => setEnvelopesOpen(false)}
-                onOpenWishForm={() => handleOpenWishFormForPiece(activePieceIndex)}
-              />
+              </div>
             )}
+
+            {/* Modal 1 (Image 2): 3 Envelopes */}
+            {envelopesOpen && <SurpriseEnvelopesModal onClose={() => setEnvelopesOpen(false)} />}
 
             {/* Modal 2 (Image 3): Cream-Gold Luxury Wish Form */}
             {wishModalOpen && (
@@ -871,6 +919,55 @@ export default function BicPage({ wishesOnly = false }) {
             )}
           </section>
         )}
+      {/* Midnight 01.01.2027 Grand Surprise Celebration Modal (Auto-opens when countdown hits 0!) */}
+      {midnightSurpriseOpen && (
+        <div
+          className="bic-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setMidnightSurpriseOpen(false)}
+        >
+          <div className="envelope-modal-box midnight-surprise-box" onClick={(e) => e.stopPropagation()}>
+            <button
+              type="button"
+              className="envelope-modal-close"
+              onClick={() => setMidnightSurpriseOpen(false)}
+              aria-label="Đóng"
+            >
+              <X size={18} />
+            </button>
+
+            <div className="piece-num-badge">
+              <span>🎆</span>
+              <span>THỜI KHẮC THIÊNG LIÊNG • 01.01.2027</span>
+              <span>🎆</span>
+            </div>
+
+            <h2 className="env-modal-title midnight-title">
+              Chúc Mừng Sinh Nhật 12 Năm BIC Cửu Long!
+            </h2>
+            <p className="piece-msg-text">
+              “Mười hai năm vững bước đồng hành — chúc Công ty Bảo hiểm BIDV Cửu Long bước sang năm mới
+              2027 <strong>Vững Vàng Bản Lĩnh – Bứt Phá Doanh Thu – Dẫn Đầu Chất Lượng – Tỏa Sáng Vươn Xa</strong>!
+              Chúc toàn thể đại gia đình BIC Cửu Long một năm mới an khang, thịnh vượng và hạnh phúc viên mãn!”
+            </p>
+
+            <div className="env-modal-footer">
+              <button
+                type="button"
+                className="env-send-wish-btn"
+                onClick={() => {
+                  setMidnightSurpriseOpen(false);
+                  handleStartCeremony();
+                }}
+              >
+                <Sparkles size={16} />
+                <span>Khám phá hành trình 12 năm ngay!</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       </main>
     </div>
   );
