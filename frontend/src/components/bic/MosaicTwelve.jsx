@@ -1,65 +1,63 @@
 import { useMemo } from 'react';
 
-// Exact 41-Piece Voronoi Stained-Glass Mosaic forming the number "12"
-// 16 pieces inside digit "1" + 25 pieces inside digit "2" = 41 interactive pieces!
+// Exact 41-Piece Evenly-Balanced Voronoi Stained-Glass Mosaic forming "12"
+// 16 balanced facets in "1" (#1..#16, left-to-right) + 25 balanced facets in "2" (#17..#41, left-to-right)
 
-// Clean bold geometric SVG silhouettes for "1" and "2" in viewBox 0 0 460 280
 const DIGIT_1_PATH =
   'M 122 22 L 182 22 L 182 258 L 122 258 L 122 92 L 94 114 L 64 68 Z';
 
 const DIGIT_2_PATH =
   'M 218 96 C 218 42, 260 16, 316 16 C 374 16, 412 46, 412 96 C 412 132, 392 158, 344 188 L 302 212 L 414 212 L 414 258 L 216 258 L 216 218 L 310 156 C 344 134, 354 118, 354 98 C 354 74, 338 62, 314 62 C 288 62, 272 76, 268 104 Z';
 
-// 16 seed centers inside digit "1" ordered strictly LEFT -> RIGHT (starting at the leftmost tip #1!)
+// Evenly spaced, staggered organic seeds for "1" (16 balanced polygons, no tiny slivers)
 const SEEDS_1 = [
-  [92, 96],   // #1: leftmost bottom tip of "1"
-  [104, 72],  // #2: leftmost upper slant of "1"
-  [132, 74],  // #3
-  [136, 174], // #4
-  [136, 208], // #5
-  [136, 242], // #6
-  [138, 140], // #7
-  [142, 108], // #8
-  [146, 40],  // #9
-  [164, 78],  // #10
-  [166, 180], // #11
-  [168, 114], // #12
-  [168, 146], // #13
-  [168, 212], // #14
-  [168, 244], // #15
-  [172, 46],  // #16
-].sort((a, b) => (Math.abs(a[0] - b[0]) > 14 ? a[0] - b[0] : a[1] - b[1]));
+  [88, 86],   // #1: leftmost tip of "1"
+  [114, 62],  // #2
+  [136, 40],  // #3
+  [168, 38],  // #4
+  [140, 78],  // #5
+  [168, 72],  // #6
+  [138, 114], // #7
+  [168, 108], // #8
+  [140, 150], // #9
+  [168, 144], // #10
+  [138, 186], // #11
+  [168, 180], // #12
+  [140, 218], // #13
+  [168, 214], // #14
+  [138, 246], // #15
+  [168, 246], // #16
+].sort((a, b) => (Math.abs(a[0] - b[0]) > 22 ? a[0] - b[0] : a[1] - b[1]));
 
-// 25 seed centers inside digit "2" ordered cleanly LEFT -> RIGHT (pieces #17..#41)
+// Evenly spaced, staggered organic seeds for "2" (25 balanced polygons matching reference image)
 const SEEDS_2 = [
-  [234, 246],
-  [242, 224],
-  [244, 76],
-  [256, 194],
-  [264, 48],
-  [268, 242],
-  [272, 206],
-  [288, 168],
-  [288, 220],
-  [298, 36],
-  [300, 192],
-  [302, 238],
-  [324, 148],
-  [328, 174],
-  [334, 36],
-  [334, 238],
-  [354, 76],
-  [354, 154],
-  [368, 46],
-  [368, 238],
-  [376, 128],
-  [386, 98],
-  [392, 68],
-  [396, 116],
-  [398, 238],
-].sort((a, b) => (Math.abs(a[0] - b[0]) > 14 ? a[0] - b[0] : a[1] - b[1]));
+  [244, 84],
+  [254, 52],
+  [284, 36],
+  [318, 34],
+  [352, 40],
+  [380, 58],
+  [392, 88],
+  [386, 120],
+  [366, 146],
+  [342, 168],
+  [314, 184],
+  [284, 198],
+  [252, 214],
+  [234, 242],
+  [264, 244],
+  [294, 238],
+  [324, 240],
+  [354, 238],
+  [384, 240],
+  [404, 236],
+  [264, 194],
+  [298, 164],
+  [336, 144],
+  [364, 110],
+  [356, 72],
+].sort((a, b) => (Math.abs(a[0] - b[0]) > 22 ? a[0] - b[0] : a[1] - b[1]));
 
-// Sutherland-Hodgman polygon clipping by half-plane (ax + by <= c)
 function clipPolygonByHalfPlane(poly, a, b, c) {
   if (poly.length === 0) return [];
   const out = [];
@@ -108,21 +106,16 @@ function buildVoronoiPolygons(seeds, bounds) {
       cell.length > 2
         ? `M ${cell.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join(' L ')} Z`
         : '';
-    return {
-      d,
-      cx: site[0],
-      cy: site[1],
-    };
+    return { d, cx: site[0], cy: site[1] };
   });
 }
 
-// Slight organic tonal variation for unlit stained-glass facets
-const UNLIT_SHADES = [
-  'rgba(18, 72, 66, 0.78)',
-  'rgba(28, 86, 74, 0.76)',
-  'rgba(48, 92, 72, 0.72)',
-  'rgba(34, 78, 68, 0.78)',
-  'rgba(62, 98, 74, 0.7)',
+// Warm metallic olive-gold & emerald stained-glass facet gradients matching reference Image 2
+const UNLIT_GRADIENTS = [
+  'url(#unlitFacet1)',
+  'url(#unlitFacet2)',
+  'url(#unlitFacet3)',
+  'url(#unlitFacet4)',
 ];
 
 const LIT_GRADIENTS = ['url(#goldShard1)', 'url(#goldShard2)', 'url(#goldShard3)'];
@@ -147,7 +140,7 @@ export default function MosaicTwelve({ wishByPiece, onSelectPiece }) {
         const isLit = Boolean(wish);
         const fill = isLit
           ? LIT_GRADIENTS[cell.pieceIndex % LIT_GRADIENTS.length]
-          : UNLIT_SHADES[cell.pieceIndex % UNLIT_SHADES.length];
+          : UNLIT_GRADIENTS[cell.pieceIndex % UNLIT_GRADIENTS.length];
 
         return (
           <path
@@ -161,7 +154,7 @@ export default function MosaicTwelve({ wishByPiece, onSelectPiece }) {
             aria-label={
               isLit
                 ? `Mảnh ghép ${cell.pieceIndex}: lời chúc từ ${wish.author}`
-                : `Mảnh ghép ${cell.pieceIndex}: bấm để gửi điều ước`
+                : `Mảnh ghép ${cell.pieceIndex}: bấm để mở thông điệp`
             }
             onKeyDown={(e) => {
               if (e.key === 'Enter' || e.key === ' ') {
@@ -173,7 +166,7 @@ export default function MosaicTwelve({ wishByPiece, onSelectPiece }) {
             <title>
               {isLit
                 ? `#${cell.pieceIndex} • ${wish.author}: "${wish.text}"`
-                : `Mảnh ghép #${cell.pieceIndex} — Bấm để gửi điều ước tuổi mới!`}
+                : `Mảnh ghép #${cell.pieceIndex} — Bấm để mở thông điệp & gửi điều ước!`}
             </title>
           </path>
         );
@@ -196,6 +189,28 @@ export default function MosaicTwelve({ wishByPiece, onSelectPiece }) {
             <path d={DIGIT_2_PATH} />
           </clipPath>
 
+          {/* Soft metallic olive-gold & emerald stained-glass unlit facets */}
+          <linearGradient id="unlitFacet1" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#949367" stopOpacity="0.82" />
+            <stop offset="55%" stopColor="#466c5f" stopOpacity="0.86" />
+            <stop offset="100%" stopColor="#1e4d47" stopOpacity="0.92" />
+          </linearGradient>
+          <linearGradient id="unlitFacet2" x1="100%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#808b63" stopOpacity="0.8" />
+            <stop offset="50%" stopColor="#325c53" stopOpacity="0.88" />
+            <stop offset="100%" stopColor="#727b56" stopOpacity="0.84" />
+          </linearGradient>
+          <linearGradient id="unlitFacet3" x1="0%" y1="100%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#26544d" stopOpacity="0.9" />
+            <stop offset="60%" stopColor="#5d7861" stopOpacity="0.84" />
+            <stop offset="100%" stopColor="#a39c6d" stopOpacity="0.82" />
+          </linearGradient>
+          <linearGradient id="unlitFacet4" x1="50%" y1="0%" x2="50%" y2="100%">
+            <stop offset="0%" stopColor="#6f805e" stopOpacity="0.84" />
+            <stop offset="100%" stopColor="#27564e" stopOpacity="0.9" />
+          </linearGradient>
+
+          {/* Radiant shimmering gold gradients for lit (filled) pieces */}
           <linearGradient id="goldShard1" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor="#fff8d6" />
             <stop offset="45%" stopColor="#ffd24c" />
@@ -213,29 +228,29 @@ export default function MosaicTwelve({ wishByPiece, onSelectPiece }) {
           </linearGradient>
 
           <linearGradient id="outlineGold" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#fff3c4" />
-            <stop offset="50%" stopColor="#e5b84b" />
-            <stop offset="100%" stopColor="#fce49c" />
+            <stop offset="0%" stopColor="#fff5cc" />
+            <stop offset="50%" stopColor="#e8bf59" />
+            <stop offset="100%" stopColor="#fce6a4" />
           </linearGradient>
         </defs>
 
-        {/* Soft ambient glow behind the number 12 */}
+        {/* Soft golden ambient aura behind "12" */}
         <path
           d={DIGIT_1_PATH}
           fill="none"
-          stroke="rgba(255, 214, 102, 0.32)"
+          stroke="rgba(255, 224, 130, 0.34)"
           strokeWidth="10"
           filter="blur(6px)"
         />
         <path
           d={DIGIT_2_PATH}
           fill="none"
-          stroke="rgba(255, 214, 102, 0.32)"
+          stroke="rgba(255, 224, 130, 0.34)"
           strokeWidth="10"
           filter="blur(6px)"
         />
 
-        {/* 41 Interactive Voronoi Shards */}
+        {/* 41 Evenly Balanced Voronoi Shards */}
         {renderCells(cells1, 'clip-digit-1')}
         {renderCells(cells2, 'clip-digit-2')}
 

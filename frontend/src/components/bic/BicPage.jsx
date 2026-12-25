@@ -469,7 +469,7 @@ export default function BicPage({ wishesOnly = false }) {
             <div className="bic-watermark-12" aria-hidden="true">
               12
             </div>
-            <div className="bic-ceremony-medallion">
+            <div className="bic-ceremony-medallion bic-medallion-grand">
               <span className="gala-3d-ring ring-a" aria-hidden="true" />
               <span className="gala-3d-ring ring-b" aria-hidden="true" />
               <span className="medallion-pulse pulse-1" aria-hidden="true" />
@@ -480,37 +480,20 @@ export default function BicPage({ wishesOnly = false }) {
                 <span className="orbit-petal p-teal-2" />
                 <span className="orbit-petal p-gold-2" />
               </div>
-              <div className="bic-logo-circle">
+              <div className="bic-logo-circle bic-logo-circle-grand">
                 <img src={logoVertical} alt="Logo BIC Cửu Long" className="bic-center-logo" />
               </div>
-              <div className="bic-medallion-12-badge">
-                <span className="m12-star">✦</span>
-                <span className="m12-num">12</span>
-                <span className="m12-word">Năm</span>
-                <span className="m12-star">✦</span>
-              </div>
             </div>
 
-            <div className="bic-date-ribbon">
-              <span>01.01.2015</span>
-              <span className="ribbon-dot">✦</span>
-              <span>01.01.2027</span>
-            </div>
-
-            <h1 className="bic-opening-title">
-              Chúc Mừng Sinh Nhật <span className="bic-gold-shimmer bic-12-hero">12 Năm</span>
+            <h1 className="bic-grand-slogan">
+              <span className="bic-gold-shimmer">Vững Niềm Tin — Trọn An Tâm</span>
               <br />
-              BIC Cửu Long
+              Sáng Tương Lai
             </h1>
-
-            <p className="bic-opening-subtitle">
-              <strong className="bic-12-highlight">12 năm</strong> Vững Niềm Tin — Trọn An Tâm — Khởi
-              Đầu Năm Mới Rực Rỡ
-            </p>
 
             <button type="button" className="bic-btn-ceremony" onClick={handleStartCeremony}>
               <Sparkles size={20} />
-              <span>CHẠM ĐỂ KHAI LỄ SINH NHẬT 12 NĂM</span>
+              <span>Chạm nhẹ thôi, bất ngờ đang đến…</span>
             </button>
           </section>
         )}

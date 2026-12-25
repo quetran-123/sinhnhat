@@ -100,6 +100,139 @@
   50% { opacity: 1; transform: translate(-50%, -50%) scale(1.18); }
 }
 
+/* Rich Gala Ambient Decorations (Corner Filigree + Floating BIC Petals + Beams) */
+.gala-ambient-beam {
+  position: absolute;
+  top: -12%;
+  width: 42vw;
+  height: 110vh;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 224, 130, 0.16) 0%,
+    rgba(56, 232, 212, 0.06) 45%,
+    transparent 82%
+  );
+  filter: blur(22px);
+  transform-origin: top center;
+}
+
+.beam-tl {
+  left: -8%;
+  transform: rotate(-20deg);
+  animation: bicSpotlightLeft 8s ease-in-out infinite alternate;
+}
+
+.beam-tr {
+  right: -8%;
+  transform: rotate(20deg);
+  animation: bicSpotlightRight 8.5s ease-in-out infinite alternate;
+}
+
+.gala-page-frame {
+  position: absolute;
+  inset: 14px;
+  pointer-events: none;
+  border: 1px solid rgba(245, 214, 130, 0.14);
+  border-radius: 22px;
+}
+
+.gala-corner {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  border-color: rgba(245, 214, 130, 0.5);
+  border-style: solid;
+}
+
+.gc-tl { top: -1px; left: -1px; border-width: 2.5px 0 0 2.5px; border-top-left-radius: 22px; }
+.gc-tr { top: -1px; right: -1px; border-width: 2.5px 2.5px 0 0; border-top-right-radius: 22px; }
+.gc-bl { bottom: -1px; left: -1px; border-width: 0 0 2.5px 2.5px; border-bottom-left-radius: 22px; }
+.gc-br { bottom: -1px; right: -1px; border-width: 0 2.5px 2.5px 0; border-bottom-right-radius: 22px; }
+
+.floating-bic-motif {
+  position: absolute;
+  width: 140px;
+  height: 140px;
+  opacity: 0.14;
+  animation: bicOrbitSpin 34s linear infinite;
+}
+
+.motif-left {
+  left: 5%;
+  top: 26%;
+}
+
+.motif-right {
+  right: 5%;
+  top: 24%;
+  animation-direction: reverse;
+  animation-duration: 40s;
+}
+
+.motif-petal {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  border-radius: 50% 0 50% 50%;
+}
+
+.mp1 { top: 0; left: 50%; transform: translateX(-50%) rotate(45deg); background: #2dd4bf; }
+.mp2 { right: 0; top: 50%; transform: translateY(-50%) rotate(135deg); background: #ffc20e; }
+.mp3 { bottom: 0; left: 50%; transform: translateX(-50%) rotate(225deg); background: #2dd4bf; }
+.mp4 { left: 0; top: 50%; transform: translateY(-50%) rotate(315deg); background: #ffc20e; }
+
+/* Grand Minimalist Opening Logo & Giant Slogan */
+.bic-medallion-grand {
+  width: 266px !important;
+  height: 266px !important;
+  margin-bottom: 30px !important;
+}
+
+.bic-logo-circle-grand {
+  width: 220px !important;
+  height: 220px !important;
+  padding: 22px !important;
+}
+
+.bic-grand-slogan {
+  margin: 0 0 32px;
+  font-family: 'Playfair Display', 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: clamp(32px, 5.2vw, 62px);
+  line-height: 1.2;
+  font-weight: 800;
+  color: #ffffff;
+  text-shadow: 0 8px 32px rgba(0, 26, 25, 0.52);
+  letter-spacing: 0.5px;
+}
+
+@media (max-width: 720px) {
+  .gala-page-frame {
+    inset: 8px;
+  }
+
+  .floating-bic-motif {
+    display: none;
+  }
+
+  .bic-medallion-grand {
+    width: 204px !important;
+    height: 204px !important;
+    margin-bottom: 22px !important;
+  }
+
+  .bic-logo-circle-grand {
+    width: 168px !important;
+    height: 168px !important;
+    padding: 16px !important;
+  }
+
+  .bic-grand-slogan {
+    font-size: 30px;
+    margin-bottom: 24px;
+  }
+}
+
 .bic-gala-canvas {
   position: fixed;
   inset: 0;

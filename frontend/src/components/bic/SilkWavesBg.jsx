@@ -1,23 +1,51 @@
-// Flowing Golden & Cyan-Teal Silk Light Waves + Twinkling 4-Pointed Starbursts
-// Matches the luxury BIC Cuu Long 12th Anniversary reference background across all 4 scenes.
+// Flowing Golden & Cyan-Teal Silk Light Waves + Ornate Gala Corner Filigree + Floating BIC Petals + Starbursts
+// Rich, luminous, never-empty luxury background shared across all scenes.
 
 const CYAN_LINES = Array.from({ length: 14 }, (_, i) => i);
 const GOLD_LINES = Array.from({ length: 12 }, (_, i) => i);
 
 const STARBURSTS = [
   { left: '8%', top: '47%', size: 18, delay: '0s', gold: false },
-  { left: '16%', top: '18%', size: 12, delay: '1.2s', gold: true },
+  { left: '16%', top: '18%', size: 13, delay: '1.2s', gold: true },
+  { left: '5%', top: '26%', size: 11, delay: '2.4s', gold: true },
   { left: '4%', top: '58%', size: 16, delay: '2.1s', gold: false },
   { left: '20%', top: '64%', size: 14, delay: '0.6s', gold: true },
   { left: '88%', top: '39%', size: 18, delay: '1.8s', gold: false },
+  { left: '95%', top: '24%', size: 14, delay: '0.4s', gold: true },
   { left: '97%', top: '61%', size: 22, delay: '0.9s', gold: true },
   { left: '84%', top: '76%', size: 15, delay: '2.6s', gold: false },
-  { left: '72%', top: '20%', size: 11, delay: '1.5s', gold: true },
+  { left: '72%', top: '18%', size: 12, delay: '1.5s', gold: true },
 ];
 
 export default function SilkWavesBg() {
   return (
     <div className="bic-silk-bg" aria-hidden="true">
+      {/* Subtle Top-Left & Top-Right Golden Stage Glows */}
+      <span className="gala-ambient-beam beam-tl" />
+      <span className="gala-ambient-beam beam-tr" />
+
+      {/* Ornate Golden Gala Viewport Corner Ornaments */}
+      <div className="gala-page-frame">
+        <span className="gala-corner gc-tl" />
+        <span className="gala-corner gc-tr" />
+        <span className="gala-corner gc-bl" />
+        <span className="gala-corner gc-br" />
+      </div>
+
+      {/* Floating Translucent BIC 4-Petal Emblem Silhouettes in Left & Right Margins */}
+      <div className="floating-bic-motif motif-left">
+        <span className="motif-petal mp1" />
+        <span className="motif-petal mp2" />
+        <span className="motif-petal mp3" />
+        <span className="motif-petal mp4" />
+      </div>
+      <div className="floating-bic-motif motif-right">
+        <span className="motif-petal mp1" />
+        <span className="motif-petal mp2" />
+        <span className="motif-petal mp3" />
+        <span className="motif-petal mp4" />
+      </div>
+
       {/* 4-Pointed Glowing Starbursts */}
       {STARBURSTS.map((s, idx) => (
         <span
@@ -42,16 +70,16 @@ export default function SilkWavesBg() {
       >
         <defs>
           <linearGradient id="silkCyan" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#38e8d4" stopOpacity="0.1" />
-            <stop offset="30%" stopColor="#2dd4bf" stopOpacity="0.58" />
-            <stop offset="65%" stopColor="#38bdf8" stopOpacity="0.45" />
-            <stop offset="100%" stopColor="#5eead4" stopOpacity="0.7" />
+            <stop offset="0%" stopColor="#38e8d4" stopOpacity="0.14" />
+            <stop offset="30%" stopColor="#2dd4bf" stopOpacity="0.62" />
+            <stop offset="65%" stopColor="#38bdf8" stopOpacity="0.48" />
+            <stop offset="100%" stopColor="#5eead4" stopOpacity="0.72" />
           </linearGradient>
           <linearGradient id="silkGold" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#fde68a" stopOpacity="0.65" />
-            <stop offset="38%" stopColor="#f5c86b" stopOpacity="0.32" />
-            <stop offset="72%" stopColor="#ffc20e" stopOpacity="0.48" />
-            <stop offset="100%" stopColor="#ffe082" stopOpacity="0.18" />
+            <stop offset="0%" stopColor="#fde68a" stopOpacity="0.7" />
+            <stop offset="38%" stopColor="#f5c86b" stopOpacity="0.36" />
+            <stop offset="72%" stopColor="#ffc20e" stopOpacity="0.52" />
+            <stop offset="100%" stopColor="#ffe082" stopOpacity="0.22" />
           </linearGradient>
         </defs>
 
