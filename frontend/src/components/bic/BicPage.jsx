@@ -514,40 +514,33 @@ export default function BicPage({ wishesOnly = false }) {
               Sáng Tương Lai
             </h1>
 
-            {/* Live Countdown to 01.01.2027 (Stays at 00 : 00 : 00 : 00 on 01/01 + opens Midnight Surprise!) */}
-            <div
-              className={`opening-countdown-bar ${countdown.finished ? 'is-zero' : ''}`}
-              aria-label="Đếm ngược sinh nhật 12 năm BIC Cửu Long"
-              onClick={
-                countdown.finished
-                  ? () => {
-                      fireGrandVolley();
-                      setMidnightSurpriseOpen(true);
-                    }
-                  : undefined
-              }
-              style={countdown.finished ? { cursor: 'pointer' } : undefined}
-            >
-              <div className="cd-unit">
-                <span className="cd-val">{pad2(countdown.days)}</span>
-                <span className="cd-lbl">Ngày</span>
+            {/* Live Countdown to 01.01.2027 (Automatically hidden once 01/01 arrives!) */}
+            {!countdown.finished && (
+              <div
+                className="opening-countdown-bar"
+                aria-label="Đếm ngược sinh nhật 12 năm BIC Cửu Long"
+              >
+                <div className="cd-unit">
+                  <span className="cd-val">{pad2(countdown.days)}</span>
+                  <span className="cd-lbl">Ngày</span>
+                </div>
+                <span className="cd-sep">:</span>
+                <div className="cd-unit">
+                  <span className="cd-val">{pad2(countdown.hours)}</span>
+                  <span className="cd-lbl">Giờ</span>
+                </div>
+                <span className="cd-sep">:</span>
+                <div className="cd-unit">
+                  <span className="cd-val">{pad2(countdown.mins)}</span>
+                  <span className="cd-lbl">Phút</span>
+                </div>
+                <span className="cd-sep">:</span>
+                <div className="cd-unit">
+                  <span className="cd-val">{pad2(countdown.secs)}</span>
+                  <span className="cd-lbl">Giây</span>
+                </div>
               </div>
-              <span className="cd-sep">:</span>
-              <div className="cd-unit">
-                <span className="cd-val">{pad2(countdown.hours)}</span>
-                <span className="cd-lbl">Giờ</span>
-              </div>
-              <span className="cd-sep">:</span>
-              <div className="cd-unit">
-                <span className="cd-val">{pad2(countdown.mins)}</span>
-                <span className="cd-lbl">Phút</span>
-              </div>
-              <span className="cd-sep">:</span>
-              <div className="cd-unit">
-                <span className="cd-val">{pad2(countdown.secs)}</span>
-                <span className="cd-lbl">Giây</span>
-              </div>
-            </div>
+            )}
 
             <button type="button" className="bic-btn-ceremony" onClick={handleStartCeremony}>
               <Sparkles size={17} />
