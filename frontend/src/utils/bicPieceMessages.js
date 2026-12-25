@@ -1,4 +1,6 @@
-// 41 unique, heartfelt Vietnamese messages — one for each of the 41 mosaic pieces of "12"
+import docxMessages from './bicDocxMessages.json';
+
+// 41 curated piece messages + all 246 messages from BIC-Cuu-Long-246-Thong-Diep.docx
 export const PIECE_MESSAGES = [
   { title: 'Khởi Đầu Tiên Phong', text: 'Mọi hành trình vạn dặm đều bắt đầu từ bước chân đầu tiên đầy bản lĩnh. Cảm ơn bạn đã là một phần của khởi đầu rực rỡ!' },
   { title: 'Ngọn Lửa Nhiệt Huyết', text: 'Chúc bạn luôn giữ trọn ngọn lửa đam mê trong công việc và lan tỏa năng lượng tích cực đến mọi người xung quanh.' },
@@ -43,10 +45,17 @@ export const PIECE_MESSAGES = [
   { title: 'Mảnh Ghép Hoàn Hảo', text: 'Mảnh ghép rực rỡ này góp phần khép lại bức tranh 12 năm thật trọn vẹn! Chúc đại gia đình BIC Cửu Long mãi vững mạnh và thịnh vượng!' },
 ];
 
-const PIECE_SEEN_KEY = 'bic_seen_piece_msgs_v1';
+const ALL_PIECE_POOL = [
+  ...(docxMessages.start || []).map((text) => ({ title: 'Ngày Đầu Đáng Nhớ', text })),
+  ...(docxMessages.team || []).map((text) => ({ title: 'Đồng Đội Thân Thương', text })),
+  ...(docxMessages.newage || []).map((text) => ({ title: 'Tuổi Mới Rực Rỡ', text })),
+  ...PIECE_MESSAGES,
+];
+
+const PIECE_SEEN_KEY = 'bic_seen_piece_msgs_v2';
 
 export function pickRandomPieceMessage() {
-  const total = PIECE_MESSAGES.length;
+  const total = ALL_PIECE_POOL.length;
   let seen = [];
   try {
     const raw = localStorage.getItem(PIECE_SEEN_KEY);
@@ -74,7 +83,7 @@ export function pickRandomPieceMessage() {
     // Ignore
   }
 
-  return PIECE_MESSAGES[chosenIdx];
+  return ALL_PIECE_POOL[chosenIdx];
 }
 
 export function getPieceMessage(pieceIndex) {

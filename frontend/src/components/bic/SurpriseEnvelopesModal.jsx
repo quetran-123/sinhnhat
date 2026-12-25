@@ -87,9 +87,7 @@ export default function SurpriseEnvelopesModal({ onClose }) {
           <div className="opened-letter-view">
             <div className="piece-num-badge">
               <span>{opened.env.seal}</span>
-              <span>
-                {opened.env.title.toUpperCase()} • LÁ THƯ #{opened.letter.number}
-              </span>
+              <span>{opened.env.title.toUpperCase()}</span>
               <span>{opened.env.seal}</span>
             </div>
             <h3 className="env-modal-title">{opened.env.subtitle}</h3>

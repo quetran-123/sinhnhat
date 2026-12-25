@@ -1,7 +1,9 @@
-// 150 unique heartfelt letters (50 for "Ngày đầu", 50 for "Đồng đội", 50 for "Tuổi mới")
+// 396 unique heartfelt letters (132 each for "Ngày đầu", "Đồng đội", "Tuổi mới")
+// Combines all 246 messages from BIC-Cuu-Long-246-Thong-Diep.docx + 150 curated letters
 // Smart non-repeating random shuffle per envelope so every open feels fresh and special!
+import docxMessages from './bicDocxMessages.json';
 
-export const ENVELOPE_LETTERS = {
+const BASE_LETTERS = {
   start: [
     'Mười hai năm trước, từ những bước chân đầu tiên đầy bỡ ngỡ nhưng ngập tràn nhiệt huyết, BIC Cửu Long đã gieo mầm niềm tin trên vùng đất Chín Rồng.',
     'Ngày đầu tiên luôn là trang sách đẹp nhất — nơi những ước mơ lớn bắt đầu từ sự giản dị, chân thành và lòng quyết tâm không lùi bước.',
@@ -162,7 +164,13 @@ export const ENVELOPE_LETTERS = {
   ],
 };
 
-const SEEN_STORAGE_PREFIX = 'bic_seen_letters_v1_';
+export const ENVELOPE_LETTERS = {
+  start: [...(docxMessages.start || []), ...BASE_LETTERS.start],
+  team: [...(docxMessages.team || []), ...BASE_LETTERS.team],
+  newage: [...(docxMessages.newage || []), ...BASE_LETTERS.newage],
+};
+
+const SEEN_STORAGE_PREFIX = 'bic_seen_letters_v2_';
 
 export function pickRandomUniqueLetter(categoryId) {
   const pool = ENVELOPE_LETTERS[categoryId] || ENVELOPE_LETTERS.start;
