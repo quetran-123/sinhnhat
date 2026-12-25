@@ -1562,6 +1562,33 @@
 /* =========================================================
    IMAGE 2 MODAL: 3 ENVELOPES ("Một lá thư dành cho bạn")
    ========================================================= */
+.piece-msg-box {
+  max-width: 560px;
+}
+
+.piece-num-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 16px;
+  border-radius: 999px;
+  background: rgba(246, 213, 122, 0.14);
+  border: 1px solid rgba(246, 213, 122, 0.45);
+  color: #f6d57a;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.6px;
+  margin-bottom: 14px;
+}
+
+.piece-msg-text {
+  margin: 12px 0 26px;
+  font-size: 17px;
+  line-height: 1.75;
+  color: #e6f6f4;
+  font-style: italic;
+}
+
 .envelope-modal-box {
   position: relative;
   width: 100%;
@@ -1973,7 +2000,34 @@
     height: 82px;
   }
 
-  .envelope-modal-box {
+  .piece-msg-box {
+  max-width: 560px;
+}
+
+.piece-num-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 16px;
+  border-radius: 999px;
+  background: rgba(246, 213, 122, 0.14);
+  border: 1px solid rgba(246, 213, 122, 0.45);
+  color: #f6d57a;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.6px;
+  margin-bottom: 14px;
+}
+
+.piece-msg-text {
+  margin: 12px 0 26px;
+  font-size: 17px;
+  line-height: 1.75;
+  color: #e6f6f4;
+  font-style: italic;
+}
+
+.envelope-modal-box {
     padding: 26px 18px 22px;
   }
 

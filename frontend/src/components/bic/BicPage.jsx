@@ -24,6 +24,7 @@ import {
   subscribeBicWishes,
   updateBicWish,
 } from '../../utils/bicApi';
+import { getPieceMessage } from '../../utils/bicPieceMessages';
 import GalaCanvas from './GalaCanvas';
 import SilkWavesBg from './SilkWavesBg';
 import MosaicTwelve from './MosaicTwelve';
@@ -142,6 +143,7 @@ export default function BicPage({ wishesOnly = false }) {
   const [wishes, setWishes] = useState([]);
   const [countdownText, setCountdownText] = useState(getCountdownText);
   const [envelopesOpen, setEnvelopesOpen] = useState(false);
+  const [pieceMessageModal, setPieceMessageModal] = useState(null); // pieceIndex (1..41)
   const [activePieceIndex, setActivePieceIndex] = useState(null);
   const [wishModalOpen, setWishModalOpen] = useState(false);
   const [editingWish, setEditingWish] = useState(null);
@@ -316,19 +318,23 @@ export default function BicPage({ wishesOnly = false }) {
       setSelectedWish(existingWish);
       return;
     }
-    // Empty piece -> opens the 3-envelope surprise modal with button to send wish for this piece!
+    // Empty piece -> opens that piece's own unique inspiring message + button to send wish!
     setActivePieceIndex(pieceIndex);
-    setEnvelopesOpen(true);
+    setPieceMessageModal(pieceIndex);
   };
 
-  const handleOpenWishFormFromEnvelope = () => {
+  const handleOpenWishFormForPiece = (pieceNum) => {
     setEnvelopesOpen(false);
+    setPieceMessageModal(null);
     setEditingWish(null);
     setModalError('');
     setWishText('');
     setKeyword('');
-    if (!activePieceIndex || wishByPiece.has(activePieceIndex)) {
+    const targetPiece = pieceNum || activePieceIndex;
+    if (!targetPiece || wishByPiece.has(targetPiece)) {
       setActivePieceIndex(findNextEmptyPiece());
+    } else {
+      setActivePieceIndex(targetPiece);
     }
     setWishModalOpen(true);
   };
@@ -687,12 +693,56 @@ export default function BicPage({ wishesOnly = false }) {
               )}
             </div>
 
+            {/* Modal 0: Unique Message for Each of the 41 Pieces + Button to Send Wish */}
+            {pieceMessageModal && (() => {
+              const msg = getPieceMessage(pieceMessageModal);
+              return (
+                <div
+                  className="bic-modal-backdrop"
+                  role="dialog"
+                  aria-modal="true"
+                  onClick={() => setPieceMessageModal(null)}
+                >
+                  <div className="envelope-modal-box piece-msg-box" onClick={(e) => e.stopPropagation()}>
+                    <button
+                      type="button"
+                      className="envelope-modal-close"
+                      onClick={() => setPieceMessageModal(null)}
+                      aria-label="Đóng"
+                    >
+                      <X size={18} />
+                    </button>
+
+                    <div className="piece-num-badge">
+                      <span>✦</span>
+                      <span>MẢNH GHÉP #{pieceMessageModal} / 41</span>
+                      <span>✦</span>
+                    </div>
+
+                    <h3 className="env-modal-title">{msg.title}</h3>
+                    <p className="piece-msg-text">“{msg.text}”</p>
+
+                    <div className="env-modal-footer">
+                      <button
+                        type="button"
+                        className="env-send-wish-btn"
+                        onClick={() => handleOpenWishFormForPiece(pieceMessageModal)}
+                      >
+                        <Sparkles size={16} />
+                        <span>Gửi điều ước thắp sáng mảnh ghép #{pieceMessageModal}</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })()}
+
             {/* Modal 1 (Image 2): 3 Envelopes + Button to Send Wish */}
             {envelopesOpen && (
               <SurpriseEnvelopesModal
                 pieceIndex={activePieceIndex}
                 onClose={() => setEnvelopesOpen(false)}
-                onOpenWishForm={handleOpenWishFormFromEnvelope}
+                onOpenWishForm={() => handleOpenWishFormForPiece(activePieceIndex)}
               />
             )}
 
