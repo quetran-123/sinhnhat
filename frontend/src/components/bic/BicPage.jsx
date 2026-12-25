@@ -539,7 +539,7 @@ export default function BicPage({ wishesOnly = false }) {
         {scene === 1 && (
           <section className="bic-scene bic-scene-mission" key="scene-1">
             <div className="bic-scene-header">
-              <h2>Sứ Mệnh &amp; Giá Trị Cốt Lõi BIC Cửu Long</h2>
+              <h2>Chặng Đường Vững Bước — Dấu Ấn Tự Hào</h2>
             </div>
 
             <div className="bic-mission-grid">
