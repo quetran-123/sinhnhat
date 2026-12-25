@@ -72,7 +72,7 @@ const MISSION_PILLARS = [
     short: 'Đồng Hành',
     position: 'left',
     icon: HeartHandshake,
-    tagline: 'Sát cánh cùng đối tác, cộng đồng và đại gia đình CBNV',
+    tagline: 'Sát cánh cùng đối tác, cộng đồng và đại gia đình BIC\u00A0Cửu\u00A0Long',
     detail:
       'Gắn kết nội bộ bền chặt, sẻ chia giá trị nhân văn cùng cộng đồng địa phương — cùng nhau kiến tạo tương lai thịnh vượng và hạnh phúc.',
   },
