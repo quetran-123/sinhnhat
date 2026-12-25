@@ -618,6 +618,9 @@ export default function BicPage({ wishesOnly = false }) {
         {scene === 2 && (
           <section className="bic-scene bic-scene-mosaic" key="scene-2">
             <h2 className="mosaic-top-heading">Kỷ niệm thành lập BIC Cửu Long</h2>
+            <p className="mosaic-tap-hint">
+              ✨ Chạm vào một mảnh ghép bất kỳ trên số 12 để thắp sáng điều ước của bạn
+            </p>
 
             <MosaicTwelve wishByPiece={wishByPiece} onSelectPiece={handleSelectPiece} />
 
@@ -662,6 +665,15 @@ export default function BicPage({ wishesOnly = false }) {
                 }}
               >
                 <span>Điều bất ngờ ở đây nè ❤️</span>
+              </button>
+
+              <button
+                type="button"
+                className="btn-send-wish-glass"
+                onClick={() => handleOpenWishFormForPiece(findNextEmptyPiece())}
+              >
+                <Sparkles size={15} />
+                <span>Gửi điều ước</span>
               </button>
 
               {!wishesOnly && (

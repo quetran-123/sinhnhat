@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 // Exact 41-Piece Evenly-Balanced Voronoi Stained-Glass Mosaic forming "12"
 // 16 balanced facets in "1" (#1..#16, left-to-right) + 25 balanced facets in "2" (#17..#41, left-to-right)
@@ -121,6 +121,8 @@ const UNLIT_GRADIENTS = [
 const LIT_GRADIENTS = ['url(#goldShard1)', 'url(#goldShard2)', 'url(#goldShard3)'];
 
 export default function MosaicTwelve({ wishByPiece, onSelectPiece }) {
+  const [hintPiece, setHintPiece] = useState(1);
+
   const { cells1, cells2 } = useMemo(() => {
     const c1 = buildVoronoiPolygons(SEEDS_1, [50, 10, 200, 270]).map((cell, i) => ({
       ...cell,
@@ -133,11 +135,33 @@ export default function MosaicTwelve({ wishByPiece, onSelectPiece }) {
     return { cells1: c1, cells2: c2 };
   }, []);
 
+  // Gently highlight one unlit piece every 2.4s as a subtle invitation to tap
+  useEffect(() => {
+    const unlitIds = [];
+    for (let i = 1; i <= 41; i++) {
+      if (!wishByPiece.has(i)) unlitIds.push(i);
+    }
+    if (unlitIds.length === 0) {
+      setHintPiece(null);
+      return undefined;
+    }
+
+    let pointer = 0;
+    setHintPiece(unlitIds[0]);
+    const timer = window.setInterval(() => {
+      pointer = (pointer + 1) % unlitIds.length;
+      setHintPiece(unlitIds[pointer]);
+    }, 2400);
+
+    return () => window.clearInterval(timer);
+  }, [wishByPiece]);
+
   const renderCells = (cells, clipId) => (
     <g clipPath={`url(#${clipId})`}>
       {cells.map((cell) => {
         const wish = wishByPiece.get(cell.pieceIndex);
         const isLit = Boolean(wish);
+        const isHint = !isLit && hintPiece === cell.pieceIndex;
         const fill = isLit
           ? LIT_GRADIENTS[cell.pieceIndex % LIT_GRADIENTS.length]
           : UNLIT_GRADIENTS[cell.pieceIndex % UNLIT_GRADIENTS.length];
@@ -147,7 +171,7 @@ export default function MosaicTwelve({ wishByPiece, onSelectPiece }) {
             key={cell.pieceIndex}
             d={cell.d}
             fill={fill}
-            className={`mosaic-piece ${isLit ? 'is-lit' : 'is-unlit'}`}
+            className={`mosaic-piece ${isLit ? 'is-lit' : 'is-unlit'} ${isHint ? 'is-hint-pulse' : ''}`}
             onClick={() => onSelectPiece(cell.pieceIndex, wish || null)}
             role="button"
             tabIndex={0}
