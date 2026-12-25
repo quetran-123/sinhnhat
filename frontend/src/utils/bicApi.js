@@ -126,7 +126,7 @@ export async function fetchBicWishes() {
     return readLocal();
   }
   try {
-    const res = await fetchWithTimeout(`${API_BASE}/api/bic/wishes`, {}, 4500);
+    const res = await fetchWithTimeout(`${API_BASE}/api/bic/wishes`, {}, 25000);
     if (!res.ok) throw new Error('API unavailable');
     const data = await res.json();
     const list = normalizeList(Array.isArray(data) ? data : []);
@@ -226,7 +226,7 @@ export async function submitBicWish({ author, role, keyword, text, pieceIndex })
             ownerId,
           }),
         },
-        4500
+        25000
       );
       if (res.ok) {
         savedEntry = await res.json();

@@ -604,7 +604,7 @@ export default function BicPage({ wishesOnly = false }) {
                   <span>Xem Sứ Mệnh</span>
                 </button>
                 <button type="button" className="bic-btn-gold" onClick={() => goToScene(3)}>
-                  <span>Thắp Sáng 41 Mảnh Ghép Số 12</span>
+                  <span>Viết Tiếp Hành Trình 12 Năm</span>
                   <ChevronRight size={18} />
                 </button>
               </div>

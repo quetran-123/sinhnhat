@@ -322,7 +322,7 @@ app.MapPut("/api/bic/wishes/{id}", async (string id, UpdateBicWishRequest reques
         }
 
         var existing = wishes[idx];
-        if (!string.IsNullOrWhiteSpace(existing.OwnerId) && existing.OwnerId != request.OwnerId)
+        if (string.IsNullOrWhiteSpace(request.OwnerId) || existing.OwnerId != request.OwnerId)
         {
             return Results.Json(new { error = "Bạn chỉ có thể sửa lời chúc do chính mình gửi!" }, statusCode: 403);
         }
@@ -360,7 +360,7 @@ app.MapDelete("/api/bic/wishes/{id}", async (string id, string? ownerId) =>
         }
 
         var existing = wishes[idx];
-        if (!string.IsNullOrWhiteSpace(existing.OwnerId) && existing.OwnerId != ownerId)
+        if (string.IsNullOrWhiteSpace(ownerId) || existing.OwnerId != ownerId)
         {
             return Results.Json(new { error = "Bạn chỉ có thể xóa lời chúc do chính mình gửi!" }, statusCode: 403);
         }
