@@ -120,7 +120,7 @@ const UNLIT_GRADIENTS = [
 
 const LIT_GRADIENTS = ['url(#goldShard1)', 'url(#goldShard2)', 'url(#goldShard3)'];
 
-export default function MosaicTwelve({ wishByPiece, onSelectPiece }) {
+export default function MosaicTwelve({ wishByPiece, onSelectPiece, isAllCompleted = false }) {
   const [hintPiece, setHintPiece] = useState(1);
 
   const { cells1, cells2 } = useMemo(() => {
@@ -161,51 +161,95 @@ export default function MosaicTwelve({ wishByPiece, onSelectPiece }) {
       {cells.map((cell) => {
         const wish = wishByPiece.get(cell.pieceIndex);
         const isLit = Boolean(wish);
+        const hasAvatar = Boolean(wish && wish.avatarUrl);
         const isHint = !isLit && hintPiece === cell.pieceIndex;
-        const fill = isLit
-          ? LIT_GRADIENTS[cell.pieceIndex % LIT_GRADIENTS.length]
-          : UNLIT_GRADIENTS[cell.pieceIndex % UNLIT_GRADIENTS.length];
+        const fill = hasAvatar
+          ? `url(#avatar-piece-${cell.pieceIndex})`
+          : isLit
+            ? LIT_GRADIENTS[cell.pieceIndex % LIT_GRADIENTS.length]
+            : UNLIT_GRADIENTS[cell.pieceIndex % UNLIT_GRADIENTS.length];
+        const hasCapsule = Boolean(wish && wish.futureNote);
 
         return (
-          <path
-            key={cell.pieceIndex}
-            d={cell.d}
-            fill={fill}
-            className={`mosaic-piece ${isLit ? 'is-lit' : 'is-unlit'} ${isHint ? 'is-hint-pulse' : ''}`}
-            onClick={() => onSelectPiece(cell.pieceIndex, wish || null)}
-            role="button"
-            tabIndex={0}
-            aria-label={
-              isLit
-                ? `Mảnh ghép ${cell.pieceIndex}: lời chúc từ ${wish.author}`
-                : `Mảnh ghép ${cell.pieceIndex}: bấm để mở thông điệp`
-            }
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                onSelectPiece(cell.pieceIndex, wish || null);
+          <g key={cell.pieceIndex}>
+            <path
+              d={cell.d}
+              fill={fill}
+              className={`mosaic-piece ${isLit ? 'is-lit' : 'is-unlit'} ${hasAvatar ? 'has-avatar' : ''} ${isHint ? 'is-hint-pulse' : ''}`}
+              onClick={() => onSelectPiece(cell.pieceIndex, wish || null)}
+              role="button"
+              tabIndex={0}
+              aria-label={
+                isLit
+                  ? `Mảnh ghép ${cell.pieceIndex}: lời chúc từ ${wish.author}${wish.joinYear ? ` (gia nhập ${wish.joinYear})` : ''}${hasCapsule ? ' — có Cam kết 2027' : ''}`
+                  : `Mảnh ghép ${cell.pieceIndex}: bấm để mở thông điệp`
               }
-            }}
-          >
-            <title>
-              {isLit
-                ? `#${cell.pieceIndex} • ${wish.author}: "${wish.text}"`
-                : `Mảnh ghép #${cell.pieceIndex} — Bấm để mở thông điệp & gửi điều ước!`}
-            </title>
-          </path>
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  onSelectPiece(cell.pieceIndex, wish || null);
+                }
+              }}
+            >
+              <title>
+                {isLit
+                  ? `#${cell.pieceIndex} • ${wish.author}${wish.joinYear ? ` (Gia nhập ${wish.joinYear})` : ''}: "${wish.text}"${hasCapsule ? ' ⏳ [Có Cam kết 2027]' : ''}`
+                  : `Mảnh ghép #${cell.pieceIndex} — Bấm để mở thông điệp & gửi điều ước!`}
+              </title>
+            </path>
+            {hasCapsule && (
+              <circle
+                cx={cell.cx}
+                cy={cell.cy}
+                r="3.2"
+                fill="#ffffff"
+                className="mosaic-capsule-spark"
+                pointerEvents="none"
+              />
+            )}
+          </g>
         );
       })}
     </g>
   );
 
+  const avatarPatterns = useMemo(() => {
+    const list = [];
+    wishByPiece.forEach((wish, pieceIndex) => {
+      if (wish && wish.avatarUrl) {
+        list.push({ pieceIndex, avatarUrl: wish.avatarUrl });
+      }
+    });
+    return list;
+  }, [wishByPiece]);
+
   return (
-    <div className="mosaic-twelve-wrap">
+    <div className={`mosaic-twelve-wrap ${isAllCompleted ? 'is-grand-complete' : ''}`}>
       <svg
-        className="mosaic-twelve-svg"
+        className={`mosaic-twelve-svg ${isAllCompleted ? 'is-grand-complete' : ''}`}
         viewBox="50 6 382 266"
         xmlns="http://www.w3.org/2000/svg"
       >
         <defs>
+          {avatarPatterns.map(({ pieceIndex, avatarUrl }) => (
+            <pattern
+              key={pieceIndex}
+              id={`avatar-piece-${pieceIndex}`}
+              patternUnits="objectBoundingBox"
+              patternContentUnits="objectBoundingBox"
+              width="1"
+              height="1"
+            >
+              <image
+                href={avatarUrl}
+                x="0"
+                y="0"
+                width="1"
+                height="1"
+                preserveAspectRatio="xMidYMid slice"
+              />
+            </pattern>
+          ))}
           <clipPath id="clip-digit-1">
             <path d={DIGIT_1_PATH} />
           </clipPath>

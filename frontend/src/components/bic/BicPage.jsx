@@ -2,9 +2,14 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import confetti from 'canvas-confetti';
 import {
   Award,
+  Calendar,
+  Camera,
   ChevronLeft,
   ChevronRight,
   HeartHandshake,
+  Hourglass,
+  Lock,
+  LockOpen,
   Pencil,
   RotateCcw,
   ShieldCheck,
@@ -28,12 +33,47 @@ import { pickRandomPieceMessage } from '../../utils/bicPieceMessages';
 import GalaCanvas from './GalaCanvas';
 import SilkWavesBg from './SilkWavesBg';
 import MosaicTwelve from './MosaicTwelve';
+import MemoryFilmAlbum from './MemoryFilmAlbum';
+import LeaderLetterScene from './LeaderLetterScene';
+import OpeningEmblem12 from './OpeningEmblem12';
 import SurpriseEnvelopesModal from './SurpriseEnvelopesModal';
-import logoVertical from '../../assets/bic-logo-vertical.png';
+import logoMarkLight from '../../assets/bic-mark-light.png';
 
 const BIC_AUDIO_SRC = '/bic-birthday.mp3';
 const BIC_COLORS = ['#006B68', '#00A896', '#F5A623', '#FFC20E', '#FFF3C4', '#FFFFFF'];
 const TOTAL_PIECES = 41;
+const JOIN_YEARS = Array.from({ length: 13 }, (_, i) => 2015 + i);
+
+function compressAvatarFile(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const size = 160;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        const minSide = Math.min(img.width, img.height);
+        const sx = (img.width - minSide) / 2;
+        const sy = (img.height - minSide) / 2;
+        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+        resolve(canvas.toDataURL('image/jpeg', 0.78));
+      };
+      img.onerror = () => reject(new Error('Không thể đọc file ảnh này!'));
+      img.src = reader.result;
+    };
+    reader.onerror = () => reject(new Error('Không thể tải ảnh lên!'));
+    reader.readAsDataURL(file);
+  });
+}
+
+function getTenureLabel(joinYear) {
+  if (!joinYear) return '';
+  const years = Math.max(1, 2027 - Number(joinYear));
+  return `Gia nhập ${joinYear} • ${years} năm đồng hành`;
+}
 
 const MISSION_PILLARS = [
   {
@@ -139,7 +179,7 @@ function pad2(n) {
 }
 
 export default function BicPage({ wishesOnly = false }) {
-  const [scene, setScene] = useState(wishesOnly ? 2 : 0);
+  const [scene, setScene] = useState(wishesOnly ? 4 : 0);
   const [portalFlash, setPortalFlash] = useState(false);
   const [musicOn, setMusicOn] = useState(false);
   const audioRef = useRef(null);
@@ -151,7 +191,7 @@ export default function BicPage({ wishesOnly = false }) {
   const [midnightSurpriseOpen, setMidnightSurpriseOpen] = useState(false);
   const midnightTriggeredRef = useRef(false);
 
-  // Scene 2: 41-Piece Mosaic "12" + Modals
+  // Scene 4: 41-Piece Mosaic "12" + Modals
   const [wishes, setWishes] = useState([]);
   const [envelopesOpen, setEnvelopesOpen] = useState(false);
   const [pieceMessageModal, setPieceMessageModal] = useState(null); // { pieceIndex, msg }
@@ -159,14 +199,19 @@ export default function BicPage({ wishesOnly = false }) {
   const [wishModalOpen, setWishModalOpen] = useState(false);
   const [editingWish, setEditingWish] = useState(null);
   const [selectedWish, setSelectedWish] = useState(null);
+  const [capsuleRevealed, setCapsuleRevealed] = useState(false);
 
   const [author, setAuthor] = useState('');
   const [role, setRole] = useState('');
+  const [joinYear, setJoinYear] = useState('');
+  const [avatarUrl, setAvatarUrl] = useState('');
   const [keyword, setKeyword] = useState('');
   const [wishText, setWishText] = useState('');
+  const [futureNote, setFutureNote] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState('');
   const [modalError, setModalError] = useState('');
+  const grandFinaleFiredRef = useRef(false);
 
   // Map wishes onto the 41 mosaic pieces (1..41)
   const wishByPiece = useMemo(() => {
@@ -196,6 +241,21 @@ export default function BicPage({ wishesOnly = false }) {
     }
     return map;
   }, [wishes]);
+
+  const isAllCompleted = wishByPiece.size >= TOTAL_PIECES;
+
+  // Trigger Grand Fireworks Finale whenever the full "12" mosaic becomes 100% lit!
+  useEffect(() => {
+    if (isAllCompleted && !grandFinaleFiredRef.current) {
+      grandFinaleFiredRef.current = true;
+      fireGrandVolley();
+      setTimeout(() => fireGrandVolley(), 550);
+      setTimeout(() => fireGrandVolley(), 1150);
+      setTimeout(() => fireGrandVolley(), 1750);
+    } else if (!isAllCompleted) {
+      grandFinaleFiredRef.current = false;
+    }
+  }, [isAllCompleted]);
 
   const findNextEmptyPiece = () => {
     for (let i = 1; i <= TOTAL_PIECES; i++) {
@@ -328,8 +388,8 @@ export default function BicPage({ wishesOnly = false }) {
   };
 
   const goToScene = (nextIdx) => {
-    const clamped = Math.max(0, Math.min(2, nextIdx));
-    if (clamped === 2) {
+    const clamped = Math.max(0, Math.min(4, nextIdx));
+    if (clamped === 4) {
       fireGrandVolley();
     }
     triggerPortalTransition(clamped);
@@ -338,6 +398,7 @@ export default function BicPage({ wishesOnly = false }) {
   // Clicking a piece on the 41-piece Mosaic "12"
   const handleSelectPiece = (pieceIndex, existingWish) => {
     if (existingWish) {
+      setCapsuleRevealed(false);
       setSelectedWish(existingWish);
       return;
     }
@@ -352,7 +413,10 @@ export default function BicPage({ wishesOnly = false }) {
     setEditingWish(null);
     setModalError('');
     setWishText('');
+    setFutureNote('');
     setKeyword('');
+    setJoinYear('');
+    setAvatarUrl('');
     const targetPiece = pieceNum || activePieceIndex;
     if (!targetPiece || wishByPiece.has(targetPiece)) {
       setActivePieceIndex(findNextEmptyPiece());
@@ -369,9 +433,23 @@ export default function BicPage({ wishesOnly = false }) {
     setActivePieceIndex(item.pieceIndex || null);
     setAuthor(item.author || '');
     setRole(item.role === 'BIC Cửu Long' ? '' : item.role || '');
+    setJoinYear(item.joinYear ? String(item.joinYear) : '');
+    setAvatarUrl(item.avatarUrl || '');
     setKeyword(item.keyword || '');
     setWishText(item.text || '');
+    setFutureNote(item.futureNote || '');
     setWishModalOpen(true);
+  };
+
+  const handleAvatarChange = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const compressed = await compressAvatarFile(file);
+      setAvatarUrl(compressed);
+    } catch (err) {
+      setModalError(err.message || 'Không thể xử lý ảnh!');
+    }
   };
 
   const handleDeleteWish = async (item) => {
@@ -402,14 +480,20 @@ export default function BicPage({ wishesOnly = false }) {
         const { all } = await updateBicWish(editingWish.id, {
           author,
           role,
+          joinYear: joinYear ? Number(joinYear) : null,
+          avatarUrl,
           keyword,
           text: wishText,
+          futureNote,
         });
         setWishes(all);
         setEditingWish(null);
         setWishText('');
+        setFutureNote('');
+        setAvatarUrl('');
+        setJoinYear('');
         setWishModalOpen(false);
-        setFeedback('Đã cập nhật điều ước thành công! ✨');
+        setFeedback('Đã cập nhật mảnh ghép & điều ước thành công! ✨');
       } else {
         const pieceToFill = activePieceIndex || findNextEmptyPiece();
         if (wishByPiece.has(pieceToFill)) {
@@ -421,15 +505,25 @@ export default function BicPage({ wishesOnly = false }) {
         const { all } = await submitBicWish({
           author,
           role,
+          joinYear: joinYear ? Number(joinYear) : null,
+          avatarUrl,
           keyword,
           text: wishText,
+          futureNote,
           pieceIndex: pieceToFill,
         });
         setWishes(all);
         setWishText('');
+        setFutureNote('');
+        setAvatarUrl('');
+        setJoinYear('');
         setWishModalOpen(false);
         setActivePieceIndex(null);
-        setFeedback(`Mảnh ghép #${pieceToFill} của số 12 đã tỏa sáng rực rỡ! ✨`);
+        setFeedback(
+          futureNote.trim()
+            ? `Mảnh ghép #${pieceToFill} đã tỏa sáng & niêm phong Cam kết 2027! ⏳✨`
+            : `Mảnh ghép #${pieceToFill} của số 12 đã tỏa sáng rực rỡ! ✨`
+        );
         fireGrandVolley();
       }
     } catch (err) {
@@ -470,29 +564,20 @@ export default function BicPage({ wishesOnly = false }) {
       {/* Cinematic Golden Portal Transition Overlay */}
       {portalFlash && <div className="bic-portal-flash" aria-hidden="true" />}
 
+      {/* Persistent Top-Left White BIC Cửu Long Brand Lockup (Scenes 2 -> Final) */}
+      {scene >= 1 && (
+        <div className="bic-corner-brand" aria-label="BIC Cửu Long">
+          <img src={logoMarkLight} alt="BIC" className="bic-corner-mark" />
+          <span className="bic-corner-branch">CỬU LONG</span>
+        </div>
+      )}
+
       {/* Main Single-Viewport Stage (Full Screen, Hidden Auto-Looping Music) */}
       <main className="bic-stage-center">
         {/* ================= SCENE 0: KHAI LỄ 12 NĂM ================= */}
         {scene === 0 && (
           <section className="bic-scene bic-scene-opening" key="scene-0">
-            <div className="bic-watermark-12" aria-hidden="true">
-              12
-            </div>
-            <div className="bic-ceremony-medallion bic-medallion-grand">
-              <span className="gala-3d-ring ring-a" aria-hidden="true" />
-              <span className="gala-3d-ring ring-b" aria-hidden="true" />
-              <span className="medallion-pulse pulse-1" aria-hidden="true" />
-              <span className="medallion-pulse pulse-2" aria-hidden="true" />
-              <div className="bic-petal-orbit" aria-hidden="true">
-                <span className="orbit-petal p-teal-1" />
-                <span className="orbit-petal p-gold-1" />
-                <span className="orbit-petal p-teal-2" />
-                <span className="orbit-petal p-gold-2" />
-              </div>
-              <div className="bic-logo-circle bic-logo-circle-grand">
-                <img src={logoVertical} alt="Logo BIC Cửu Long" className="bic-center-logo" />
-              </div>
-            </div>
+            <OpeningEmblem12 />
 
             <h1 className="bic-grand-slogan">
               <span className="bic-gold-shimmer">Vững Niềm Tin — Trọn An Tâm</span>
@@ -591,7 +676,7 @@ export default function BicPage({ wishesOnly = false }) {
                     <span>Quay lại</span>
                   </button>
                   <button type="button" className="bic-btn-gold" onClick={() => goToScene(2)}>
-                    <span>Điều đặc biệt hơn nè</span>
+                    <span>Album Ký Ức</span>
                     <ChevronRight size={18} />
                   </button>
                 </div>
@@ -600,12 +685,32 @@ export default function BicPage({ wishesOnly = false }) {
           </section>
         )}
 
-        {/* ================= SCENE 2: MẢNH GHÉP SỐ 12 + CHỮ CHẠY + PHONG BÌ ================= */}
+        {/* ================= SCENE 2 (CẢNH 3): ALBUM KÝ ỨC CUỘN PHIM ================= */}
         {scene === 2 && (
-          <section className="bic-scene bic-scene-mosaic" key="scene-2">
+          <MemoryFilmAlbum onBack={() => goToScene(1)} onNext={() => goToScene(3)} />
+        )}
+
+        {/* ================= SCENE 3 (CẢNH 4): LỜI NHẮN TỪ CHỊ (THƯ SÁP NIÊM PHONG) ================= */}
+        {scene === 3 && (
+          <LeaderLetterScene onBack={() => goToScene(2)} onNext={() => goToScene(4)} />
+        )}
+
+        {/* ================= SCENE 4 (CẢNH 5): MẢNH GHÉP SỐ 12 + CHỮ CHẠY + PHONG BÌ ================= */}
+        {scene === 4 && (
+          <section className="bic-scene bic-scene-mosaic" key="scene-4">
             <h2 className="mosaic-top-heading">Kỷ niệm thành lập BIC Cửu Long</h2>
 
-            <MosaicTwelve wishByPiece={wishByPiece} onSelectPiece={handleSelectPiece} />
+            <MosaicTwelve
+              wishByPiece={wishByPiece}
+              onSelectPiece={handleSelectPiece}
+              isAllCompleted={isAllCompleted}
+            />
+
+            {isAllCompleted && (
+              <div className="mosaic-grand-complete-banner" role="status">
+                🎆 Toàn thể đại gia đình BIC Cửu Long đã thắp sáng trọn vẹn số 12 rực rỡ! 🎆
+              </div>
+            )}
 
             <div className="mosaic-dates">
               <span>01.01.2015</span>
@@ -633,9 +738,9 @@ export default function BicPage({ wishesOnly = false }) {
 
             <div className="mosaic-bottom-actions">
               {!wishesOnly && (
-                <button type="button" className="bic-btn-ghost-dark" onClick={() => goToScene(1)}>
+                <button type="button" className="bic-btn-ghost-dark" onClick={() => goToScene(3)}>
                   <ChevronLeft size={16} />
-                  <span>Quay lại</span>
+                  <span>Lời nhắn từ Giám đốc</span>
                 </button>
               )}
 
@@ -764,6 +869,38 @@ export default function BicPage({ wishesOnly = false }) {
                   )}
 
                   <form className="cream-form" onSubmit={handleSubmitWish}>
+                    <div className="cream-avatar-row">
+                      <label className="cream-avatar-picker">
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={handleAvatarChange}
+                          hidden
+                        />
+                        {avatarUrl ? (
+                          <img src={avatarUrl} alt="Ảnh của bạn" className="cream-avatar-preview" />
+                        ) : (
+                          <span className="cream-avatar-placeholder">
+                            <Camera size={18} />
+                          </span>
+                        )}
+                        <span className="cream-avatar-copy">
+                          <strong>{avatarUrl ? 'Đổi ảnh đại diện' : 'Thêm ảnh của bạn (Tùy chọn)'}</strong>
+                          <small>Ảnh sẽ lồng vào mảnh ghép trên số 12 ✨</small>
+                        </span>
+                      </label>
+                      {avatarUrl && (
+                        <button
+                          type="button"
+                          className="cream-avatar-clear"
+                          onClick={() => setAvatarUrl('')}
+                          aria-label="Xóa ảnh"
+                        >
+                          <X size={14} />
+                        </button>
+                      )}
+                    </div>
+
                     <label className="cream-field">
                       <span>Họ và tên</span>
                       <input
@@ -775,16 +912,33 @@ export default function BicPage({ wishesOnly = false }) {
                       />
                     </label>
 
-                    <label className="cream-field">
-                      <span>Phòng công tác</span>
-                      <input
-                        type="text"
-                        placeholder="Tên phòng hoặc tổ"
-                        value={role}
-                        onChange={(e) => setRole(e.target.value)}
-                        maxLength={50}
-                      />
-                    </label>
+                    <div className="cream-two-col">
+                      <label className="cream-field">
+                        <span>Phòng công tác</span>
+                        <input
+                          type="text"
+                          placeholder="Tên phòng / tổ"
+                          value={role}
+                          onChange={(e) => setRole(e.target.value)}
+                          maxLength={50}
+                        />
+                      </label>
+
+                      <label className="cream-field">
+                        <span>Năm gia nhập BIC</span>
+                        <select
+                          value={joinYear}
+                          onChange={(e) => setJoinYear(e.target.value)}
+                        >
+                          <option value="">Chọn năm</option>
+                          {JOIN_YEARS.map((y) => (
+                            <option key={y} value={y}>
+                              Năm {y}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    </div>
 
                     <label className="cream-field">
                       <span>Một từ dành cho BIC Cửu Long</span>
@@ -798,9 +952,9 @@ export default function BicPage({ wishesOnly = false }) {
                     </label>
 
                     <label className="cream-field">
-                      <span>Điều bạn mong muốn cho tuổi mới</span>
+                      <span>Lời chúc gửi BIC Cửu Long tuổi 12</span>
                       <textarea
-                        rows={3}
+                        rows={2}
                         maxLength={300}
                         placeholder="Mong rằng ở tuổi 12, BIC Cửu Long..."
                         value={wishText}
@@ -809,6 +963,24 @@ export default function BicPage({ wishesOnly = false }) {
                       />
                       <span className="cream-char-count">{wishText.length} / 300</span>
                     </label>
+
+                    <div className="cream-capsule-box">
+                      <div className="cream-capsule-head">
+                        <Hourglass size={14} />
+                        <span>Cam kết &amp; Hộp thời gian cho năm 2027</span>
+                        <em>(Tùy chọn)</em>
+                      </div>
+                      <textarea
+                        rows={2}
+                        maxLength={250}
+                        placeholder="Lời cam kết bứt phá hoặc lời nhắn gửi chính mình của năm 2027..."
+                        value={futureNote}
+                        onChange={(e) => setFutureNote(e.target.value)}
+                      />
+                      <span className="cream-char-count">
+                        ⏳ Niêm phong cùng mảnh ghép • {futureNote.length} / 250
+                      </span>
+                    </div>
 
                     <button
                       type="submit"
@@ -848,11 +1020,21 @@ export default function BicPage({ wishesOnly = false }) {
 
                   <div className="bic-modal-head">
                     <div className="bic-card-author-head" style={{ marginBottom: 0 }}>
-                      <Star size={18} />
-                      <strong>{selectedWish.author}</strong>
-                      {selectedWish.role && (
-                        <span className="bic-author-role">• {selectedWish.role}</span>
+                      {selectedWish.avatarUrl ? (
+                        <img
+                          src={selectedWish.avatarUrl}
+                          alt={selectedWish.author}
+                          className="selected-wish-avatar"
+                        />
+                      ) : (
+                        <Star size={18} />
                       )}
+                      <div className="selected-author-meta">
+                        <strong>{selectedWish.author}</strong>
+                        {selectedWish.role && (
+                          <span className="bic-author-role">{selectedWish.role}</span>
+                        )}
+                      </div>
                     </div>
                     <button
                       type="button"
@@ -864,13 +1046,48 @@ export default function BicPage({ wishesOnly = false }) {
                     </button>
                   </div>
 
-                  {selectedWish.keyword && (
-                    <div className="selected-keyword-pill">
-                      ✦ Một từ cho BIC Cửu Long: <strong>{selectedWish.keyword}</strong>
-                    </div>
-                  )}
+                  <div className="selected-badges-row">
+                    {selectedWish.joinYear && (
+                      <div className="selected-tenure-pill">
+                        <Calendar size={13} />
+                        <span>{getTenureLabel(selectedWish.joinYear)}</span>
+                      </div>
+                    )}
+                    {selectedWish.keyword && (
+                      <div className="selected-keyword-pill">
+                        ✦ Một từ cho BIC: <strong>{selectedWish.keyword}</strong>
+                      </div>
+                    )}
+                  </div>
 
                   <p className="bic-selected-wish-full">“{selectedWish.text}”</p>
+
+                  {selectedWish.futureNote && (
+                    <div className="selected-capsule-card">
+                      <div className="selected-capsule-header">
+                        <Hourglass size={15} />
+                        <span>Cam Kết &amp; Hộp Thời Gian Cho Năm 2027</span>
+                      </div>
+                      {countdown.finished || capsuleRevealed ? (
+                        <p className="selected-capsule-text">“{selectedWish.futureNote}”</p>
+                      ) : (
+                        <div className="selected-capsule-sealed">
+                          <span className="capsule-lock-msg">
+                            <Lock size={14} />
+                            <span>Đang niêm phong đến cột mốc 01.01.2027</span>
+                          </span>
+                          <button
+                            type="button"
+                            className="capsule-peek-btn"
+                            onClick={() => setCapsuleRevealed(true)}
+                          >
+                            <LockOpen size={13} />
+                            <span>Mở hé xem</span>
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  )}
 
                   {isMyWish(selectedWish) && (
                     <div className="bic-owner-actions modal-owner-bar">

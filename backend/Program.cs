@@ -310,6 +310,23 @@ app.MapPost("/api/bic/wishes", async (CreateBicWishRequest request) =>
             }
         }
 
+        var trimmedFuture = string.IsNullOrWhiteSpace(request.FutureNote) ? null : request.FutureNote.Trim();
+        if (trimmedFuture is { Length: > 350 })
+        {
+            return Results.BadRequest(new { error = "Cam kết / lời nhắn năm 2027 hơi dài quá 350 ký tự!" });
+        }
+
+        int? validJoinYear = request.JoinYear is >= 2015 and <= 2027 ? request.JoinYear : null;
+        string? validAvatar = null;
+        if (!string.IsNullOrWhiteSpace(request.AvatarUrl))
+        {
+            var av = request.AvatarUrl.Trim();
+            if (av.Length <= 80000 && (av.StartsWith("data:image/") || av.StartsWith("https://") || av.StartsWith("/")))
+            {
+                validAvatar = av;
+            }
+        }
+
         newWish = new BicWishItem(
             Id: Guid.NewGuid().ToString("N")[..8],
             Author: string.IsNullOrWhiteSpace(request.Author) ? "Thành viên BIC Cửu Long" : request.Author.Trim(),
@@ -318,7 +335,10 @@ app.MapPost("/api/bic/wishes", async (CreateBicWishRequest request) =>
             Text: trimmed,
             PieceIndex: chosenPiece,
             OwnerId: string.IsNullOrWhiteSpace(request.OwnerId) ? null : request.OwnerId.Trim(),
-            CreatedAt: DateTimeOffset.UtcNow
+            CreatedAt: DateTimeOffset.UtcNow,
+            FutureNote: trimmedFuture,
+            JoinYear: validJoinYear,
+            AvatarUrl: validAvatar
         );
 
         wishes.Insert(0, newWish);
@@ -364,12 +384,33 @@ app.MapPut("/api/bic/wishes/{id}", async (string id, UpdateBicWishRequest reques
             return Results.Json(new { error = "Bạn chỉ có thể sửa lời chúc do chính mình gửi!" }, statusCode: 403);
         }
 
+        int? nextJoinYear = request.JoinYear.HasValue
+            ? (request.JoinYear is >= 2015 and <= 2027 ? request.JoinYear : null)
+            : existing.JoinYear;
+
+        string? nextAvatar = existing.AvatarUrl;
+        if (request.AvatarUrl is not null)
+        {
+            var av = request.AvatarUrl.Trim();
+            if (string.IsNullOrEmpty(av))
+            {
+                nextAvatar = null;
+            }
+            else if (av.Length <= 80000 && (av.StartsWith("data:image/") || av.StartsWith("https://") || av.StartsWith("/")))
+            {
+                nextAvatar = av;
+            }
+        }
+
         updatedWish = existing with
         {
             Author = string.IsNullOrWhiteSpace(request.Author) ? existing.Author : request.Author.Trim(),
             Role = string.IsNullOrWhiteSpace(request.Role) ? "BIC Cửu Long" : request.Role.Trim(),
             Keyword = string.IsNullOrWhiteSpace(request.Keyword) ? existing.Keyword : request.Keyword.Trim(),
-            Text = trimmed
+            Text = trimmed,
+            FutureNote = request.FutureNote is null ? existing.FutureNote : (string.IsNullOrWhiteSpace(request.FutureNote) ? null : request.FutureNote.Trim()),
+            JoinYear = nextJoinYear,
+            AvatarUrl = nextAvatar
         };
 
         wishes[idx] = updatedWish;
@@ -419,7 +460,7 @@ app.Run($"http://0.0.0.0:{port}");
 
 record WishItem(string Id, string Text, string Author, DateTimeOffset CreatedAt);
 record CreateWishRequest(string? Text, string? Author);
-record BicWishItem(string Id, string Author, string Role, string? Keyword, string Text, int? PieceIndex, string? OwnerId, DateTimeOffset CreatedAt);
-record CreateBicWishRequest(string? Text, string? Author, string? Role, string? Keyword, int? PieceIndex, string? OwnerId);
-record UpdateBicWishRequest(string? Text, string? Author, string? Role, string? Keyword, string? OwnerId);
+record BicWishItem(string Id, string Author, string Role, string? Keyword, string Text, int? PieceIndex, string? OwnerId, DateTimeOffset CreatedAt, string? FutureNote = null, int? JoinYear = null, string? AvatarUrl = null);
+record CreateBicWishRequest(string? Text, string? Author, string? Role, string? Keyword, int? PieceIndex, string? OwnerId, string? FutureNote = null, int? JoinYear = null, string? AvatarUrl = null);
+record UpdateBicWishRequest(string? Text, string? Author, string? Role, string? Keyword, string? OwnerId, string? FutureNote = null, int? JoinYear = null, string? AvatarUrl = null);
 record BicWishEvent(string Action, BicWishItem? Wish, string Id);
