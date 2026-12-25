@@ -3,7 +3,7 @@ export const PIECE_MESSAGES = [
   { title: 'Khởi Đầu Tiên Phong', text: 'Mọi hành trình vạn dặm đều bắt đầu từ bước chân đầu tiên đầy bản lĩnh. Cảm ơn bạn đã là một phần của khởi đầu rực rỡ!' },
   { title: 'Ngọn Lửa Nhiệt Huyết', text: 'Chúc bạn luôn giữ trọn ngọn lửa đam mê trong công việc và lan tỏa năng lượng tích cực đến mọi người xung quanh.' },
   { title: 'Vững Trọn Niềm Tin', text: 'Niềm tin của khách hàng chính là tài sản quý giá nhất mà đại gia đình BIC Cửu Long cùng nhau vun đắp suốt 12 năm.' },
-  { title: 'Sức Mạnh Đoàn Kết', text: 'Một mảnh ghép nhỏ tạo nên bức tranh lớn. Khi 41 trái tim cùng chung nhịp đập, không đỉnh cao nào là không thể chinh phục!' },
+  { title: 'Sức Mạnh Đoàn Kết', text: 'Một mảnh ghép nhỏ tạo nên bức tranh lớn. Khi mọi trái tim cùng chung nhịp đập, không đỉnh cao nào là không thể chinh phục!' },
   { title: 'Điểm Tựa An Tâm', text: 'Mỗi hợp đồng bảo hiểm là một lời hứa bình an. Chúc bạn luôn tự hào với sứ mệnh che chở đầy nhân văn này.' },
   { title: 'Bứt Phá Giới Hạn', text: 'Tuổi 12 là cột mốc để bứt phá mạnh mẽ hơn nữa. Chúc bạn dám nghĩ lớn, làm thật chắc và gặt hái thành công vượt mong đợi!' },
   { title: 'Tận Tâm Từng Phút Giây', text: 'Sự tận tâm âm thầm của bạn mỗi ngày chính là điều làm nên thương hiệu BIC Cửu Long khác biệt và đáng tin cậy.' },
@@ -32,7 +32,7 @@ export const PIECE_MESSAGES = [
   { title: 'Trọn Vẹn Tin Yêu', text: 'Cảm ơn vì bạn đã chọn gắn bó và đồng hành. Sự hiện diện của bạn làm tập thể BIC Cửu Long thêm trọn vẹn!' },
   { title: 'Khát Vọng Dẫn Đầu', text: 'Không hài lòng với những gì đã đạt được, chúng ta cùng nhau hướng tới vị thế dẫn đầu thị trường khu vực!' },
   { title: 'Gieo Hạt Yêu Thương', text: 'Mỗi hành động tử tế hôm nay sẽ nở hoa thành những điều tốt đẹp bất ngờ trong tương lai. Chúc bạn luôn rạng rỡ!' },
-  { title: 'Đồng Tâm Hiệp Lực', text: 'Một cây làm chẳng nên non — 41 mảnh ghép chụm lại làm nên dấu ấn 12 năm chói lọi của BIC Cửu Long!' },
+  { title: 'Đồng Tâm Hiệp Lực', text: 'Một cây làm chẳng nên non — những mảnh ghép đồng lòng chụm lại làm nên dấu ấn 12 năm chói lọi của BIC Cửu Long!' },
   { title: 'Mở Lối Thành Công', text: 'Chúc năm 2027 mở ra trước mắt bạn thật nhiều cánh cửa cơ hội mới và những bước thăng tiến xứng đáng.' },
   { title: 'Trái Tim Kiên Trì', text: 'Kiên trì là chiếc chìa khóa mở mọi cánh cửa khó nhất. Chúc bạn luôn vững tay chèo trên hành trình phía trước!' },
   { title: 'Rực Rỡ Tuổi 12', text: 'Tuổi 12 ngập tràn sức trẻ, kinh nghiệm dày dặn và khát khao chinh phục. Cùng nâng ly chúc mừng BIC Cửu Long!' },
@@ -40,7 +40,7 @@ export const PIECE_MESSAGES = [
   { title: 'Dấu Ấn Tự Hào', text: 'Mỗi lời chúc bạn gửi hôm nay sẽ mãi là một dấu ấn đẹp trong cuốn nhật ký 12 năm của đại gia đình BIC.' },
   { title: 'Niềm Vui Bất Tận', text: 'Mong rằng mọi áp lực đều hóa nhẹ tênh, chỉ còn lại niềm vui và sự hào hứng trong từng ngày làm việc.' },
   { title: 'Sáng Mãi Tương Lai', text: 'Phía trước là bầu trời rộng mở. Chúc BIC Cửu Long và toàn thể anh chị em luôn rực rỡ trên mọi nẻo đường!' },
-  { title: 'Mảnh Ghép Hoàn Hảo', text: 'Mảnh ghép thứ 41 khép lại bức tranh 12 năm thật trọn vẹn! Chúc đại gia đình BIC Cửu Long mãi vững mạnh và thịnh vượng!' },
+  { title: 'Mảnh Ghép Hoàn Hảo', text: 'Mảnh ghép rực rỡ này góp phần khép lại bức tranh 12 năm thật trọn vẹn! Chúc đại gia đình BIC Cửu Long mãi vững mạnh và thịnh vượng!' },
 ];
 
 export function getPieceMessage(pieceIndex) {

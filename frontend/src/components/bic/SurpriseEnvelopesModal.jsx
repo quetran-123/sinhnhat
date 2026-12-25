@@ -18,9 +18,9 @@ const LETTERS = [
     title: 'Đồng đội',
     theme: 'coral',
     seal: '♥',
-    heading: '41 mảnh ghép — Một đại gia đình',
+    heading: 'Những mảnh ghép — Một đại gia đình',
     body: [
-      'Không có hành trình rực rỡ nào đi một mình. Chính 41 con người, 41 trái tim tận tâm và chuyên nghiệp tại BIC Cửu Long đã cùng nhau ghép nên bức tranh 12 năm trọn vẹn và đầy kiêu hãnh.',
+      'Không có hành trình rực rỡ nào đi một mình. Chính từng con người, từng trái tim tận tâm và chuyên nghiệp tại BIC Cửu Long đã cùng nhau ghép nên bức tranh 12 năm trọn vẹn và đầy kiêu hãnh.',
       'Cảm ơn từng đồng đội đã luôn sát cánh, sẻ chia, hỗ trợ nhau vượt qua mọi thử thách để mang lại sự an tâm trọn vẹn nhất cho khách hàng.',
     ],
   },

@@ -132,7 +132,7 @@ function getCountdownText() {
 }
 
 export default function BicPage({ wishesOnly = false }) {
-  const [scene, setScene] = useState(wishesOnly ? 3 : 0);
+  const [scene, setScene] = useState(wishesOnly ? 2 : 0);
   const [portalFlash, setPortalFlash] = useState(false);
   const [musicOn, setMusicOn] = useState(false);
   const audioRef = useRef(null);
@@ -305,7 +305,7 @@ export default function BicPage({ wishesOnly = false }) {
   };
 
   const goToScene = (nextIdx) => {
-    const clamped = Math.max(0, Math.min(3, nextIdx));
+    const clamped = Math.max(0, Math.min(2, nextIdx));
     if (clamped === 2) {
       fireGrandVolley();
     }
@@ -425,7 +425,7 @@ export default function BicPage({ wishesOnly = false }) {
   const ActivePillarIcon = activePillar.icon;
 
   const marqueeText =
-    'Chúc mừng BIC Cửu Long tròn 12 tuổi! ✦ Mỗi người một dấu ấn, cùng viết tiếp hành trình tự hào ✦ 01.01.2015 – 01.01.2027 ✦ 41 mảnh ghép vững niềm tin, trọn an tâm ✦ ';
+    'Vững Vàng Bản Lĩnh – Bứt Phá Doanh Thu – Dẫn Đầu Chất Lượng – Tỏa Sáng Vươn Xa ✦ Chúc mừng BIC Cửu Long tròn 12 tuổi! ✦ Mỗi người một dấu ấn, cùng viết tiếp hành trình tự hào ✦ ';
 
   return (
     <div className="bic-viewport">
@@ -580,62 +580,9 @@ export default function BicPage({ wishesOnly = false }) {
           </section>
         )}
 
-        {/* ================= SCENE 2: VINH DANH 12 NĂM 01/01 ================= */}
+        {/* ================= SCENE 2: MẢNH GHÉP SỐ 12 + CHỮ CHẠY + PHONG BÌ ================= */}
         {scene === 2 && (
-          <section className="bic-scene bic-scene-celebrate" key="scene-2">
-            <div className="bic-celebrate-card bic-vip-frame">
-              <span className="vip-corner vc-tl" aria-hidden="true" />
-              <span className="vip-corner vc-tr" aria-hidden="true" />
-              <span className="vip-corner vc-bl" aria-hidden="true" />
-              <span className="vip-corner vc-br" aria-hidden="true" />
-              <div className="bic-celebrate-top">
-                <div className="bic-giant-12">
-                  <span>12</span>
-                  <small>NĂM</small>
-                </div>
-                <div className="bic-celebrate-heading">
-                  <span className="bic-kicker-dark">NGÀY THÀNH LẬP 01/01 • KHAI XUÂN RỰC RỠ</span>
-                  <h2>Chúc Mừng Sinh Nhật Công Ty Bảo Hiểm BIDV Cửu Long!</h2>
-                </div>
-              </div>
-
-              <div className="bic-celebrate-message">
-                <p>
-                  Trải qua hành trình <strong>12 năm xây dựng và phát triển</strong>,{' '}
-                  <strong>BIC Cửu Long</strong> tự hào là điểm tựa bảo vệ tin cậy của hàng ngàn
-                  khách hàng, đối tác và doanh nghiệp.
-                </p>
-                <p>
-                  Nhân dịp sinh nhật ngày đầu năm mới <strong>01/01</strong>, kính chúc{' '}
-                  <strong>BIC Cửu Long</strong> bước sang tuổi mới{' '}
-                  <strong>
-                    Vững Vàng Bản Lĩnh — Bứt Phá Doanh Thu — Dẫn Đầu Chất Lượng — Tỏa Sáng Vươn Xa
-                  </strong>
-                  , chúc toàn thể đại gia đình CBNV luôn đoàn kết, hạnh phúc và thành công viên mãn!
-                </p>
-              </div>
-
-              <div className="bic-celebrate-actions">
-                <button
-                  type="button"
-                  className="bic-btn-ghost-dark"
-                  onClick={() => goToScene(1)}
-                >
-                  <ChevronLeft size={16} />
-                  <span>Xem Sứ Mệnh</span>
-                </button>
-                <button type="button" className="bic-btn-gold" onClick={() => goToScene(3)}>
-                  <span>Viết Tiếp Hành Trình 12 Năm</span>
-                  <ChevronRight size={18} />
-                </button>
-              </div>
-            </div>
-          </section>
-        )}
-
-        {/* ================= SCENE 3: 41 MẢNH GHÉP SỐ 12 + CHỮ CHẠY + PHONG BÌ ================= */}
-        {scene === 3 && (
-          <section className="bic-scene bic-scene-mosaic" key="scene-3">
+          <section className="bic-scene bic-scene-mosaic" key="scene-2">
             <h2 className="mosaic-top-heading">Kỷ niệm thành lập BIC Cửu Long</h2>
 
             <MosaicTwelve wishByPiece={wishByPiece} onSelectPiece={handleSelectPiece} />
@@ -652,7 +599,7 @@ export default function BicPage({ wishesOnly = false }) {
 
             <div className="mosaic-countdown">{countdownText}</div>
 
-            {/* Smooth Scrolling Marquee Ribbon (Matches Image 1) */}
+            {/* Smooth Scrolling Marquee Ribbon with Slogan */}
             <div className="mosaic-marquee-wrap" aria-label="Thông điệp kỷ niệm 12 năm BIC Cửu Long">
               <div className="mosaic-marquee-track">
                 <span>{marqueeText}</span>
@@ -668,7 +615,7 @@ export default function BicPage({ wishesOnly = false }) {
 
             <div className="mosaic-bottom-actions">
               {!wishesOnly && (
-                <button type="button" className="bic-btn-ghost-dark" onClick={() => goToScene(2)}>
+                <button type="button" className="bic-btn-ghost-dark" onClick={() => goToScene(1)}>
                   <ChevronLeft size={16} />
                   <span>Quay lại</span>
                 </button>
@@ -693,7 +640,7 @@ export default function BicPage({ wishesOnly = false }) {
               )}
             </div>
 
-            {/* Modal 0: Unique Message for Each of the 41 Pieces + Button to Send Wish */}
+            {/* Modal 0: Unique Message for Each Piece + Button to Send Wish */}
             {pieceMessageModal && (() => {
               const msg = getPieceMessage(pieceMessageModal);
               return (
@@ -715,7 +662,7 @@ export default function BicPage({ wishesOnly = false }) {
 
                     <div className="piece-num-badge">
                       <span>✦</span>
-                      <span>MẢNH GHÉP #{pieceMessageModal} / 41</span>
+                      <span>MẢNH GHÉP #{pieceMessageModal}</span>
                       <span>✦</span>
                     </div>
 
@@ -781,7 +728,7 @@ export default function BicPage({ wishesOnly = false }) {
                   </h3>
                   <p className="cream-subtitle">
                     {activePieceIndex
-                      ? `Mảnh ghép số #${activePieceIndex} / 41 — gửi xong mảnh ghép sẽ tỏa sáng ngay!`
+                      ? `Mảnh ghép số #${activePieceIndex} — gửi xong mảnh ghép sẽ tỏa sáng ngay!`
                       : 'Gửi gắm điều ước của bạn để thắp sáng số 12 BIC Cửu Long!'}
                   </p>
 
