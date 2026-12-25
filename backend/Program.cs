@@ -273,7 +273,9 @@ app.MapPost("/api/bic/wishes", async (CreateBicWishRequest request) =>
         Id: Guid.NewGuid().ToString("N")[..8],
         Author: string.IsNullOrWhiteSpace(request.Author) ? "Thành viên BIC Cửu Long" : request.Author.Trim(),
         Role: string.IsNullOrWhiteSpace(request.Role) ? "BIC Cửu Long" : request.Role.Trim(),
+        Keyword: string.IsNullOrWhiteSpace(request.Keyword) ? "Gắn kết" : request.Keyword.Trim(),
         Text: trimmed,
+        PieceIndex: request.PieceIndex,
         OwnerId: string.IsNullOrWhiteSpace(request.OwnerId) ? null : request.OwnerId.Trim(),
         CreatedAt: DateTimeOffset.UtcNow
     );
@@ -329,6 +331,7 @@ app.MapPut("/api/bic/wishes/{id}", async (string id, UpdateBicWishRequest reques
         {
             Author = string.IsNullOrWhiteSpace(request.Author) ? existing.Author : request.Author.Trim(),
             Role = string.IsNullOrWhiteSpace(request.Role) ? "BIC Cửu Long" : request.Role.Trim(),
+            Keyword = string.IsNullOrWhiteSpace(request.Keyword) ? existing.Keyword : request.Keyword.Trim(),
             Text = trimmed
         };
 
@@ -379,7 +382,7 @@ app.Run($"http://0.0.0.0:{port}");
 
 record WishItem(string Id, string Text, string Author, DateTimeOffset CreatedAt);
 record CreateWishRequest(string? Text, string? Author);
-record BicWishItem(string Id, string Author, string Role, string Text, string? OwnerId, DateTimeOffset CreatedAt);
-record CreateBicWishRequest(string? Text, string? Author, string? Role, string? OwnerId);
-record UpdateBicWishRequest(string? Text, string? Author, string? Role, string? OwnerId);
+record BicWishItem(string Id, string Author, string Role, string? Keyword, string Text, int? PieceIndex, string? OwnerId, DateTimeOffset CreatedAt);
+record CreateBicWishRequest(string? Text, string? Author, string? Role, string? Keyword, int? PieceIndex, string? OwnerId);
+record UpdateBicWishRequest(string? Text, string? Author, string? Role, string? Keyword, string? OwnerId);
 record BicWishEvent(string Action, BicWishItem? Wish, string Id);

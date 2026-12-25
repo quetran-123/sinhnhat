@@ -11,12 +11,93 @@
   display: grid;
   grid-template-rows: auto 1fr;
   background:
-    radial-gradient(circle at 20% 22%, rgba(255, 194, 14, 0.22), transparent 44%),
-    radial-gradient(circle at 82% 20%, rgba(0, 210, 190, 0.22), transparent 44%),
-    radial-gradient(circle at 50% 88%, rgba(245, 166, 35, 0.2), transparent 48%),
-    linear-gradient(155deg, #012b29 0%, #005551 48%, #011f1e 100%);
+    radial-gradient(circle at 50% 34%, rgba(6, 94, 92, 0.72) 0%, transparent 56%),
+    radial-gradient(circle at 18% 72%, rgba(56, 232, 212, 0.14) 0%, transparent 45%),
+    radial-gradient(circle at 86% 68%, rgba(245, 200, 107, 0.16) 0%, transparent 45%),
+    linear-gradient(180deg, #022628 0%, #033c3e 46%, #011c1e 100%);
   color: #ffffff;
   font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+}
+
+/* Silk Light Waves + 4-Pointed Starbursts Background (Shared by ALL 4 Scenes) */
+.bic-silk-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.silk-waves-svg {
+  position: absolute;
+  left: -4%;
+  right: -4%;
+  bottom: -18px;
+  width: 108%;
+  height: 46vh;
+  min-height: 240px;
+}
+
+.silk-group-cyan {
+  animation: silkWaveDriftA 14s ease-in-out infinite alternate;
+}
+
+.silk-group-gold {
+  animation: silkWaveDriftB 16s ease-in-out infinite alternate;
+}
+
+.silk-starburst {
+  position: absolute;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  animation: starburstTwinkle 3.6s ease-in-out infinite;
+}
+
+.silk-starburst::before,
+.silk-starburst::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+}
+
+.silk-starburst::before {
+  width: 100%;
+  height: 22%;
+  background: radial-gradient(circle, #ffffff 0%, currentColor 55%, transparent 100%);
+}
+
+.silk-starburst::after {
+  width: 22%;
+  height: 100%;
+  background: radial-gradient(circle, #ffffff 0%, currentColor 55%, transparent 100%);
+}
+
+.silk-starburst.cyan {
+  color: #7ef9ec;
+  filter: drop-shadow(0 0 8px rgba(94, 234, 212, 0.85));
+}
+
+.silk-starburst.gold {
+  color: #ffe599;
+  filter: drop-shadow(0 0 8px rgba(255, 214, 102, 0.85));
+}
+
+@keyframes silkWaveDriftA {
+  from { transform: translateX(-14px) translateY(4px); }
+  to { transform: translateX(14px) translateY(-6px); }
+}
+
+@keyframes silkWaveDriftB {
+  from { transform: translateX(12px) translateY(-4px); }
+  to { transform: translateX(-12px) translateY(6px); }
+}
+
+@keyframes starburstTwinkle {
+  0%, 100% { opacity: 0.45; transform: translate(-50%, -50%) scale(0.82); }
+  50% { opacity: 1; transform: translate(-50%, -50%) scale(1.18); }
 }
 
 .bic-gala-canvas {
@@ -1306,6 +1387,569 @@
   45%,
   100% {
     left: 140%;
+  }
+}
+
+/* =========================================================
+   SCENE 3: 41-PIECE MOSAIC "12" + MARQUEE + ENVELOPES + CREAM FORM
+   ========================================================= */
+.bic-scene-mosaic {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 8px;
+  max-width: 980px;
+}
+
+.mosaic-top-heading {
+  margin: 0;
+  font-family: 'Playfair Display', 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: clamp(22px, 3vw, 34px);
+  font-weight: 600;
+  color: #f6e7b4;
+  text-shadow: 0 3px 16px rgba(0, 0, 0, 0.35);
+}
+
+.mosaic-twelve-wrap {
+  width: 100%;
+  max-width: 440px;
+  margin: 2px auto;
+}
+
+.mosaic-twelve-svg {
+  width: 100%;
+  height: auto;
+  max-height: 35vh;
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 12px 32px rgba(0, 0, 0, 0.38));
+}
+
+.mosaic-piece {
+  stroke: rgba(245, 215, 130, 0.72);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  cursor: pointer;
+  transition: filter 0.22s ease, opacity 0.22s ease, stroke 0.22s ease;
+}
+
+.mosaic-piece.is-unlit:hover {
+  filter: brightness(1.45);
+  stroke: #fff3c4;
+  stroke-width: 2.1;
+}
+
+.mosaic-piece.is-lit {
+  stroke: #fff8dc;
+  stroke-width: 1.8;
+  filter: drop-shadow(0 0 10px rgba(255, 204, 51, 0.75));
+  animation: litPieceGlow 3s ease-in-out infinite alternate;
+}
+
+.mosaic-piece.is-lit:hover {
+  filter: brightness(1.16) drop-shadow(0 0 16px rgba(255, 224, 130, 0.95));
+}
+
+@keyframes litPieceGlow {
+  0% { filter: drop-shadow(0 0 6px rgba(255, 194, 14, 0.55)); }
+  100% { filter: drop-shadow(0 0 14px rgba(255, 230, 140, 0.95)); }
+}
+
+.mosaic-dates {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  color: #e6f4f1;
+}
+
+.mosaic-star {
+  color: #f6d57a;
+  font-size: 13px;
+}
+
+.mosaic-slogan {
+  font-family: 'Playfair Display', 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: clamp(22px, 3vw, 33px);
+  font-weight: 600;
+  color: #ffffff;
+  line-height: 1.25;
+}
+
+.mosaic-slogan .gold-italic {
+  color: #f5c86b;
+}
+
+.mosaic-countdown {
+  font-size: 14px;
+  font-weight: 500;
+  color: #b7e4df;
+  letter-spacing: 0.4px;
+}
+
+/* Smooth Scrolling Marquee Text Ribbon (Matches Image 1) */
+.mosaic-marquee-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 720px;
+  overflow: hidden;
+  padding: 9px 0;
+  margin: 4px 0 8px;
+  border-top: 1px solid rgba(245, 200, 107, 0.25);
+  border-bottom: 1px solid rgba(245, 200, 107, 0.25);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
+}
+
+.mosaic-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: bicMarqueeScroll 26s linear infinite;
+}
+
+.mosaic-marquee-track span {
+  white-space: nowrap;
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: 16px;
+  color: #f4efe0;
+  padding-right: 12px;
+}
+
+@keyframes bicMarqueeScroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.mosaic-bottom-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 2px;
+}
+
+.btn-surprise-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 30px;
+  border-radius: 999px;
+  border: 1.5px solid #fff3c4;
+  background: linear-gradient(135deg, #fde68a 0%, #f5c056 100%);
+  color: #0b2d2c;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 10px 28px rgba(245, 192, 86, 0.42);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-surprise-pill:hover {
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 14px 36px rgba(245, 192, 86, 0.56);
+}
+
+/* =========================================================
+   IMAGE 2 MODAL: 3 ENVELOPES ("Một lá thư dành cho bạn")
+   ========================================================= */
+.envelope-modal-box {
+  position: relative;
+  width: 100%;
+  max-width: 720px;
+  padding: 36px 32px 32px;
+  border-radius: 26px;
+  text-align: center;
+  background: linear-gradient(160deg, #044a47 0%, #022d2e 100%);
+  border: 1.5px solid rgba(235, 206, 128, 0.7);
+  box-shadow:
+    0 28px 70px rgba(0, 12, 13, 0.72),
+    inset 0 0 0 6px rgba(235, 206, 128, 0.08);
+  color: #ffffff;
+}
+
+.envelope-modal-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.env-stars-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  color: #f6d57a;
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+
+.env-stars-row .mid {
+  font-size: 17px;
+}
+
+.env-modal-title {
+  margin: 0 0 8px;
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: clamp(26px, 4vw, 38px);
+  font-weight: 700;
+  color: #f5e6b3;
+}
+
+.env-modal-sub {
+  margin: 0 0 28px;
+  font-size: 15px;
+  color: #cbe7e3;
+}
+
+.env-cards-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+  margin-bottom: 28px;
+}
+
+.env-item {
+  background: none;
+  border: none;
+  padding: 6px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  color: #ffffff;
+  font-family: inherit;
+  transition: transform 0.22s ease;
+}
+
+.env-item:hover {
+  transform: translateY(-6px);
+}
+
+.env-graphic {
+  position: relative;
+  width: 146px;
+  height: 98px;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.36);
+}
+
+.env-theme-gold .env-graphic {
+  background: linear-gradient(135deg, #f8d77a, #e2a73b);
+}
+
+.env-theme-coral .env-graphic {
+  background: linear-gradient(135deg, #f7b8a8, #e69280);
+}
+
+.env-theme-mint .env-graphic {
+  background: linear-gradient(135deg, #9ce6dc, #5ec4ba);
+}
+
+.env-paper {
+  position: absolute;
+  top: 7px;
+  left: 12px;
+  right: 12px;
+  height: 44px;
+  border-radius: 4px;
+  background: rgba(255, 253, 245, 0.92);
+}
+
+.env-flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 54px;
+  background: rgba(255, 255, 255, 0.25);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+.env-front-v {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.08);
+  clip-path: polygon(0 100%, 50% 48%, 100% 100%);
+}
+
+.env-seal {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -44%);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff3c4, #e5a93c);
+  border: 1.5px solid #fffbeb;
+  color: #5a3808;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+}
+
+.env-label {
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.env-modal-footer {
+  display: flex;
+  justify-content: center;
+}
+
+.env-send-wish-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 24px;
+  border-radius: 999px;
+  border: 1.5px solid #fff3c4;
+  background: linear-gradient(135deg, #fde68a, #f5b942);
+  color: #06302f;
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(245, 185, 66, 0.38);
+  transition: transform 0.18s ease;
+}
+
+.env-send-wish-btn:hover {
+  transform: translateY(-2px);
+}
+
+.opened-letter-body {
+  text-align: left;
+  font-size: 15.5px;
+  line-height: 1.8;
+  color: #e6f6f4;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 18px 0 24px;
+}
+
+.opened-letter-body p {
+  margin: 0;
+}
+
+.opened-letter-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+/* =========================================================
+   IMAGE 3 MODAL: CREAM-GOLD LUXURY "Điều ước tuổi mới" FORM
+   ========================================================= */
+.cream-wish-modal {
+  position: relative;
+  width: 100%;
+  max-width: 500px;
+  padding: 28px 30px 26px;
+  border-radius: 26px;
+  background: linear-gradient(145deg, #ffffff 0%, #fffaf0 52%, #fef3d4 100%);
+  color: #093b39;
+  box-shadow: 0 28px 65px rgba(0, 14, 14, 0.65);
+  text-align: center;
+}
+
+.cream-modal-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid #d5e2df;
+  background: rgba(255, 255, 255, 0.9);
+  color: #005956;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.cream-top-crest {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1.5px solid rgba(212, 165, 67, 0.45);
+  margin-bottom: 10px;
+}
+
+.crest-petal {
+  font-size: 16px;
+  color: #e0a63a;
+}
+
+.crest-12 {
+  font-family: 'Playfair Display', serif;
+  font-size: 32px;
+  font-weight: 700;
+  color: #c28725;
+  line-height: 1;
+}
+
+.cream-title {
+  margin: 0 0 4px;
+  font-family: 'Playfair Display', serif;
+  font-size: 28px;
+  font-weight: 700;
+  color: #074240;
+}
+
+.cream-subtitle {
+  margin: 0 0 18px;
+  font-size: 13px;
+  color: #5b6d6b;
+}
+
+.cream-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: left;
+}
+
+.cream-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.cream-field > span {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #074240;
+}
+
+.cream-field input,
+.cream-field textarea {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 1.5px solid #d7e2df;
+  background: #ffffff;
+  color: #0f2928;
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.cream-field textarea {
+  resize: none;
+}
+
+.cream-field input:focus,
+.cream-field textarea:focus {
+  border-color: #006b68;
+  box-shadow: 0 0 0 3px rgba(0, 107, 104, 0.12);
+}
+
+.cream-char-count {
+  align-self: flex-end;
+  font-size: 12px;
+  color: #6b7d7b;
+}
+
+.cream-submit-btn {
+  margin-top: 4px;
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 20px;
+  border-radius: 999px;
+  border: none;
+  background: linear-gradient(135deg, #006b68, #005855);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(0, 107, 104, 0.32);
+  transition: transform 0.18s ease, opacity 0.18s ease;
+}
+
+.cream-submit-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+.cream-submit-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.selected-keyword-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(255, 194, 14, 0.16);
+  border: 1px solid rgba(255, 224, 130, 0.45);
+  color: #ffe082;
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+
+@media (max-width: 720px) {
+  .mosaic-twelve-wrap {
+    max-width: 310px;
+  }
+
+  .mosaic-twelve-svg {
+    max-height: 28vh;
+  }
+
+  .env-cards-row {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  .env-graphic {
+    width: 124px;
+    height: 82px;
+  }
+
+  .envelope-modal-box {
+    padding: 26px 18px 22px;
+  }
+
+  .cream-wish-modal {
+    padding: 22px 18px 20px;
   }
 }
 
