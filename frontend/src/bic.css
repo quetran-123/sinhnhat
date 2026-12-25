@@ -9,7 +9,7 @@
   height: 100dvh;
   overflow: hidden;
   display: grid;
-  grid-template-rows: auto 1fr;
+  grid-template-rows: 1fr;
   background:
     radial-gradient(circle at 50% 34%, rgba(6, 94, 92, 0.72) 0%, transparent 56%),
     radial-gradient(circle at 18% 72%, rgba(56, 232, 212, 0.14) 0%, transparent 45%),
@@ -2053,6 +2053,19 @@
   gap: 12px;
 }
 
+.env-final-hint {
+  margin: 4px 0 0;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: rgba(255, 224, 130, 0.12);
+  border: 1px solid rgba(255, 224, 130, 0.42);
+  color: #ffe082;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
 /* =========================================================
    IMAGE 3 MODAL: CREAM-GOLD LUXURY "Điều ước tuổi mới" FORM
    ========================================================= */
@@ -2294,6 +2307,78 @@
   .cream-wish-modal {
     padding: 22px 18px 20px;
   }
+}
+
+/* =========================================================
+   BIC QR POSTER PAGE (/bic-qr)
+   ========================================================= */
+.bic-qr-main {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 16px;
+  height: 100%;
+}
+
+.bic-qr-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.bic-qr-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.bic-qr-tab {
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 224, 130, 0.4);
+  background: rgba(1, 38, 39, 0.7);
+  color: #cbe7e3;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.bic-qr-tab.active {
+  background: linear-gradient(135deg, #fde68a, #f5b942);
+  border-color: #fff3c4;
+  color: #052c2b;
+}
+
+.bic-qr-preview-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  flex: 1;
+}
+
+.bic-qr-canvas {
+  max-height: 66vh;
+  max-width: 92vw;
+  width: auto;
+  height: auto;
+  border-radius: 20px;
+  box-shadow: 0 22px 54px rgba(0, 12, 13, 0.65);
+}
+
+.bic-qr-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
 }
 
 /* =========================================================

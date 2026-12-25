@@ -470,21 +470,7 @@ export default function BicPage({ wishesOnly = false }) {
       {/* Cinematic Golden Portal Transition Overlay */}
       {portalFlash && <div className="bic-portal-flash" aria-hidden="true" />}
 
-      {/* Minimal Top Bar (Music Control Only) */}
-      <header className="bic-topbar bic-topbar-minimal">
-        <div className="bic-topbar-actions">
-          <button
-            type="button"
-            className={`bic-top-btn ${musicOn ? 'active' : ''}`}
-            onClick={handleToggleMusic}
-          >
-            {musicOn ? <Volume2 size={15} /> : <VolumeX size={15} />}
-            <span>{musicOn ? 'Nhạc đang phát' : 'Bật nhạc'}</span>
-          </button>
-        </div>
-      </header>
-
-      {/* Main Single-Viewport Stage */}
+      {/* Main Single-Viewport Stage (Full Screen, Hidden Auto-Looping Music) */}
       <main className="bic-stage-center">
         {/* ================= SCENE 0: KHAI LỄ 12 NĂM ================= */}
         {scene === 0 && (
@@ -618,9 +604,6 @@ export default function BicPage({ wishesOnly = false }) {
         {scene === 2 && (
           <section className="bic-scene bic-scene-mosaic" key="scene-2">
             <h2 className="mosaic-top-heading">Kỷ niệm thành lập BIC Cửu Long</h2>
-            <p className="mosaic-tap-hint">
-              ✨ Chạm vào một mảnh ghép bất kỳ trên số 12 để thắp sáng điều ước của bạn
-            </p>
 
             <MosaicTwelve wishByPiece={wishByPiece} onSelectPiece={handleSelectPiece} />
 
@@ -665,15 +648,6 @@ export default function BicPage({ wishesOnly = false }) {
                 }}
               >
                 <span>Điều bất ngờ ở đây nè ❤️</span>
-              </button>
-
-              <button
-                type="button"
-                className="btn-send-wish-glass"
-                onClick={() => handleOpenWishFormForPiece(findNextEmptyPiece())}
-              >
-                <Sparkles size={15} />
-                <span>Gửi điều ước</span>
               </button>
 
               {!wishesOnly && (

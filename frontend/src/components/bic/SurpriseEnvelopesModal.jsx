@@ -107,9 +107,9 @@ export default function SurpriseEnvelopesModal({ onClose }) {
                   <ChevronRight size={17} />
                 </button>
               ) : (
-                <button type="button" className="bic-btn-ghost-dark" onClick={onClose}>
-                  <span>Đóng lại ✨</span>
-                </button>
+                <p className="env-final-hint" onClick={onClose}>
+                  ✨ Chạm vào một mảnh ghép bất kỳ trên số 12 để thắp sáng điều ước của bạn
+                </p>
               )}
             </div>
           </div>
