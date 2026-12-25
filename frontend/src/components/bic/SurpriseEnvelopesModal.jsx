@@ -28,17 +28,23 @@ const ENVELOPES = [
 
 export default function SurpriseEnvelopesModal({ onClose }) {
   const [opened, setOpened] = useState(null); // { envIdx, env, letter }
+  const [visitedIndices, setVisitedIndices] = useState([]);
 
   const handleOpenEnvelope = (idx) => {
     const env = ENVELOPES[idx];
     const letter = pickRandomUniqueLetter(env.id);
     setOpened({ envIdx: idx, env, letter });
+    setVisitedIndices((prev) => (prev.includes(idx) ? prev : [...prev, idx]));
   };
 
+  const remainingIndices = ENVELOPES.map((_, i) => i).filter(
+    (i) => !visitedIndices.includes(i)
+  );
+  const hasNext = remainingIndices.length > 0;
+
   const handleNextEnvelope = () => {
-    if (!opened) return;
-    const nextIdx = (opened.envIdx + 1) % ENVELOPES.length;
-    handleOpenEnvelope(nextIdx);
+    if (!hasNext) return;
+    handleOpenEnvelope(remainingIndices[0]);
   };
 
   return (
@@ -95,10 +101,16 @@ export default function SurpriseEnvelopesModal({ onClose }) {
               <p className="piece-msg-text">“{opened.letter.text}”</p>
             </div>
             <div className="opened-letter-actions">
-              <button type="button" className="env-send-wish-btn" onClick={handleNextEnvelope}>
-                <span>Phong bì tiếp theo</span>
-                <ChevronRight size={17} />
-              </button>
+              {hasNext ? (
+                <button type="button" className="env-send-wish-btn" onClick={handleNextEnvelope}>
+                  <span>Phong bì tiếp theo</span>
+                  <ChevronRight size={17} />
+                </button>
+              ) : (
+                <button type="button" className="bic-btn-ghost-dark" onClick={onClose}>
+                  <span>Đóng lại ✨</span>
+                </button>
+              )}
             </div>
           </div>
         )}
