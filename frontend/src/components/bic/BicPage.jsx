@@ -30,16 +30,22 @@ import {
   updateBicWish,
 } from '../../utils/bicApi';
 import { pickRandomPieceMessage } from '../../utils/bicPieceMessages';
+import { STAFF_BY_DEPARTMENT, STAFF_BY_PIECE } from '../../utils/bicStaffData';
 import GalaCanvas from './GalaCanvas';
 import SilkWavesBg from './SilkWavesBg';
 import MosaicTwelve from './MosaicTwelve';
 import MemoryFilmAlbum from './MemoryFilmAlbum';
 import LeaderLetterScene from './LeaderLetterScene';
-import OpeningEmblem12 from './OpeningEmblem12';
+import GrandFinaleScene from './GrandFinaleScene';
 import SurpriseEnvelopesModal from './SurpriseEnvelopesModal';
+import logoVertical from '../../assets/bic-logo-vertical.png';
 import logoMarkLight from '../../assets/bic-mark-light.png';
+import mascotStaffCake from '../../assets/bic-mascot-staff-cake.png';
+import mascotStaffParty from '../../assets/bic-mascot-staff-party.png';
+import mascotCakeCluster from '../../assets/bic-mascot-cake-cluster.png';
 
-const BIC_AUDIO_SRC = '/bic-birthday.mp3';
+const BIC_OPENING_AUDIO_SRC = '/BIC-Cuu-Long-Nhac-Mo-Dau.mp3';
+const BIC_FINALE_AUDIO_SRC = '/bic-birthday.mp3';
 const BIC_COLORS = ['#006B68', '#00A896', '#F5A623', '#FFC20E', '#FFF3C4', '#FFFFFF'];
 const TOTAL_PIECES = 41;
 const JOIN_YEARS = Array.from({ length: 13 }, (_, i) => 2015 + i);
@@ -184,7 +190,10 @@ export default function BicPage({ wishesOnly = false }) {
   const [musicOn, setMusicOn] = useState(false);
   const audioRef = useRef(null);
   const userPausedRef = useRef(false);
+  const activeAudioSrc = scene >= 4 ? BIC_FINALE_AUDIO_SRC : BIC_OPENING_AUDIO_SRC;
+  const loadedAudioSrcRef = useRef(activeAudioSrc);
   const [activePillarIdx, setActivePillarIdx] = useState(0);
+  const [goldWaveActive, setGoldWaveActive] = useState(false);
 
   // Countdown (displayed on Scene 0 + triggers Midnight Surprise when reaching 0!)
   const [countdown, setCountdown] = useState(getCountdownParts);
@@ -244,18 +253,26 @@ export default function BicPage({ wishesOnly = false }) {
 
   const isAllCompleted = wishByPiece.size >= TOTAL_PIECES;
 
-  // Trigger Grand Fireworks Finale whenever the full "12" mosaic becomes 100% lit!
+  const triggerGoldenCompletionToFinale = () => {
+    setGoldWaveActive(true);
+    fireGrandVolley();
+    window.setTimeout(() => fireGrandVolley(), 550);
+    window.setTimeout(() => fireGrandVolley(), 1150);
+    window.setTimeout(() => {
+      setGoldWaveActive(false);
+      triggerPortalTransition(5);
+    }, 2400);
+  };
+
+  // Trigger Golden Wave Sweep + Grand Fireworks Finale -> Auto-transition to Scene 6 ONCE when all 41 pieces are lit on Scene 5!
   useEffect(() => {
-    if (isAllCompleted && !grandFinaleFiredRef.current) {
+    if (scene === 4 && isAllCompleted && !grandFinaleFiredRef.current) {
       grandFinaleFiredRef.current = true;
-      fireGrandVolley();
-      setTimeout(() => fireGrandVolley(), 550);
-      setTimeout(() => fireGrandVolley(), 1150);
-      setTimeout(() => fireGrandVolley(), 1750);
+      triggerGoldenCompletionToFinale();
     } else if (!isAllCompleted) {
       grandFinaleFiredRef.current = false;
     }
-  }, [isAllCompleted]);
+  }, [scene, isAllCompleted]);
 
   const findNextEmptyPiece = () => {
     for (let i = 1; i <= TOTAL_PIECES; i++) {
@@ -291,7 +308,6 @@ export default function BicPage({ wishesOnly = false }) {
           if (prev.some((w) => w.id === evt.wish.id)) return prev;
           return [evt.wish, ...prev];
         });
-        fireSkySparkle(Math.floor(Math.random() * 2));
       } else if (evt.action === 'update' && evt.wish) {
         setWishes((prev) => prev.map((w) => (w.id === evt.wish.id ? evt.wish : w)));
         setSelectedWish((curr) => (curr && curr.id === evt.wish.id ? evt.wish : curr));
@@ -329,20 +345,9 @@ export default function BicPage({ wishesOnly = false }) {
     window.addEventListener('click', unlockAudio);
     window.addEventListener('keydown', unlockAudio);
 
-    fireGrandVolley();
-    let tick = 0;
-    const fireworkTimer = window.setInterval(() => {
-      tick += 1;
-      fireSkySparkle(tick);
-      if (tick % 4 === 0) {
-        setTimeout(() => fireSkySparkle(tick + 1), 350);
-      }
-    }, 2400);
-
     return () => {
       unsubscribeStream();
       window.clearInterval(wishRefreshTimer);
-      window.clearInterval(fireworkTimer);
       window.removeEventListener('touchstart', unlockAudio);
       window.removeEventListener('click', unlockAudio);
       window.removeEventListener('keydown', unlockAudio);
@@ -351,6 +356,24 @@ export default function BicPage({ wishesOnly = false }) {
       }
     };
   }, []);
+
+  // Seamlessly switch background music ONLY when crossing between opening scenes (0..3) and finale scene (4)
+  useEffect(() => {
+    const el = audioRef.current;
+    if (!el || loadedAudioSrcRef.current === activeAudioSrc) return;
+    loadedAudioSrcRef.current = activeAudioSrc;
+    el.pause();
+    el.src = activeAudioSrc;
+    el.currentTime = 0;
+    el.load();
+    if (!userPausedRef.current) {
+      el.volume = 0.9;
+      const p = el.play();
+      if (p && typeof p.then === 'function') {
+        p.then(() => setMusicOn(true)).catch(() => {});
+      }
+    }
+  }, [activeAudioSrc]);
 
   const handleToggleMusic = () => {
     const el = audioRef.current;
@@ -383,13 +406,12 @@ export default function BicPage({ wishesOnly = false }) {
       el.volume = 0.9;
       el.play().then(() => setMusicOn(true)).catch(() => {});
     }
-    fireGrandVolley();
     triggerPortalTransition(1);
   };
 
   const goToScene = (nextIdx) => {
-    const clamped = Math.max(0, Math.min(4, nextIdx));
-    if (clamped === 4) {
+    const clamped = Math.max(0, Math.min(5, nextIdx));
+    if (clamped === 5) {
       fireGrandVolley();
     }
     triggerPortalTransition(clamped);
@@ -416,14 +438,38 @@ export default function BicPage({ wishesOnly = false }) {
     setFutureNote('');
     setKeyword('');
     setJoinYear('');
-    setAvatarUrl('');
     const targetPiece = pieceNum || activePieceIndex;
-    if (!targetPiece || wishByPiece.has(targetPiece)) {
-      setActivePieceIndex(findNextEmptyPiece());
-    } else {
-      setActivePieceIndex(targetPiece);
-    }
+    const resolvedPiece = !targetPiece || wishByPiece.has(targetPiece) ? findNextEmptyPiece() : targetPiece;
+    const assignedStaff = STAFF_BY_PIECE.get(resolvedPiece);
+    setActivePieceIndex(resolvedPiece);
+    setAuthor(assignedStaff ? assignedStaff.name : '');
+    setRole(assignedStaff ? assignedStaff.department : '');
+    setAvatarUrl(assignedStaff ? assignedStaff.avatarUrl : '');
     setWishModalOpen(true);
+  };
+
+  const handleSelectStaffInDropdown = (pieceIdxStr) => {
+    const pieceIdx = Number(pieceIdxStr);
+    if (!pieceIdx) return;
+    const staff = STAFF_BY_PIECE.get(pieceIdx);
+    if (!staff) return;
+    setActivePieceIndex(staff.pieceIndex);
+    setAuthor(staff.name);
+    setRole(staff.department);
+    setAvatarUrl(staff.avatarUrl);
+    setModalError('');
+  };
+
+  const handleQuickFindStaff = (pieceIdxStr) => {
+    const pieceIdx = Number(pieceIdxStr);
+    if (!pieceIdx) return;
+    const existing = wishByPiece.get(pieceIdx);
+    if (existing) {
+      setCapsuleRevealed(false);
+      setSelectedWish(existing);
+      return;
+    }
+    handleOpenWishFormForPiece(pieceIdx);
   };
 
   const openEditModal = (item) => {
@@ -524,7 +570,6 @@ export default function BicPage({ wishesOnly = false }) {
             ? `Mảnh ghép #${pieceToFill} đã tỏa sáng & niêm phong Cam kết 2027! ⏳✨`
             : `Mảnh ghép #${pieceToFill} của số 12 đã tỏa sáng rực rỡ! ✨`
         );
-        fireGrandVolley();
       }
     } catch (err) {
       if (err.code === 'PIECE_TAKEN' || err.code === 'ALL_TAKEN') {
@@ -546,10 +591,10 @@ export default function BicPage({ wishesOnly = false }) {
 
   return (
     <div className="bic-viewport">
-      {/* Native HTML5 Looping MP3 Player */}
+      {/* Native HTML5 Looping MP3 Player (Opening track for Scenes 1-4, Birthday track for Scene 5) */}
       <audio
         ref={audioRef}
-        src={BIC_AUDIO_SRC}
+        src={wishesOnly ? BIC_FINALE_AUDIO_SRC : BIC_OPENING_AUDIO_SRC}
         loop
         preload="auto"
         playsInline
@@ -557,9 +602,37 @@ export default function BicPage({ wishesOnly = false }) {
         onPause={() => setMusicOn(false)}
       />
 
-      {/* Shared Reference Background across ALL 4 Scenes: Silk Light Waves + 60fps Fireworks */}
+      {/* Shared Reference Background: Silk Light Waves; Fireworks ONLY after all 41 pieces are lit (or Scene 6 Finale) */}
       <SilkWavesBg />
-      <GalaCanvas />
+      {(goldWaveActive || isAllCompleted || scene === 5) && <GalaCanvas />}
+
+      {/* Scene 1 (Khai Lễ) Dedicated Full-Viewport Gala Stage Effects */}
+      {scene === 0 && (
+        <div className="opening-gala-fx" aria-hidden="true">
+          <div className="opening-spotlight sp-left" />
+          <div className="opening-spotlight sp-right" />
+          <div className="opening-sunburst" />
+          <div className="opening-celestial-ring" />
+          <div className="opening-horizon-glow" />
+
+          {/* Rising Champagne-Gold & Mint-Teal Bokeh Embers */}
+          <div className="opening-embers">
+            {Array.from({ length: 18 }).map((_, i) => (
+              <span
+                key={i}
+                className={`opening-ember ${i % 3 === 0 ? 'is-teal' : 'is-gold'}`}
+                style={{
+                  left: `${4 + ((i * 5.4) % 92)}%`,
+                  animationDelay: `${(i * 0.55) % 7}s`,
+                  animationDuration: `${6.5 + (i % 5) * 1.6}s`,
+                  width: `${4 + (i % 4) * 2.5}px`,
+                  height: `${4 + (i % 4) * 2.5}px`,
+                }}
+              />
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Cinematic Golden Portal Transition Overlay */}
       {portalFlash && <div className="bic-portal-flash" aria-hidden="true" />}
@@ -567,8 +640,57 @@ export default function BicPage({ wishesOnly = false }) {
       {/* Persistent Top-Left White BIC Cửu Long Brand Lockup (Scenes 2 -> Final) */}
       {scene >= 1 && (
         <div className="bic-corner-brand" aria-label="BIC Cửu Long">
-          <img src={logoMarkLight} alt="BIC" className="bic-corner-mark" />
-          <span className="bic-corner-branch">CỬU LONG</span>
+          <div className="bic-corner-row">
+            <img src={logoMarkLight} alt="BIC" className="bic-corner-mark" />
+            <span className="bic-corner-branch">CỬU LONG</span>
+          </div>
+          <svg
+            className="bic-corner-swoosh"
+            viewBox="0 0 220 26"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient id="cornerWaveGold" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#F5D076" stopOpacity="0" />
+                <stop offset="22%" stopColor="#F5D076" stopOpacity="0.85" />
+                <stop offset="55%" stopColor="#FFF0B8" stopOpacity="0.95" />
+                <stop offset="82%" stopColor="#F5D076" stopOpacity="0.85" />
+                <stop offset="100%" stopColor="#F5D076" stopOpacity="0" />
+              </linearGradient>
+              <filter id="cornerStarGlow" x="-40%" y="-40%" width="180%" height="180%">
+                <feGaussianBlur stdDeviation="1.8" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+            </defs>
+            {/* Primary graceful golden silk wave */}
+            <path
+              d="M 4 11 C 48 5, 76 20, 126 17 C 160 15, 182 6, 216 11"
+              fill="none"
+              stroke="url(#cornerWaveGold)"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+            />
+            {/* Secondary delicate echo wave */}
+            <path
+              d="M 14 14 C 54 9, 82 22, 132 19 C 164 17, 186 9, 212 13"
+              fill="none"
+              stroke="url(#cornerWaveGold)"
+              strokeWidth="0.75"
+              opacity="0.55"
+              strokeLinecap="round"
+            />
+            {/* Luminous 4-pointed golden star on right crest */}
+            <path
+              d="M 164 2 Q 165.3 10.7 173 12 Q 165.3 13.3 164 22 Q 162.7 13.3 155 12 Q 162.7 10.7 164 2 Z"
+              fill="#FFF4C8"
+              filter="url(#cornerStarGlow)"
+              className="corner-swoosh-star"
+            />
+          </svg>
         </div>
       )}
 
@@ -577,7 +699,24 @@ export default function BicPage({ wishesOnly = false }) {
         {/* ================= SCENE 0: KHAI LỄ 12 NĂM ================= */}
         {scene === 0 && (
           <section className="bic-scene bic-scene-opening" key="scene-0">
-            <OpeningEmblem12 />
+            <div className="bic-watermark-12" aria-hidden="true">
+              12
+            </div>
+            <div className="bic-ceremony-medallion bic-medallion-grand">
+              <span className="gala-3d-ring ring-a" aria-hidden="true" />
+              <span className="gala-3d-ring ring-b" aria-hidden="true" />
+              <span className="medallion-pulse pulse-1" aria-hidden="true" />
+              <span className="medallion-pulse pulse-2" aria-hidden="true" />
+              <div className="bic-petal-orbit" aria-hidden="true">
+                <span className="orbit-petal p-teal-1" />
+                <span className="orbit-petal p-gold-1" />
+                <span className="orbit-petal p-teal-2" />
+                <span className="orbit-petal p-gold-2" />
+              </div>
+              <div className="bic-logo-circle bic-logo-circle-grand">
+                <img src={logoVertical} alt="Logo BIC Cửu Long" className="bic-center-logo" />
+              </div>
+            </div>
 
             <h1 className="bic-grand-slogan">
               <span className="bic-gold-shimmer">Vững Niềm Tin — Trọn An Tâm</span>
@@ -676,8 +815,8 @@ export default function BicPage({ wishesOnly = false }) {
                     <span>Quay lại</span>
                   </button>
                   <button type="button" className="bic-btn-gold" onClick={() => goToScene(2)}>
-                    <span>Album Ký Ức</span>
-                    <ChevronRight size={18} />
+                    <span>Chúng ta cùng nhau nhìn lại...</span>
+                    <span aria-hidden="true">→</span>
                   </button>
                 </div>
               </div>
@@ -698,15 +837,49 @@ export default function BicPage({ wishesOnly = false }) {
         {/* ================= SCENE 4 (CẢNH 5): MẢNH GHÉP SỐ 12 + CHỮ CHẠY + PHONG BÌ ================= */}
         {scene === 4 && (
           <section className="bic-scene bic-scene-mosaic" key="scene-4">
+            {/* Clean, Calm Birthday Mascots Framing Scene 5 Only (No Dragon, No Flying) */}
+            <div className="scene5-mascots-layer" aria-hidden="true">
+              <img src={mascotCakeCluster} alt="" className="scene5-mascot m-corner-tl" />
+              <img src={mascotStaffCake} alt="" className="scene5-mascot m-corner-bl" />
+              <img src={mascotStaffParty} alt="" className="scene5-mascot m-corner-tr" />
+              <img src={mascotCakeCluster} alt="" className="scene5-mascot m-corner-br" />
+            </div>
+
             <h2 className="mosaic-top-heading">Kỷ niệm thành lập BIC Cửu Long</h2>
 
             <MosaicTwelve
               wishByPiece={wishByPiece}
               onSelectPiece={handleSelectPiece}
               isAllCompleted={isAllCompleted}
+              goldWaveActive={goldWaveActive}
             />
 
-            {isAllCompleted && (
+            {/* Quick Staff Finder Dropdown — Select your name to jump straight to your assigned piece! */}
+            <div className="mosaic-staff-finder">
+              <select
+                className="mosaic-staff-select"
+                value=""
+                onChange={(e) => handleQuickFindStaff(e.target.value)}
+                aria-label="Chọn tên cán bộ để thắp sáng mảnh ghép của bạn"
+              >
+                <option value="">✨ Chọn tên bạn để thắp sáng mảnh ghép...</option>
+                {STAFF_BY_DEPARTMENT.map((group) => (
+                  <optgroup key={group.department} label={`── ${group.department} ──`}>
+                    {group.members.map((staff) => {
+                      const lit = wishByPiece.has(staff.pieceIndex);
+                      return (
+                        <option key={staff.pieceIndex} value={staff.pieceIndex}>
+                          {staff.name}
+                          {lit ? ' ✓' : ''}
+                        </option>
+                      );
+                    })}
+                  </optgroup>
+                ))}
+              </select>
+            </div>
+
+            {(isAllCompleted || goldWaveActive) && (
               <div className="mosaic-grand-complete-banner" role="status">
                 🎆 Toàn thể đại gia đình BIC Cửu Long đã thắp sáng trọn vẹn số 12 rực rỡ! 🎆
               </div>
@@ -740,7 +913,7 @@ export default function BicPage({ wishesOnly = false }) {
               {!wishesOnly && (
                 <button type="button" className="bic-btn-ghost-dark" onClick={() => goToScene(3)}>
                   <ChevronLeft size={16} />
-                  <span>Lời nhắn từ Giám đốc</span>
+                  <span>Lời nhắn Ban Giám đốc</span>
                 </button>
               )}
 
@@ -761,48 +934,86 @@ export default function BicPage({ wishesOnly = false }) {
                   <span>Khai Lễ</span>
                 </button>
               )}
+
+              {isAllCompleted && !goldWaveActive && (
+                <button
+                  type="button"
+                  className="bic-demo-finale-btn"
+                  onClick={() => triggerPortalTransition(5)}
+                >
+                  <Sparkles size={14} />
+                  <span>Lời chúc 12 năm</span>
+                </button>
+              )}
+
+              {/* Local-only Demo Preview button so mẹ can test the 41/41 Golden Wave -> Scene 6 Finale anytime! */}
+              {import.meta.env.DEV && !isAllCompleted && !goldWaveActive && (
+                <button
+                  type="button"
+                  className="bic-demo-finale-btn"
+                  onClick={triggerGoldenCompletionToFinale}
+                >
+                  <Sparkles size={14} />
+                  <span>Demo Cảnh 5 → 6</span>
+                </button>
+              )}
             </div>
 
-            {/* Modal 0: Fresh Random Inspiring Message Each Open + Button to Send Wish */}
-            {pieceMessageModal && (
-              <div
-                className="bic-modal-backdrop"
-                role="dialog"
-                aria-modal="true"
-                onClick={() => setPieceMessageModal(null)}
-              >
-                <div className="envelope-modal-box piece-msg-box" onClick={(e) => e.stopPropagation()}>
-                  <button
-                    type="button"
-                    className="envelope-modal-close"
-                    onClick={() => setPieceMessageModal(null)}
-                    aria-label="Đóng"
-                  >
-                    <X size={18} />
-                  </button>
-
-                  <div className="piece-num-badge">
-                    <span>✦</span>
-                    <span>MẢNH GHÉP #{pieceMessageModal.pieceIndex}</span>
-                    <span>✦</span>
-                  </div>
-
-                  <h3 className="env-modal-title">{pieceMessageModal.msg.title}</h3>
-                  <p className="piece-msg-text">“{pieceMessageModal.msg.text}”</p>
-
-                  <div className="env-modal-footer">
+            {/* Modal 0: Fresh Random Inspiring Message Each Open + Staff Owner Identity */}
+            {pieceMessageModal && (() => {
+              const ownerStaff = STAFF_BY_PIECE.get(pieceMessageModal.pieceIndex);
+              return (
+                <div
+                  className="bic-modal-backdrop"
+                  role="dialog"
+                  aria-modal="true"
+                  onClick={() => setPieceMessageModal(null)}
+                >
+                  <div className="envelope-modal-box piece-msg-box" onClick={(e) => e.stopPropagation()}>
                     <button
                       type="button"
-                      className="env-send-wish-btn"
-                      onClick={() => handleOpenWishFormForPiece(pieceMessageModal.pieceIndex)}
+                      className="envelope-modal-close"
+                      onClick={() => setPieceMessageModal(null)}
+                      aria-label="Đóng"
                     >
-                      <Sparkles size={16} />
-                      <span>Gửi điều ước thắp sáng mảnh ghép #{pieceMessageModal.pieceIndex}</span>
+                      <X size={18} />
                     </button>
+
+                    {ownerStaff && (
+                      <div className="piece-staff-owner">
+                        <img
+                          src={ownerStaff.avatarUrl}
+                          alt={ownerStaff.name}
+                          className="piece-staff-avatar"
+                        />
+                        <div className="piece-staff-info">
+                          <strong>{ownerStaff.name}</strong>
+                          <span>{ownerStaff.department} • Mảnh ghép #{ownerStaff.pieceIndex}</span>
+                        </div>
+                      </div>
+                    )}
+
+                    <h3 className="env-modal-title">{pieceMessageModal.msg.title}</h3>
+                    <p className="piece-msg-text">“{pieceMessageModal.msg.text}”</p>
+
+                    <div className="env-modal-footer">
+                      <button
+                        type="button"
+                        className="env-send-wish-btn"
+                        onClick={() => handleOpenWishFormForPiece(pieceMessageModal.pieceIndex)}
+                      >
+                        <Sparkles size={16} />
+                        <span>
+                          {ownerStaff
+                            ? `Thắp sáng mảnh ghép của ${ownerStaff.name}`
+                            : `Gửi điều ước thắp sáng mảnh ghép #${pieceMessageModal.pieceIndex}`}
+                        </span>
+                      </button>
+                    </div>
                   </div>
                 </div>
-              </div>
-            )}
+              );
+            })()}
 
             {/* Modal 1 (Image 2): 3 Envelopes */}
             {envelopesOpen && <SurpriseEnvelopesModal onClose={() => setEnvelopesOpen(false)} />}
@@ -869,58 +1080,57 @@ export default function BicPage({ wishesOnly = false }) {
                   )}
 
                   <form className="cream-form" onSubmit={handleSubmitWish}>
-                    <div className="cream-avatar-row">
-                      <label className="cream-avatar-picker">
-                        <input
-                          type="file"
-                          accept="image/*"
-                          onChange={handleAvatarChange}
-                          hidden
-                        />
-                        {avatarUrl ? (
-                          <img src={avatarUrl} alt="Ảnh của bạn" className="cream-avatar-preview" />
-                        ) : (
-                          <span className="cream-avatar-placeholder">
-                            <Camera size={18} />
+                    {/* Auto-Matched Staff Profile Card (Avatar + Name + Department) */}
+                    {avatarUrl && (
+                      <div className="cream-staff-profile">
+                        <img src={avatarUrl} alt={author} className="cream-avatar-preview" />
+                        <div className="cream-staff-meta">
+                          <strong>{author || 'Chọn tên cán bộ bên dưới'}</strong>
+                          <span>
+                            {role || 'BIC Cửu Long'}
+                            {activePieceIndex ? ` • Mảnh ghép #${activePieceIndex}` : ''}
                           </span>
-                        )}
-                        <span className="cream-avatar-copy">
-                          <strong>{avatarUrl ? 'Đổi ảnh đại diện' : 'Thêm ảnh của bạn (Tùy chọn)'}</strong>
-                          <small>Ảnh sẽ lồng vào mảnh ghép trên số 12 ✨</small>
-                        </span>
-                      </label>
-                      {avatarUrl && (
-                        <button
-                          type="button"
-                          className="cream-avatar-clear"
-                          onClick={() => setAvatarUrl('')}
-                          aria-label="Xóa ảnh"
-                        >
-                          <X size={14} />
-                        </button>
-                      )}
-                    </div>
+                        </div>
+                      </div>
+                    )}
 
                     <label className="cream-field">
-                      <span>Họ và tên</span>
-                      <input
-                        type="text"
-                        placeholder="Tên của bạn"
-                        value={author}
-                        onChange={(e) => setAuthor(e.target.value)}
-                        maxLength={60}
-                      />
+                      <span>Chọn tên cán bộ (Tự động gắn ảnh đại diện &amp; đơn vị)</span>
+                      <select
+                        value={activePieceIndex || ''}
+                        onChange={(e) => handleSelectStaffInDropdown(e.target.value)}
+                        disabled={Boolean(editingWish)}
+                      >
+                        <option value="">-- Chọn tên của bạn --</option>
+                        {STAFF_BY_DEPARTMENT.map((group) => (
+                          <optgroup key={group.department} label={`── ${group.department} ──`}>
+                            {group.members.map((staff) => {
+                              const alreadyLit =
+                                !editingWish && wishByPiece.has(staff.pieceIndex);
+                              return (
+                                <option
+                                  key={staff.pieceIndex}
+                                  value={staff.pieceIndex}
+                                  disabled={alreadyLit}
+                                >
+                                  {staff.name}
+                                  {alreadyLit ? ' ✓' : ''}
+                                </option>
+                              );
+                            })}
+                          </optgroup>
+                        ))}
+                      </select>
                     </label>
 
                     <div className="cream-two-col">
                       <label className="cream-field">
-                        <span>Phòng công tác</span>
+                        <span>Đơn vị công tác</span>
                         <input
                           type="text"
-                          placeholder="Tên phòng / tổ"
                           value={role}
-                          onChange={(e) => setRole(e.target.value)}
-                          maxLength={50}
+                          readOnly
+                          className="cream-readonly-input"
                         />
                       </label>
 
@@ -967,7 +1177,7 @@ export default function BicPage({ wishesOnly = false }) {
                     <div className="cream-capsule-box">
                       <div className="cream-capsule-head">
                         <Hourglass size={14} />
-                        <span>Cam kết &amp; Hộp thời gian cho năm 2027</span>
+                        <span>Cam kết cho năm 2027</span>
                         <em>(Tùy chọn)</em>
                       </div>
                       <textarea
@@ -1001,118 +1211,145 @@ export default function BicPage({ wishesOnly = false }) {
               </div>
             )}
 
-            {/* Modal 3: Read a Lit Piece's Wish (+ Edit / Delete for Owner) */}
-            {selectedWish && (
-              <div
-                className="bic-modal-backdrop"
-                role="dialog"
-                aria-modal="true"
-                onClick={() => setSelectedWish(null)}
-              >
+            {/* Modal 3: Read a Lit Piece's Wish — 2-Column VIP Honor Portrait Card (+ Edit / Delete for Owner) */}
+            {selectedWish && (() => {
+              const staffFallback = selectedWish.pieceIndex
+                ? STAFF_BY_PIECE.get(selectedWish.pieceIndex)
+                : null;
+              const portraitSrc = selectedWish.avatarUrl || staffFallback?.avatarUrl || '';
+              return (
                 <div
-                  className="bic-modal-card bic-vip-frame"
-                  onClick={(e) => e.stopPropagation()}
+                  className="bic-modal-backdrop"
+                  role="dialog"
+                  aria-modal="true"
+                  onClick={() => setSelectedWish(null)}
                 >
-                  <span className="vip-corner vc-tl" aria-hidden="true" />
-                  <span className="vip-corner vc-tr" aria-hidden="true" />
-                  <span className="vip-corner vc-bl" aria-hidden="true" />
-                  <span className="vip-corner vc-br" aria-hidden="true" />
+                  <div
+                    className={`bic-modal-card bic-vip-frame ${portraitSrc ? 'vip-wish-two-col' : ''}`}
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <span className="vip-corner vc-tl" aria-hidden="true" />
+                    <span className="vip-corner vc-tr" aria-hidden="true" />
+                    <span className="vip-corner vc-bl" aria-hidden="true" />
+                    <span className="vip-corner vc-br" aria-hidden="true" />
 
-                  <div className="bic-modal-head">
-                    <div className="bic-card-author-head" style={{ marginBottom: 0 }}>
-                      {selectedWish.avatarUrl ? (
-                        <img
-                          src={selectedWish.avatarUrl}
-                          alt={selectedWish.author}
-                          className="selected-wish-avatar"
-                        />
-                      ) : (
-                        <Star size={18} />
-                      )}
-                      <div className="selected-author-meta">
-                        <strong>{selectedWish.author}</strong>
-                        {selectedWish.role && (
-                          <span className="bic-author-role">{selectedWish.role}</span>
-                        )}
-                      </div>
-                    </div>
                     <button
                       type="button"
-                      className="bic-modal-close"
+                      className="bic-modal-close vip-wish-close"
                       onClick={() => setSelectedWish(null)}
                       aria-label="Đóng"
                     >
                       <X size={18} />
                     </button>
-                  </div>
 
-                  <div className="selected-badges-row">
-                    {selectedWish.joinYear && (
-                      <div className="selected-tenure-pill">
-                        <Calendar size={13} />
-                        <span>{getTenureLabel(selectedWish.joinYear)}</span>
+                    {portraitSrc && (
+                      <div className="vip-wish-portrait-col">
+                        <div className="vip-portrait-frame">
+                          <img
+                            src={portraitSrc}
+                            alt={selectedWish.author}
+                            className="vip-portrait-img"
+                          />
+                        </div>
+                        <div className="vip-portrait-caption">
+                          <strong>{selectedWish.author}</strong>
+                          {selectedWish.role && <span>{selectedWish.role}</span>}
+                        </div>
                       </div>
                     )}
-                    {selectedWish.keyword && (
-                      <div className="selected-keyword-pill">
-                        ✦ Một từ cho BIC: <strong>{selectedWish.keyword}</strong>
-                      </div>
-                    )}
-                  </div>
 
-                  <p className="bic-selected-wish-full">“{selectedWish.text}”</p>
+                    <div className="vip-wish-content-col">
+                      {!portraitSrc && (
+                        <div className="bic-modal-head">
+                          <div className="bic-card-author-head" style={{ marginBottom: 0 }}>
+                            <Star size={18} />
+                            <div className="selected-author-meta">
+                              <strong>{selectedWish.author}</strong>
+                              {selectedWish.role && (
+                                <span className="bic-author-role">{selectedWish.role}</span>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      )}
 
-                  {selectedWish.futureNote && (
-                    <div className="selected-capsule-card">
-                      <div className="selected-capsule-header">
-                        <Hourglass size={15} />
-                        <span>Cam Kết &amp; Hộp Thời Gian Cho Năm 2027</span>
+                      <div className="selected-badges-row">
+                        {selectedWish.joinYear && (
+                          <div className="selected-tenure-pill">
+                            <Calendar size={13} />
+                            <span>{getTenureLabel(selectedWish.joinYear)}</span>
+                          </div>
+                        )}
+                        {selectedWish.keyword && (
+                          <div className="selected-keyword-pill">
+                            ✦ Một từ cho BIC: <strong>{selectedWish.keyword}</strong>
+                          </div>
+                        )}
                       </div>
-                      {countdown.finished || capsuleRevealed ? (
-                        <p className="selected-capsule-text">“{selectedWish.futureNote}”</p>
-                      ) : (
-                        <div className="selected-capsule-sealed">
-                          <span className="capsule-lock-msg">
-                            <Lock size={14} />
-                            <span>Đang niêm phong đến cột mốc 01.01.2027</span>
-                          </span>
+
+                      <p className="bic-selected-wish-full">“{selectedWish.text}”</p>
+
+                      {selectedWish.futureNote && (
+                        <div className="selected-capsule-card">
+                          <div className="selected-capsule-header">
+                            <Hourglass size={15} />
+                            <span>Cam Kết Cho Năm 2027</span>
+                          </div>
+                          {countdown.finished || capsuleRevealed ? (
+                            <p className="selected-capsule-text">“{selectedWish.futureNote}”</p>
+                          ) : (
+                            <div className="selected-capsule-sealed">
+                              <span className="capsule-lock-msg">
+                                <Lock size={14} />
+                                <span>Đang niêm phong đến cột mốc 01.01.2027</span>
+                              </span>
+                              <button
+                                type="button"
+                                className="capsule-peek-btn"
+                                onClick={() => setCapsuleRevealed(true)}
+                              >
+                                <LockOpen size={13} />
+                                <span>Mở hé xem</span>
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      )}
+
+                      {isMyWish(selectedWish) && (
+                        <div className="bic-owner-actions modal-owner-bar">
                           <button
                             type="button"
-                            className="capsule-peek-btn"
-                            onClick={() => setCapsuleRevealed(true)}
+                            className="bic-owner-btn"
+                            onClick={() => openEditModal(selectedWish)}
                           >
-                            <LockOpen size={13} />
-                            <span>Mở hé xem</span>
+                            <Pencil size={14} />
+                            <span>Chỉnh sửa</span>
+                          </button>
+                          <button
+                            type="button"
+                            className="bic-owner-btn danger"
+                            onClick={() => handleDeleteWish(selectedWish)}
+                          >
+                            <Trash2 size={14} />
+                            <span>Xóa điều ước</span>
                           </button>
                         </div>
                       )}
                     </div>
-                  )}
-
-                  {isMyWish(selectedWish) && (
-                    <div className="bic-owner-actions modal-owner-bar">
-                      <button
-                        type="button"
-                        className="bic-owner-btn"
-                        onClick={() => openEditModal(selectedWish)}
-                      >
-                        <Pencil size={14} />
-                        <span>Chỉnh sửa</span>
-                      </button>
-                      <button
-                        type="button"
-                        className="bic-owner-btn danger"
-                        onClick={() => handleDeleteWish(selectedWish)}
-                      >
-                        <Trash2 size={14} />
-                        <span>Xóa điều ước</span>
-                      </button>
-                    </div>
-                  )}
+                  </div>
                 </div>
-              </div>
-            )}
+              );
+            })()}
           </section>
+        )}
+
+        {/* ================= SCENE 5 (CẢNH 6): ĐỈNH CAO — SỐ 12 VÀNG LẤP LÁNH & LỜI CHÚC VÀNG ================= */}
+        {scene === 5 && (
+          <GrandFinaleScene
+            onBackToMosaic={() => goToScene(4)}
+            onRestart={() => goToScene(0)}
+          />
         )}
       {/* Midnight 01.01.2027 Grand Surprise Celebration Modal (Auto-opens when countdown hits 0!) */}
       {midnightSurpriseOpen && (

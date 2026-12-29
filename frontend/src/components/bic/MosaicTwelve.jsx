@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { BIC_STAFF_LIST, STAFF_BY_PIECE } from '../../utils/bicStaffData';
 
 // Exact 41-Piece Evenly-Balanced Voronoi Stained-Glass Mosaic forming "12"
 // 16 balanced facets in "1" (#1..#16, left-to-right) + 25 balanced facets in "2" (#17..#41, left-to-right)
@@ -9,54 +10,56 @@ const DIGIT_1_PATH =
 const DIGIT_2_PATH =
   'M 218 96 C 218 42, 260 16, 316 16 C 374 16, 412 46, 412 96 C 412 132, 392 158, 344 188 L 302 212 L 414 212 L 414 258 L 216 258 L 216 218 L 310 156 C 344 134, 354 118, 354 98 C 354 74, 338 62, 314 62 C 288 62, 272 76, 268 104 Z';
 
-// Evenly spaced, staggered organic seeds for "1" (16 balanced polygons, no tiny slivers)
+// Evenly balanced 16 cells for "1":
+// 2 spacious cells in the angled serif + 7 equal rows x 2 equal columns (14 cells) in the vertical stem!
 const SEEDS_1 = [
-  [88, 86],   // #1: leftmost tip of "1"
-  [114, 62],  // #2
-  [136, 40],  // #3
-  [168, 38],  // #4
-  [140, 78],  // #5
-  [168, 72],  // #6
-  [138, 114], // #7
-  [168, 108], // #8
-  [140, 150], // #9
-  [168, 144], // #10
-  [138, 186], // #11
-  [168, 180], // #12
-  [140, 218], // #13
-  [168, 214], // #14
-  [138, 246], // #15
-  [168, 246], // #16
-].sort((a, b) => (Math.abs(a[0] - b[0]) > 22 ? a[0] - b[0] : a[1] - b[1]));
+  [92, 82],   // #1: Nguyễn Thị Thơ (left serif tip)
+  [114, 62],  // #2: Trần Vận Linh (upper serif join)
+  // 7 equal rows (y = 39, 73, 107, 141, 175, 209, 243) x 2 equal columns (x = 137, 167)
+  [137, 39],  // #3
+  [167, 39],  // #4
+  [137, 73],  // #5
+  [167, 73],  // #6
+  [137, 107], // #7
+  [167, 107], // #8
+  [137, 141], // #9
+  [167, 141], // #10
+  [137, 175], // #11
+  [167, 175], // #12
+  [137, 209], // #13
+  [167, 209], // #14
+  [137, 242], // #15
+  [167, 242], // #16
+];
 
-// Evenly spaced, staggered organic seeds for "2" (25 balanced polygons matching reference image)
+// Mathematically verified equal-area Lloyd's Relaxation centroids inside DIGIT_2_PATH (zero tiny slivers!)
 const SEEDS_2 = [
-  [244, 84],
-  [254, 52],
-  [284, 36],
-  [318, 34],
-  [352, 40],
-  [380, 58],
-  [392, 88],
-  [386, 120],
-  [366, 146],
-  [342, 168],
-  [314, 184],
-  [284, 198],
-  [252, 214],
-  [234, 242],
-  [264, 244],
-  [294, 238],
-  [324, 240],
-  [354, 238],
-  [384, 240],
-  [404, 236],
-  [264, 194],
-  [298, 164],
-  [336, 144],
-  [364, 110],
-  [356, 72],
-].sort((a, b) => (Math.abs(a[0] - b[0]) > 22 ? a[0] - b[0] : a[1] - b[1]));
+  [234, 78],
+  [256, 47],
+  [260, 84],
+  [289, 56],
+  [294, 30],
+  [327, 41],
+  [359, 40],
+  [361, 76],
+  [388, 61],
+  [394, 96],
+  [363, 118],
+  [389, 131],
+  [337, 152],
+  [362, 159],
+  [322, 179],
+  [288, 187],
+  [257, 210],
+  [232, 237],
+  [273, 242],
+  [299, 216],
+  [316, 244],
+  [342, 224],
+  [362, 244],
+  [389, 221],
+  [398, 244],
+];
 
 function clipPolygonByHalfPlane(poly, a, b, c) {
   if (poly.length === 0) return [];
@@ -120,7 +123,12 @@ const UNLIT_GRADIENTS = [
 
 const LIT_GRADIENTS = ['url(#goldShard1)', 'url(#goldShard2)', 'url(#goldShard3)'];
 
-export default function MosaicTwelve({ wishByPiece, onSelectPiece, isAllCompleted = false }) {
+export default function MosaicTwelve({
+  wishByPiece,
+  onSelectPiece,
+  isAllCompleted = false,
+  goldWaveActive = false,
+}) {
   const [hintPiece, setHintPiece] = useState(1);
 
   const { cells1, cells2 } = useMemo(() => {
@@ -160,14 +168,20 @@ export default function MosaicTwelve({ wishByPiece, onSelectPiece, isAllComplete
     <g clipPath={`url(#${clipId})`}>
       {cells.map((cell) => {
         const wish = wishByPiece.get(cell.pieceIndex);
-        const isLit = Boolean(wish);
-        const hasAvatar = Boolean(wish && wish.avatarUrl);
+        const staff = STAFF_BY_PIECE.get(cell.pieceIndex);
+        const hasWish = Boolean(wish);
+        const isLit = hasWish || goldWaveActive;
         const isHint = !isLit && hintPiece === cell.pieceIndex;
-        const fill = hasAvatar
-          ? `url(#avatar-piece-${cell.pieceIndex})`
-          : isLit
-            ? LIT_GRADIENTS[cell.pieceIndex % LIT_GRADIENTS.length]
-            : UNLIT_GRADIENTS[cell.pieceIndex % UNLIT_GRADIENTS.length];
+        const hasStaffPhoto = Boolean(staff && staff.avatarUrl) && !goldWaveActive;
+        const fill = goldWaveActive
+          ? LIT_GRADIENTS[cell.pieceIndex % LIT_GRADIENTS.length]
+          : hasWish && wish.avatarUrl
+            ? `url(#avatar-piece-${cell.pieceIndex})`
+            : hasStaffPhoto
+              ? `url(#staff-avatar-${cell.pieceIndex})`
+              : isLit
+                ? LIT_GRADIENTS[cell.pieceIndex % LIT_GRADIENTS.length]
+                : UNLIT_GRADIENTS[cell.pieceIndex % UNLIT_GRADIENTS.length];
         const hasCapsule = Boolean(wish && wish.futureNote);
 
         return (
@@ -175,14 +189,21 @@ export default function MosaicTwelve({ wishByPiece, onSelectPiece, isAllComplete
             <path
               d={cell.d}
               fill={fill}
-              className={`mosaic-piece ${isLit ? 'is-lit' : 'is-unlit'} ${hasAvatar ? 'has-avatar' : ''} ${isHint ? 'is-hint-pulse' : ''}`}
+              style={
+                goldWaveActive
+                  ? { animationDelay: `${(cell.pieceIndex * 0.032).toFixed(3)}s` }
+                  : undefined
+              }
+              className={`mosaic-piece ${isLit ? 'is-lit' : 'is-unlit'} ${hasWish ? 'has-avatar' : hasStaffPhoto ? 'is-staff-dim' : ''} ${isHint ? 'is-hint-pulse' : ''} ${goldWaveActive ? 'is-gold-wave' : ''}`}
               onClick={() => onSelectPiece(cell.pieceIndex, wish || null)}
               role="button"
               tabIndex={0}
               aria-label={
-                isLit
+                hasWish
                   ? `Mảnh ghép ${cell.pieceIndex}: lời chúc từ ${wish.author}${wish.joinYear ? ` (gia nhập ${wish.joinYear})` : ''}${hasCapsule ? ' — có Cam kết 2027' : ''}`
-                  : `Mảnh ghép ${cell.pieceIndex}: bấm để mở thông điệp`
+                  : staff
+                    ? `Mảnh ghép ${cell.pieceIndex} của ${staff.name} (${staff.department}) — bấm để thắp sáng`
+                    : `Mảnh ghép ${cell.pieceIndex}: bấm để mở thông điệp`
               }
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
@@ -192,9 +213,11 @@ export default function MosaicTwelve({ wishByPiece, onSelectPiece, isAllComplete
               }}
             >
               <title>
-                {isLit
+                {hasWish
                   ? `#${cell.pieceIndex} • ${wish.author}${wish.joinYear ? ` (Gia nhập ${wish.joinYear})` : ''}: "${wish.text}"${hasCapsule ? ' ⏳ [Có Cam kết 2027]' : ''}`
-                  : `Mảnh ghép #${cell.pieceIndex} — Bấm để mở thông điệp & gửi điều ước!`}
+                  : staff
+                    ? `Mảnh ghép #${cell.pieceIndex} • ${staff.name} (${staff.department}) — Bấm để thắp sáng!`
+                    : `Mảnh ghép #${cell.pieceIndex} — Bấm để mở thông điệp & gửi điều ước!`}
               </title>
             </path>
             {hasCapsule && (
@@ -213,43 +236,77 @@ export default function MosaicTwelve({ wishByPiece, onSelectPiece, isAllComplete
     </g>
   );
 
+  const allCells = useMemo(() => [...cells1, ...cells2], [cells1, cells2]);
+
   const avatarPatterns = useMemo(() => {
     const list = [];
     wishByPiece.forEach((wish, pieceIndex) => {
       if (wish && wish.avatarUrl) {
-        list.push({ pieceIndex, avatarUrl: wish.avatarUrl });
+        const cell = allCells.find((c) => c.pieceIndex === pieceIndex);
+        if (cell) {
+          list.push({ pieceIndex, avatarUrl: wish.avatarUrl, cx: cell.cx, cy: cell.cy });
+        }
       }
     });
     return list;
-  }, [wishByPiece]);
+  }, [wishByPiece, allCells]);
 
   return (
-    <div className={`mosaic-twelve-wrap ${isAllCompleted ? 'is-grand-complete' : ''}`}>
+    <div className={`mosaic-twelve-wrap ${isAllCompleted || goldWaveActive ? 'is-grand-complete' : ''}`}>
       <svg
-        className={`mosaic-twelve-svg ${isAllCompleted ? 'is-grand-complete' : ''}`}
+        className={`mosaic-twelve-svg ${isAllCompleted || goldWaveActive ? 'is-grand-complete' : ''}`}
         viewBox="50 6 382 266"
         xmlns="http://www.w3.org/2000/svg"
       >
         <defs>
-          {avatarPatterns.map(({ pieceIndex, avatarUrl }) => (
-            <pattern
-              key={pieceIndex}
-              id={`avatar-piece-${pieceIndex}`}
-              patternUnits="objectBoundingBox"
-              patternContentUnits="objectBoundingBox"
-              width="1"
-              height="1"
-            >
-              <image
-                href={avatarUrl}
-                x="0"
-                y="0"
-                width="1"
-                height="1"
-                preserveAspectRatio="xMidYMid slice"
-              />
-            </pattern>
-          ))}
+          {allCells.map((cell) => {
+            const staff = STAFF_BY_PIECE.get(cell.pieceIndex);
+            if (!staff) return null;
+            const winSize = 33;
+            return (
+              <pattern
+                key={`staff-${cell.pieceIndex}`}
+                id={`staff-avatar-${cell.pieceIndex}`}
+                patternUnits="userSpaceOnUse"
+                x={cell.cx - winSize / 2}
+                y={cell.cy - winSize / 2}
+                width={winSize}
+                height={winSize}
+              >
+                <image
+                  href={staff.avatarUrl}
+                  x="0"
+                  y="0"
+                  width={winSize}
+                  height={winSize}
+                  preserveAspectRatio="xMidYMid slice"
+                />
+              </pattern>
+            );
+          })}
+          {avatarPatterns.map(({ pieceIndex, avatarUrl, cx, cy }) => {
+            const winSize = 33;
+            return (
+              <pattern
+                key={pieceIndex}
+                id={`avatar-piece-${pieceIndex}`}
+                patternUnits="userSpaceOnUse"
+                x={cx - winSize / 2}
+                y={cy - winSize / 2}
+                width={winSize}
+                height={winSize}
+              >
+                <image
+                  href={avatarUrl}
+                  x="0"
+                  y="0"
+                  width={winSize}
+                  height={winSize}
+                  preserveAspectRatio="xMidYMid slice"
+                />
+              </pattern>
+            );
+          })}
           <clipPath id="clip-digit-1">
             <path d={DIGIT_1_PATH} />
           </clipPath>

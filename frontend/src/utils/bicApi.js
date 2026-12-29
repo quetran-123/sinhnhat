@@ -111,7 +111,7 @@ async function sendToEmail(entry) {
           ...(entry.joinYear ? { 'Năm gia nhập BIC Cửu Long': String(entry.joinYear) } : {}),
           'Một từ dành cho BIC Cửu Long': entry.keyword || 'Gắn kết',
           'Điều ước tuổi mới': entry.text,
-          ...(entry.futureNote ? { '⏳ Cam kết & Hộp thời gian năm 2027': entry.futureNote } : {}),
+          ...(entry.futureNote ? { '⏳ Cam kết cho năm 2027': entry.futureNote } : {}),
           'Thời gian': new Date().toLocaleString('vi-VN'),
           _subject: `🏆 [Mảnh ghép #${entry.pieceIndex || ''}] Điều ước 12 năm BIC Cửu Long — ${entry.author}`,
           _template: 'table',

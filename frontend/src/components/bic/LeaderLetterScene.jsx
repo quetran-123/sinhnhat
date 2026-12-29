@@ -1,14 +1,12 @@
 import { useState } from 'react';
-import confetti from 'canvas-confetti';
-import { ChevronLeft, ChevronRight, Heart, RotateCcw, Sparkles } from 'lucide-react';
+import { ChevronLeft, Heart, RotateCcw, Sparkles } from 'lucide-react';
 
 /**
- * Nội dung "Lời nhắn từ Chị" — Mẹ có thể sửa lời chúc hoặc thêm ảnh chân dung tại đây:
+ * Nội dung "Lời nhắn từ Ban Giám đốc" — Mẹ có thể sửa lời chúc hoặc thêm ảnh tại đây:
  * - portraitImage: đặt ảnh vào frontend/public/album/giam-doc.jpg rồi điền '/album/giam-doc.jpg'
  */
 const LEADER_LETTER = {
   portraitImage: null,
-  badge: 'LỜI NHẮN TỪ GIÁM ĐỐC • 01.01.2027',
   title: 'Gửi Đại Gia Đình BIC\u00A0Cửu\u00A0Long Thương\u00A0Mến',
   salutation: 'Thân gửi toàn thể anh chị em BIC Cửu Long,',
   paragraphs: [
@@ -17,43 +15,63 @@ const LEADER_LETTER = {
     'Bước sang tuổi 12 và năm mới 2027, chúc đại gia đình BIC Cửu Long của chúng ta luôn giữ vững ngọn lửa nhiệt huyết, mạnh mẽ bứt phá và gặt hái thêm nhiều cột mốc rực rỡ. Chúc mỗi thành viên thật nhiều sức khỏe, bình an và hạnh phúc viên mãn!',
   ],
   closing: 'Thương mến và tự hào về tất cả chúng ta,',
-  signatureName: 'Giám đốc',
+  signatureName: 'Ban Giám đốc',
   signatureRole: 'Công ty Bảo hiểm BIDV Cửu Long',
 };
+
+// 5 graceful swirling golden fairy-dust trails orbiting around the floating translucent envelope
+const SWIRL_TRAILS = [
+  [
+    [130, 178], [148, 160], [168, 144], [192, 130], [218, 118],
+    [244, 110], [270, 105], [296, 102], [322, 102],
+  ],
+  [
+    [390, 82], [412, 92], [430, 108], [442, 128], [446, 150],
+    [440, 174], [426, 194], [406, 208],
+  ],
+  [
+    [352, 224], [380, 228], [410, 230], [442, 228], [474, 220],
+    [504, 208], [534, 192], [562, 174], [588, 154],
+  ],
+  [
+    [248, 178], [254, 204], [264, 228], [280, 248], [302, 264],
+    [328, 274], [356, 278], [384, 276],
+  ],
+  [
+    [186, 84], [210, 96], [236, 108], [264, 118], [292, 128], [318, 138],
+  ],
+];
 
 export default function LeaderLetterScene({ onBack, onNext }) {
   const [unsealed, setUnsealed] = useState(false);
 
   const handleBreakSeal = () => {
     setUnsealed(true);
-    confetti({
-      particleCount: 60,
-      spread: 85,
-      startVelocity: 30,
-      origin: { x: 0.5, y: 0.46 },
-      colors: ['#F5C86B', '#FFE599', '#D93848', '#7EF9EC', '#FFFFFF'],
-    });
   };
 
   return (
-    <section className="bic-scene bic-scene-leader" key="scene-3-leader">
-      <div className="leader-stage-header">
-        <div className="album-eyebrow">
-          <span>✦</span>
-          <span>KHOẢNH KHẮC LẮNG ĐỌNG • DẤU ẤN 12 NĂM</span>
-          <span>✦</span>
-        </div>
-        <h2 className="leader-stage-heading">Lời Nhắn Từ Giám Đốc</h2>
-      </div>
+    <section className="bic-scene bic-scene-leader leader-cinematic-scene" key="scene-3-leader">
+      {!unsealed ? (
+        /* PHASE 1: DREAMY FLOATING GLASS ENVELOPE + SWIRLING GOLDEN FIREFLIES */
+        <div className="director-sealed-stage">
+          <div className="director-top-date">
+            <span>01.01.2027</span>
+            <span className="director-date-star">✦</span>
+            <span>BIC CỬU LONG</span>
+          </div>
 
-      <div className="leader-stage-center">
-        {!unsealed ? (
-          /* PHASE 1: CENTER-STAGE LUXURY WAX-SEALED ENVELOPE */
+          <h2 className="director-poetic-title">
+            <span className="line-cream">Lời tri ân sâu sắc,</span>
+            <span className="line-gold">gửi trọn yêu thương</span>
+          </h2>
+
+          {/* Interactive Floating Translucent Envelope with Swirling Firefly Trails */}
           <div
-            className="wax-envelope-card stage-envelope"
+            className="director-envelope-orbit"
             onClick={handleBreakSeal}
             role="button"
             tabIndex={0}
+            aria-label="Mở thư lời nhắn từ Ban Giám đốc"
             onKeyDown={(e) => {
               if (e.key === 'Enter' || e.key === ' ') {
                 e.preventDefault();
@@ -61,42 +79,54 @@ export default function LeaderLetterScene({ onBack, onNext }) {
               }
             }}
           >
-            <div className="wax-env-spotlight" aria-hidden="true" />
-            <div className="wax-env-flap" aria-hidden="true" />
-            <div className="wax-env-border" aria-hidden="true" />
-
-            <div className="wax-env-top-label">
-              <span>✦</span>
-              <span>THƯ NIÊM PHONG ĐẶC BIỆT</span>
-              <span>✦</span>
-            </div>
-
-            <h3 className="wax-env-heading">Gửi Đại Gia Đình BIC{'\u00A0'}Cửu{'\u00A0'}Long</h3>
-            <p className="wax-env-to">Kỷ niệm 12 năm thành lập • 01.01.2015 – 01.01.2027</p>
-
-            <button
-              type="button"
-              className="wax-seal-btn stage-wax-seal"
-              onClick={(e) => {
-                e.stopPropagation();
-                handleBreakSeal();
-              }}
-              aria-label="Mở dấu sáp niêm phong"
+            {/* Swirling Golden Fairy-Dust Particle Trails SVG */}
+            <svg
+              className="director-swirl-svg"
+              viewBox="0 0 700 320"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
             >
-              <span className="wax-seal-ring" aria-hidden="true" />
-              <span className="wax-seal-inner">
-                <span className="wax-seal-mono">BIC</span>
-                <span className="wax-seal-sub">12 NĂM</span>
-              </span>
-            </button>
+              <defs>
+                <filter id="fireflyGlow" x="-50%" y="-50%" width="200%" height="200%">
+                  <feGaussianBlur stdDeviation="3.2" result="blur" />
+                  <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+              </defs>
+              {SWIRL_TRAILS.map((trail, tIdx) => (
+                <g key={tIdx} className={`swirl-trail-group trail-${tIdx}`}>
+                  {trail.map(([cx, cy], pIdx) => (
+                    <circle
+                      key={pIdx}
+                      cx={cx}
+                      cy={cy}
+                      r={pIdx % 3 === 0 ? 3.1 : 2.2}
+                      fill="#FFE89E"
+                      filter="url(#fireflyGlow)"
+                      className="swirl-firefly-dot"
+                      style={{
+                        animationDelay: `${(tIdx * 0.45 + pIdx * 0.14).toFixed(2)}s`,
+                      }}
+                    />
+                  ))}
+                </g>
+              ))}
+            </svg>
 
-            <p className="wax-env-hint">
-              <Sparkles size={15} />
-              <span>Chạm vào dấu sáp để mở thư</span>
-            </p>
+            {/* Translucent Frosted Emerald Tilted Envelope */}
+            <div className="director-glass-envelope">
+              <div className="glass-env-flap" aria-hidden="true" />
+              <div className="glass-env-seal">
+                <span>BIC</span>
+              </div>
+            </div>
           </div>
-        ) : (
-          /* PHASE 2: UNFOLDED CREAM-GOLD LUXURY LETTER ON STAGE */
+        </div>
+      ) : (
+        /* PHASE 2: UNFOLDED CREAM-GOLD LUXURY LETTER */
+        <div className="leader-stage-center">
           <div className="leader-letter-paper stage-letter-paper">
             <div className="leader-letter-crest">
               <div className="leader-portrait-ring">
@@ -129,13 +159,13 @@ export default function LeaderLetterScene({ onBack, onNext }) {
               <span className="leader-signature-role">{LEADER_LETTER.signatureRole}</span>
             </div>
           </div>
-        )}
-      </div>
+        </div>
+      )}
 
       <div className="leader-stage-footer">
         <button type="button" className="bic-btn-ghost-dark" onClick={onBack}>
           <ChevronLeft size={16} />
-          <span>Album Ký Ức</span>
+          <span>Trở lại phim</span>
         </button>
 
         {unsealed && (
@@ -149,9 +179,13 @@ export default function LeaderLetterScene({ onBack, onNext }) {
           </button>
         )}
 
-        <button type="button" className="bic-btn-gold" onClick={onNext}>
-          <span>Thắp sáng tuổi 12</span>
-          <ChevronRight size={18} />
+        <button type="button" className="btn-director-special" onClick={onNext}>
+          <span className="director-btn-shimmer" aria-hidden="true" />
+          <span className="director-btn-seal" aria-hidden="true">
+            <Sparkles size={14} />
+          </span>
+          <span>Một điều bí mật đang chờ bạn...</span>
+          <span className="director-btn-arrow" aria-hidden="true">→</span>
         </button>
       </div>
     </section>

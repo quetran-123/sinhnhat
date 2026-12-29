@@ -5473,14 +5473,21 @@
    ========================================================= */
 .bic-corner-brand {
   position: fixed;
-  top: 20px;
+  top: 18px;
   left: 26px;
   z-index: 25;
   display: inline-flex;
-  align-items: center;
-  gap: 9px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
   pointer-events: none;
   filter: drop-shadow(0 3px 12px rgba(0, 0, 0, 0.38));
+}
+
+.bic-corner-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
 }
 
 .bic-corner-mark {
@@ -5499,10 +5506,29 @@
   transform: translateY(1px);
 }
 
+.bic-corner-swoosh {
+  width: 178px;
+  height: auto;
+  margin-top: -2px;
+  margin-left: -4px;
+  overflow: visible;
+  display: block;
+}
+
+.corner-swoosh-star {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: dialGlintPulse 2.8s ease-in-out infinite;
+}
+
 @media (max-width: 720px) {
   .bic-corner-brand {
     top: 10px;
     left: 12px;
+    gap: 0;
+  }
+
+  .bic-corner-row {
     gap: 6px;
   }
 
@@ -5513,6 +5539,11 @@
   .bic-corner-branch {
     font-size: 10px;
     letter-spacing: 1px;
+  }
+
+  .bic-corner-swoosh {
+    width: 118px;
+    margin-left: -2px;
   }
 }
 
@@ -5525,4 +5556,3360 @@
 
 .cinema-spotlight-screen.is-flashback .spotlight-story {
   animation: none;
+}
+
+
+/* =========================================================
+   HỘP THỜI GIAN — ALBUM KÝ ỨC PHIÊN BẢN MỚI (FULL-BLEED + 2 CUỘN PHIM SÓNG)
+   ========================================================= */
+.tc-album-scene {
+  padding: 12px 0 12px;
+  gap: 6px;
+}
+
+.tc-header {
+  gap: 6px;
+}
+
+.tc-title-ornament {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  width: min(92vw, 760px);
+}
+
+.tc-orn-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(245, 200, 107, 0.55) 50%, transparent 100%);
+}
+
+.tc-main-title {
+  margin: 0;
+  font-family: 'Playfair Display', 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: clamp(22px, 2.8vw, 34px);
+  font-weight: 600;
+  color: #f6df9d;
+  white-space: nowrap;
+  text-shadow: 0 3px 16px rgba(0, 0, 0, 0.4);
+}
+
+.tc-theater-stage {
+  width: 100vw;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  overflow: hidden;
+  padding: 2px 0;
+  position: relative;
+  z-index: 6;
+}
+
+/* Sleek Top & Bottom Undulating 35mm Filmstrips */
+.tc-film-lane {
+  height: clamp(86px, 12.8vh, 110px);
+  flex-shrink: 0;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 6%, #000 94%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 6%, #000 94%, transparent 100%);
+}
+
+.tc-film-card {
+  margin-top: -40px;
+}
+
+.tc-film-card.is-spotlighted {
+  border-top-color: #fff3c4;
+  border-bottom-color: #fff3c4;
+  box-shadow: 0 0 22px rgba(245, 200, 107, 0.55);
+  filter: brightness(1.16);
+}
+
+.tc-sprockets {
+  height: 7px;
+  background-size: 100% 4px;
+}
+
+.tc-film-thumb {
+  position: relative;
+  width: 100%;
+  height: clamp(60px, 8.8vh, 78px);
+  overflow: hidden;
+  background: #011c1e;
+}
+
+.tc-thumb-year {
+  position: absolute;
+  left: 6px;
+  bottom: 4px;
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff5d6;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+  pointer-events: none;
+}
+
+/* Giant Full-Bleed Widescreen "Hộp Thời Gian" Cinema Screen */
+.tc-hero-screen {
+  position: relative;
+  width: min(92vw, 1020px);
+  flex: 1 1 auto;
+  min-height: 220px;
+  max-height: 49vh;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1.5px solid rgba(245, 200, 107, 0.42);
+  background: #011e20;
+  box-shadow: 0 22px 56px rgba(0, 0, 0, 0.58), 0 0 36px rgba(245, 200, 107, 0.14);
+  cursor: pointer;
+  z-index: 12;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.tc-hero-screen:hover {
+  border-color: rgba(255, 224, 138, 0.72);
+}
+
+.tc-hero-screen.is-flashback {
+  border-color: rgba(255, 232, 150, 0.9);
+  box-shadow: 0 22px 56px rgba(0, 0, 0, 0.6), 0 0 46px rgba(245, 200, 107, 0.36);
+}
+
+.tc-hero-bg-img,
+.tc-hero-bg-mockup {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.tc-mockup-art {
+  position: absolute;
+  right: 11%;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.tc-art-halo {
+  position: absolute;
+  width: 210px;
+  height: 210px;
+  border-radius: 50%;
+  border: 1px dashed rgba(255, 224, 138, 0.25);
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.tc-art-icon {
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  border: 2px solid rgba(245, 200, 107, 0.72);
+  background: rgba(2, 26, 28, 0.45);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32);
+}
+
+.tc-art-note {
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(255, 243, 196, 0.8);
+  background: rgba(1, 20, 22, 0.55);
+  padding: 3px 12px;
+  border-radius: 999px;
+}
+
+.tc-hero-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(1, 14, 16, 0.04) 0%, rgba(1, 14, 16, 0.08) 42%, rgba(1, 14, 16, 0.78) 100%),
+    radial-gradient(ellipse 68% 72% at 14% 88%, rgba(1, 16, 18, 0.62) 0%, transparent 72%);
+  pointer-events: none;
+}
+
+.tc-hero-overlay {
+  position: relative;
+  z-index: 3;
+  height: 100%;
+  max-width: 66%;
+  padding: clamp(18px, 3vh, 28px) clamp(22px, 3.2vw, 38px);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  text-align: left;
+  gap: 3px;
+}
+
+.tc-hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+  color: rgba(242, 250, 248, 0.92);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.72);
+  margin-bottom: 2px;
+}
+
+.tc-slash,
+.tc-dot {
+  color: #f5c86b;
+}
+
+.tc-hero-year {
+  font-family: 'Playfair Display', 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-weight: 700;
+  font-size: clamp(28px, 4.4vh, 48px);
+  line-height: 1.05;
+  color: #f7dc94;
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.75);
+  margin-bottom: 2px;
+}
+
+.tc-hero-title {
+  margin: 0;
+  font-family: 'Playfair Display', 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-weight: 700;
+  font-size: clamp(22px, 3.4vh, 36px);
+  line-height: 1.18;
+  color: #fce8b2;
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.8);
+}
+
+.tc-hero-caption {
+  margin: 4px 0 0;
+  font-size: clamp(13px, 1.65vh, 15.5px);
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.95);
+  max-width: 520px;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85);
+}
+
+.tc-hero-controls {
+  position: absolute;
+  right: 18px;
+  bottom: 16px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(1, 22, 24, 0.72);
+  border: 1px solid rgba(245, 200, 107, 0.38);
+  backdrop-filter: blur(8px);
+}
+
+.tc-hero-counter {
+  font-size: 12px;
+  font-weight: 700;
+  color: #f6e7b4;
+  min-width: 42px;
+  text-align: center;
+}
+
+.tc-hero-progress-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3.5px;
+  background: rgba(255, 255, 255, 0.16);
+  z-index: 5;
+}
+
+.tc-hero-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #7ef9ec 0%, #f5c86b 65%, #fff0b8 100%);
+  box-shadow: 0 0 10px rgba(245, 200, 107, 0.75);
+  transition: width 0.32s ease;
+}
+
+@media (max-width: 720px) {
+  .tc-main-title {
+    font-size: 19px;
+    white-space: normal;
+  }
+
+  .tc-orn-line {
+    display: none;
+  }
+
+  .tc-film-lane {
+    height: 74px;
+  }
+
+  .tc-film-card {
+    margin-top: -34px;
+  }
+
+  .tc-film-thumb {
+    height: 54px;
+  }
+
+  .tc-hero-overlay {
+    max-width: 100%;
+    justify-content: flex-end;
+    padding: 16px 16px 46px;
+  }
+
+  .tc-mockup-art {
+    right: 50%;
+    top: 28%;
+    transform: translate(50%, -50%) scale(0.72);
+    opacity: 0.55;
+  }
+
+  .tc-hero-year {
+    font-size: 36px;
+  }
+
+  .tc-hero-title {
+    font-size: 19px;
+  }
+
+  .tc-hero-caption {
+    font-size: 12.5px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .tc-hero-controls {
+    right: 10px;
+    bottom: 10px;
+    padding: 4px 8px;
+  }
+}
+
+
+/* =========================================================
+   SPECIAL TRANSITION BUTTON -> LỜI NHẮN TỪ BAN GIÁM ĐỐC
+   ========================================================= */
+.btn-director-special {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 20px 9px 11px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 224, 138, 0.78);
+  background: linear-gradient(135deg, rgba(6, 78, 76, 0.92) 0%, rgba(3, 44, 46, 0.96) 55%, rgba(112, 74, 16, 0.85) 100%);
+  color: #fff6dc;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.25px;
+  cursor: pointer;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.42), 0 0 22px rgba(245, 200, 107, 0.28);
+  transition: transform 0.24s ease, box-shadow 0.24s ease, border-color 0.24s ease;
+}
+
+.btn-director-special:hover {
+  transform: translateY(-2px) scale(1.03);
+  border-color: #fff7d6;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48), 0 0 30px rgba(245, 200, 107, 0.5);
+}
+
+.director-btn-shimmer {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 22%, rgba(255, 238, 178, 0.35) 48%, transparent 72%);
+  transform: translateX(-120%);
+  animation: directorBtnSweep 3.4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes directorBtnSweep {
+  0%, 35% { transform: translateX(-120%); }
+  65%, 100% { transform: translateX(130%); }
+}
+
+.director-btn-seal {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #ffe08a 0%, #d89624 100%);
+  color: #032628;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 12px rgba(245, 200, 107, 0.65);
+  flex-shrink: 0;
+}
+
+.director-btn-arrow {
+  color: #ffe08a;
+  font-size: 16px;
+  transition: transform 0.22s ease;
+}
+
+.btn-director-special:hover .director-btn-arrow {
+  transform: translateX(4px);
+}
+
+/* =========================================================
+   SCENE 4: DREAMY FLOATING GLASS ENVELOPE + GOLDEN FIREFLIES
+   ========================================================= */
+.leader-cinematic-scene {
+  justify-content: space-between;
+}
+
+.director-sealed-stage {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 8px;
+}
+
+.director-top-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2.6px;
+  color: rgba(232, 245, 242, 0.88);
+  text-transform: uppercase;
+}
+
+.director-date-star {
+  color: #f5d27a;
+  font-size: 11px;
+}
+
+.director-poetic-title {
+  margin: 2px 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: 'Playfair Display', 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-weight: 700;
+  font-size: clamp(36px, 6.2vh, 66px);
+  line-height: 1.08;
+  text-shadow: 0 6px 26px rgba(0, 0, 0, 0.42);
+}
+
+.director-poetic-title .line-cream {
+  color: #efe9d4;
+}
+
+.director-poetic-title .line-gold {
+  color: #e6c675;
+}
+
+/* Floating Frosted-Glass Envelope + Swirling Golden Firefly Trails */
+.director-envelope-orbit {
+  position: relative;
+  width: min(94vw, 660px);
+  height: clamp(190px, 31vh, 275px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  margin: 2px 0;
+}
+
+.director-swirl-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.swirl-trail-group {
+  transform-origin: 350px 160px;
+  animation: swirlDriftGentle 10s ease-in-out infinite alternate;
+}
+
+.swirl-trail-group.trail-1,
+.swirl-trail-group.trail-3 {
+  animation-direction: alternate-reverse;
+  animation-duration: 12s;
+}
+
+@keyframes swirlDriftGentle {
+  0% { transform: rotate(-2.5deg) scale(0.98); }
+  100% { transform: rotate(2.5deg) scale(1.03); }
+}
+
+.swirl-firefly-dot {
+  animation: fireflyTwinkle 2.6s ease-in-out infinite;
+}
+
+@keyframes fireflyTwinkle {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+
+.director-glass-envelope {
+  position: relative;
+  width: clamp(178px, 24vw, 232px);
+  height: clamp(114px, 15.5vw, 148px);
+  border-radius: 10px;
+  border: 1px solid rgba(176, 232, 224, 0.28);
+  background: linear-gradient(145deg, rgba(64, 138, 130, 0.42) 0%, rgba(28, 86, 82, 0.34) 100%);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow:
+    0 20px 44px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transform: rotate(-6deg);
+  animation: glassEnvFloat 4.2s ease-in-out infinite;
+  transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.director-envelope-orbit:hover .director-glass-envelope {
+  border-color: rgba(255, 224, 138, 0.72);
+  box-shadow:
+    0 24px 52px rgba(0, 0, 0, 0.48),
+    0 0 34px rgba(245, 200, 107, 0.34);
+}
+
+@keyframes glassEnvFloat {
+  0%, 100% { transform: rotate(-6deg) translateY(0px); }
+  50% { transform: rotate(-4.5deg) translateY(-8px); }
+}
+
+.glass-env-flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 62%;
+  background: linear-gradient(180deg, rgba(168, 226, 218, 0.16) 0%, rgba(18, 72, 68, 0.12) 100%);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  pointer-events: none;
+}
+
+.glass-env-seal {
+  position: relative;
+  z-index: 2;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(168, 226, 218, 0.45);
+  background: radial-gradient(circle at 35% 30%, rgba(16, 110, 104, 0.85) 0%, rgba(6, 62, 60, 0.92) 100%);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.36);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.glass-env-seal span {
+  font-family: 'Be Vietnam Pro', sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  color: rgba(210, 244, 238, 0.9);
+}
+
+.director-bottom-call {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.director-subtitle {
+  margin: 0;
+  font-family: 'Playfair Display', 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-weight: 700;
+  font-size: clamp(24px, 3.4vh, 36px);
+  color: #ede6d0;
+  text-shadow: 0 4px 16px rgba(0, 0, 0, 0.38);
+}
+
+.director-open-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 18px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(235, 245, 242, 0.9);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  cursor: pointer;
+  transition: color 0.2s ease, transform 0.2s ease, background 0.2s ease;
+}
+
+.director-open-link:hover {
+  color: #ffe08a;
+  background: rgba(245, 200, 107, 0.14);
+  transform: translateY(-1px);
+}
+
+@media (max-width: 720px) {
+  .director-poetic-title {
+    font-size: 32px;
+  }
+
+  .director-envelope-orbit {
+    height: 175px;
+  }
+
+  .director-subtitle {
+    font-size: 22px;
+  }
+
+  .btn-director-special {
+    font-size: 12.5px;
+    padding: 7px 14px 7px 8px;
+    gap: 7px;
+  }
+
+  .director-btn-seal {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+
+/* Automatic Cinematic Dissolve from Final Album Frame -> Director's Letter */
+.tc-album-scene.is-ending-to-director {
+  animation: tcCinematicDissolve 0.68s ease-in forwards;
+  pointer-events: none;
+}
+
+@keyframes tcCinematicDissolve {
+  0% {
+    opacity: 1;
+    filter: brightness(1);
+    transform: scale(1);
+  }
+  55% {
+    opacity: 0.72;
+    filter: brightness(1.35);
+    transform: scale(1.015);
+  }
+  100% {
+    opacity: 0;
+    filter: brightness(1.7);
+    transform: scale(1.035);
+  }
+}
+
+.tc-footer-minimal {
+  justify-content: space-between;
+}
+
+.tc-footer-spacer {
+  width: 96px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 720px) {
+  .tc-footer-spacer {
+    display: none;
+  }
+}
+
+
+/* =========================================================
+   SCENE 5 ONLY: LIVELY FLYING CHIBI BIRTHDAY MASCOTS (12 FLYERS)
+   ========================================================= */
+.scene5-mascots-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  overflow: hidden;
+}
+
+.scene5-mascot {
+  position: absolute;
+  height: auto;
+  object-fit: contain;
+  will-change: transform;
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.34)) drop-shadow(0 0 18px rgba(245, 200, 107, 0.24));
+}
+
+/* --- 4 Hero Mascots: wide graceful figure-8 floating loops --- */
+.m-hero-1 {
+  width: clamp(130px, 13vw, 195px);
+  left: 3.5vw;
+  top: 12vh;
+  opacity: 0.94;
+  animation: mascotFigureEightA 11s ease-in-out infinite;
+}
+
+.m-hero-2 {
+  width: clamp(130px, 13vw, 195px);
+  left: 6vw;
+  bottom: 10vh;
+  opacity: 0.94;
+  animation: mascotFigureEightB 12.5s ease-in-out infinite;
+}
+
+.m-hero-3 {
+  width: clamp(130px, 13vw, 195px);
+  right: 3.5vw;
+  top: 10vh;
+  opacity: 0.94;
+  animation: mascotFigureEightB 11.5s ease-in-out infinite;
+}
+
+.m-hero-4 {
+  width: clamp(135px, 13.5vw, 205px);
+  right: 5.5vw;
+  bottom: 9vh;
+  opacity: 0.94;
+  animation: mascotFigureEightA 13s ease-in-out infinite;
+}
+
+/* --- 4 Mid-ground Mascots: gentle orbital swoops --- */
+.m-mid-1 {
+  width: clamp(92px, 9vw, 136px);
+  left: 16vw;
+  top: 42vh;
+  opacity: 0.82;
+  animation: mascotOrbitWide 14s ease-in-out infinite;
+}
+
+.m-mid-2 {
+  width: clamp(92px, 9vw, 136px);
+  right: 16vw;
+  top: 40vh;
+  opacity: 0.82;
+  animation: mascotOrbitWideRev 15s ease-in-out infinite;
+}
+
+.m-mid-3 {
+  width: clamp(86px, 8.2vw, 126px);
+  left: 22vw;
+  top: 7vh;
+  opacity: 0.78;
+  animation: mascotFigureEightB 13.5s ease-in-out infinite;
+  animation-delay: -3s;
+}
+
+.m-mid-4 {
+  width: clamp(86px, 8.2vw, 126px);
+  right: 22vw;
+  top: 7vh;
+  opacity: 0.78;
+  animation: mascotFigureEightA 14.5s ease-in-out infinite;
+  animation-delay: -5s;
+}
+
+/* --- 4 Background Flyers: gliding all the way across the sky! --- */
+.m-fly-1 {
+  width: clamp(74px, 7.2vw, 110px);
+  top: 22vh;
+  left: -140px;
+  opacity: 0.74;
+  animation: mascotGlideLTR 24s linear infinite;
+}
+
+.m-fly-2 {
+  width: clamp(76px, 7.5vw, 114px);
+  bottom: 24vh;
+  right: -140px;
+  opacity: 0.74;
+  animation: mascotGlideRTL 27s linear infinite;
+  animation-delay: -7s;
+}
+
+.m-fly-3 {
+  width: clamp(72px, 6.8vw, 104px);
+  top: 62vh;
+  left: -140px;
+  opacity: 0.7;
+  animation: mascotGlideLTR 30s linear infinite;
+  animation-delay: -14s;
+}
+
+.m-fly-4 {
+  width: clamp(72px, 6.8vw, 104px);
+  top: 14vh;
+  right: -140px;
+  opacity: 0.7;
+  animation: mascotGlideRTL 26s linear infinite;
+  animation-delay: -16s;
+}
+
+/* --- 3 Top-Band Flyers above heading --- */
+.m-top-1 {
+  width: clamp(78px, 7.6vw, 114px);
+  left: 33vw;
+  top: 2.5vh;
+  opacity: 0.85;
+  animation: mascotFigureEightA 11.5s ease-in-out infinite;
+  animation-delay: -2s;
+}
+
+.m-top-2 {
+  width: clamp(82px, 8vw, 118px);
+  left: 47vw;
+  top: 1.8vh;
+  opacity: 0.88;
+  animation: mascotFigureEightB 12.5s ease-in-out infinite;
+  animation-delay: -4s;
+}
+
+.m-top-3 {
+  width: clamp(76px, 7.4vw, 110px);
+  right: 33vw;
+  top: 2.5vh;
+  opacity: 0.85;
+  animation: mascotOrbitWide 13.5s ease-in-out infinite;
+  animation-delay: -1.5s;
+}
+
+/* --- 3 Bottom-Band Flyers below buttons --- */
+.m-bot-1 {
+  width: clamp(82px, 8vw, 118px);
+  left: 25vw;
+  bottom: 1.5vh;
+  opacity: 0.88;
+  animation: mascotFigureEightB 12s ease-in-out infinite;
+  animation-delay: -3.5s;
+}
+
+.m-bot-2 {
+  width: clamp(84px, 8.2vw, 122px);
+  left: 46.5vw;
+  bottom: 1vh;
+  opacity: 0.9;
+  animation: mascotFigureEightA 13s ease-in-out infinite;
+  animation-delay: -6s;
+}
+
+.m-bot-3 {
+  width: clamp(84px, 8.2vw, 122px);
+  right: 25vw;
+  bottom: 1.5vh;
+  opacity: 0.88;
+  animation: mascotOrbitWideRev 14s ease-in-out infinite;
+  animation-delay: -2.5s;
+}
+
+@keyframes mascotFigureEightA {
+  0%, 100% { transform: translate(0px, 0px) rotate(-3deg); }
+  25% { transform: translate(26px, -22px) rotate(3deg); }
+  50% { transform: translate(6px, -38px) rotate(-2deg); }
+  75% { transform: translate(-22px, -16px) rotate(4deg); }
+}
+
+@keyframes mascotFigureEightB {
+  0%, 100% { transform: translate(0px, 0px) rotate(3deg); }
+  25% { transform: translate(-24px, -24px) rotate(-3deg); }
+  50% { transform: translate(-6px, -40px) rotate(2deg); }
+  75% { transform: translate(24px, -18px) rotate(-4deg); }
+}
+
+@keyframes mascotOrbitWide {
+  0%, 100% { transform: translate(0px, 0px) rotate(-4deg) scale(0.96); }
+  33% { transform: translate(34px, -30px) rotate(4deg) scale(1.03); }
+  66% { transform: translate(-18px, 24px) rotate(-2deg) scale(0.98); }
+}
+
+@keyframes mascotOrbitWideRev {
+  0%, 100% { transform: translate(0px, 0px) scaleX(-1) rotate(-4deg); }
+  33% { transform: translate(-34px, -28px) scaleX(-1) rotate(4deg); }
+  66% { transform: translate(18px, 26px) scaleX(-1) rotate(-2deg); }
+}
+
+@keyframes mascotGlideLTR {
+  0% { transform: translate(0vw, 0px) rotate(-5deg); }
+  25% { transform: translate(30vw, -28px) rotate(4deg); }
+  50% { transform: translate(60vw, 14px) rotate(-4deg); }
+  75% { transform: translate(90vw, -22px) rotate(5deg); }
+  100% { transform: translate(122vw, 6px) rotate(-3deg); }
+}
+
+@keyframes mascotGlideRTL {
+  0% { transform: translate(0vw, 0px) scaleX(-1) rotate(-5deg); }
+  25% { transform: translate(-30vw, -26px) scaleX(-1) rotate(4deg); }
+  50% { transform: translate(-60vw, 16px) scaleX(-1) rotate(-4deg); }
+  75% { transform: translate(-90vw, -20px) scaleX(-1) rotate(5deg); }
+  100% { transform: translate(-122vw, 8px) scaleX(-1) rotate(-3deg); }
+}
+
+/* Keep interactive mosaic content cleanly above decorative mascots (NEVER override fixed modal backdrops!) */
+.bic-scene-mosaic > :not(.scene5-mascots-layer):not(.bic-modal-backdrop) {
+  position: relative;
+  z-index: 6;
+}
+
+@media (max-width: 960px) {
+  .m-mid-1,
+  .m-mid-2,
+  .m-top-1,
+  .m-top-3,
+  .m-bot-1,
+  .m-bot-3 {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .m-mid-3,
+  .m-mid-4,
+  .m-fly-3,
+  .m-fly-4 {
+    display: none;
+  }
+
+  .m-hero-1 {
+    width: 64px;
+    left: 2vw;
+    top: 9vh;
+    opacity: 0.84;
+  }
+
+  .m-hero-2 {
+    width: 64px;
+    left: 2vw;
+    bottom: 12vh;
+    opacity: 0.84;
+  }
+
+  .m-hero-3 {
+    width: 64px;
+    right: 2vw;
+    top: 8vh;
+    opacity: 0.84;
+  }
+
+  .m-hero-4 {
+    width: 66px;
+    right: 2vw;
+    bottom: 11vh;
+    opacity: 0.84;
+  }
+
+  .m-top-2 {
+    width: 60px;
+    left: calc(50% - 30px);
+    top: 1.5vh;
+    opacity: 0.86;
+  }
+
+  .m-bot-2 {
+    width: 62px;
+    left: calc(50% - 31px);
+    bottom: 1vh;
+    opacity: 0.86;
+  }
+
+  .m-fly-1,
+  .m-fly-2 {
+    width: 50px;
+    opacity: 0.62;
+  }
+}
+
+
+/* =========================================================
+   SCENE 4 LETTER: PROJECTOR / LED HALL LARGE READABILITY
+   ========================================================= */
+@media (min-width: 900px) {
+  .bic-scene-leader {
+    max-width: min(94vw, 1340px);
+  }
+
+  .stage-letter-paper {
+    width: min(92vw, 1040px);
+    padding: 34px 54px 30px;
+    border-radius: 26px;
+  }
+
+  .stage-letter-paper .leader-portrait-ring {
+    width: 74px;
+    height: 74px;
+  }
+
+  .stage-letter-paper .leader-letter-title {
+    font-size: clamp(28px, 2.7vw, 38px);
+    margin-bottom: 18px;
+  }
+
+  .stage-letter-paper .leader-letter-salutation {
+    font-size: 20px;
+    margin-bottom: 14px;
+  }
+
+  .stage-letter-paper .leader-letter-body {
+    gap: 14px;
+  }
+
+  .stage-letter-paper .leader-letter-para {
+    font-size: clamp(18px, 1.45vw, 21px);
+    line-height: 1.7;
+  }
+
+  .stage-letter-paper .leader-letter-signoff {
+    margin-top: 22px;
+    padding-top: 16px;
+  }
+
+  .stage-letter-paper .leader-closing {
+    font-size: 16.5px;
+  }
+
+  .stage-letter-paper .leader-signature-name {
+    font-size: 28px;
+  }
+
+  .stage-letter-paper .leader-signature-role {
+    font-size: 15.5px;
+  }
+
+  .leader-stage-footer {
+    max-width: 1040px;
+  }
+}
+
+
+/* =========================================================
+   SCENE 5 -> 6 GOLDEN WAVE SWEEP & GRAND FINALE SCENE 6
+   ========================================================= */
+.mosaic-piece.is-gold-wave {
+  stroke: #fff9dc;
+  stroke-width: 2.2;
+  animation: pieceGoldCascade 0.55s ease-out both;
+}
+
+@keyframes pieceGoldCascade {
+  0% {
+    filter: brightness(0.85);
+    opacity: 0.72;
+  }
+  50% {
+    filter: brightness(1.85) drop-shadow(0 0 18px rgba(255, 232, 130, 1));
+    opacity: 1;
+  }
+  100% {
+    filter: brightness(1.25) drop-shadow(0 0 12px rgba(255, 208, 64, 0.92));
+    opacity: 1;
+  }
+}
+
+.bic-demo-finale-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 15px;
+  border-radius: 999px;
+  border: 1px dashed rgba(255, 224, 138, 0.75);
+  background: rgba(245, 200, 107, 0.16);
+  color: #fff3c4;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.bic-demo-finale-btn:hover {
+  background: rgba(245, 200, 107, 0.3);
+  border-color: #ffffff;
+  transform: translateY(-2px);
+}
+
+/* --- SCENE 6 (CẢNH CUỐI): HÀO QUANG SỐ 12 VÀNG RÒNG & LỜI CHÚC VÀNG --- */
+.bic-scene-finale {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  max-width: min(94vw, 1180px);
+  margin: 0 auto;
+  padding: 20px 20px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  overflow: hidden;
+  z-index: 5;
+}
+
+.finale-sunburst {
+  position: fixed;
+  top: 38%;
+  left: 50%;
+  width: 120vmax;
+  height: 120vmax;
+  transform: translate(-50%, -50%);
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(255, 224, 130, 0.09) 0deg 10deg,
+    transparent 10deg 24deg
+  );
+  mask-image: radial-gradient(circle, #000 0%, rgba(0, 0, 0, 0.45) 32%, transparent 62%);
+  -webkit-mask-image: radial-gradient(circle, #000 0%, rgba(0, 0, 0, 0.45) 32%, transparent 62%);
+  pointer-events: none;
+  z-index: 1;
+  animation: finaleRaySpin 48s linear infinite;
+}
+
+@keyframes finaleRaySpin {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+.finale-center-stage {
+  position: relative;
+  z-index: 4;
+  flex: 1 1 auto;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 10px;
+}
+
+.finale-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 224, 138, 0.48);
+  background: rgba(2, 34, 36, 0.65);
+  color: #ffe08a;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2.2px;
+}
+
+.finale-gold-12-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4px 28px;
+}
+
+.finale-gold-12 {
+  font-family: 'Playfair Display', 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-weight: 800;
+  font-size: clamp(112px, 21vh, 210px);
+  line-height: 0.92;
+  letter-spacing: -6px;
+  background: linear-gradient(
+    115deg,
+    #d49523 0%,
+    #fff4c2 22%,
+    #f6c453 45%,
+    #ffffff 55%,
+    #f5b938 72%,
+    #fff1b5 100%
+  );
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 12px 34px rgba(245, 200, 107, 0.58));
+  animation: finaleGoldShimmer 4.2s ease-in-out infinite;
+}
+
+@keyframes finaleGoldShimmer {
+  0% { background-position: 0% 50%; filter: drop-shadow(0 10px 28px rgba(245, 200, 107, 0.5)); }
+  50% { background-position: 100% 50%; filter: drop-shadow(0 14px 44px rgba(255, 232, 130, 0.92)); }
+  100% { background-position: 0% 50%; filter: drop-shadow(0 10px 28px rgba(245, 200, 107, 0.5)); }
+}
+
+.finale-gold-12-sub {
+  margin-top: 6px;
+  font-size: clamp(12px, 1.4vw, 15px);
+  font-weight: 800;
+  letter-spacing: 4px;
+  color: #f6e2a8;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+
+.finale-spark {
+  position: absolute;
+  color: #fff6d1;
+  font-size: 22px;
+  text-shadow: 0 0 14px rgba(255, 232, 140, 0.95);
+  animation: starburstTwinkle 2.4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.finale-spark.sp-1 { top: 8%; left: 4%; font-size: 26px; animation-delay: 0s; }
+.finale-spark.sp-2 { top: 14%; right: 2%; font-size: 20px; animation-delay: 0.7s; }
+.finale-spark.sp-3 { bottom: 26%; left: 0%; font-size: 18px; animation-delay: 1.4s; }
+.finale-spark.sp-4 { bottom: 22%; right: 4%; font-size: 26px; animation-delay: 2s; }
+
+.finale-blessing-card {
+  width: min(92vw, 880px);
+  padding: 22px 32px 20px;
+  border-radius: 22px;
+  border: 1.5px solid rgba(255, 224, 138, 0.52);
+  background: linear-gradient(160deg, rgba(4, 52, 54, 0.86) 0%, rgba(2, 26, 28, 0.92) 100%);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 20px 54px rgba(0, 0, 0, 0.5), 0 0 36px rgba(245, 200, 107, 0.14);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  animation: bicFadeUp 0.6s ease-out;
+}
+
+.finale-blessing-title {
+  margin: 0;
+  font-family: 'Playfair Display', 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-size: clamp(22px, 2.8vw, 34px);
+  color: #fff3c4;
+  text-shadow: 0 3px 16px rgba(0, 0, 0, 0.4);
+}
+
+.finale-blessing-text {
+  margin: 0;
+  font-size: clamp(14px, 1.45vw, 18px);
+  line-height: 1.72;
+  color: #e4f5f2;
+  max-width: 780px;
+}
+
+.finale-blessing-text strong {
+  color: #ffe08a;
+}
+
+.finale-pillars-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.finale-pillars-row span {
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(245, 200, 107, 0.14);
+  border: 1px solid rgba(245, 200, 107, 0.42);
+  color: #ffe599;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.finale-footer-bar {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  max-width: 880px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 720px) {
+  .finale-eyebrow {
+    font-size: 9.5px;
+    letter-spacing: 1.2px;
+    padding: 4px 10px;
+  }
+
+  .finale-gold-12 {
+    font-size: 98px;
+  }
+
+  .finale-gold-12-sub {
+    font-size: 10px;
+    letter-spacing: 2px;
+  }
+
+  .finale-blessing-card {
+    padding: 16px 16px 14px;
+  }
+
+  .finale-blessing-title {
+    font-size: 20px;
+  }
+
+  .finale-blessing-text {
+    font-size: 13px;
+    line-height: 1.58;
+  }
+
+  .finale-pillars-row span {
+    font-size: 11px;
+    padding: 4px 10px;
+  }
+}
+
+
+/* =========================================================
+   SCENE 5 CLEAN STATIC CORNER MASCOTS (NO FLYING, NO DRAGON)
+   ========================================================= */
+.scene5-mascot.m-corner-tl {
+  width: clamp(115px, 11.5vw, 170px);
+  left: clamp(22px, 5vw, 84px);
+  top: clamp(92px, 15vh, 140px);
+  opacity: 0.92;
+  animation: none;
+}
+
+.scene5-mascot.m-corner-bl {
+  width: clamp(135px, 13.5vw, 196px);
+  left: clamp(28px, 6vw, 100px);
+  bottom: clamp(32px, 6vh, 72px);
+  opacity: 0.95;
+  animation: none;
+}
+
+.scene5-mascot.m-corner-tr {
+  width: clamp(130px, 13vw, 190px);
+  right: clamp(24px, 5.5vw, 90px);
+  top: clamp(68px, 12vh, 118px);
+  opacity: 0.95;
+  animation: none;
+}
+
+.scene5-mascot.m-corner-br {
+  width: clamp(135px, 13.5vw, 200px);
+  right: clamp(26px, 6vw, 96px);
+  bottom: clamp(30px, 5.5vh, 68px);
+  opacity: 0.95;
+  animation: none;
+}
+
+@media (max-width: 720px) {
+  .scene5-mascot.m-corner-tl,
+  .scene5-mascot.m-corner-tr {
+    width: 68px;
+    top: 56px;
+    opacity: 0.82;
+  }
+
+  .scene5-mascot.m-corner-tl {
+    left: 6px;
+  }
+
+  .scene5-mascot.m-corner-tr {
+    right: 6px;
+  }
+
+  .scene5-mascot.m-corner-bl,
+  .scene5-mascot.m-corner-br {
+    width: 72px;
+    bottom: 66px;
+    opacity: 0.85;
+  }
+
+  .scene5-mascot.m-corner-bl {
+    left: 6px;
+  }
+
+  .scene5-mascot.m-corner-br {
+    right: 6px;
+  }
+}
+
+
+/* =========================================================
+   DEDICATED LED HALL STAGE BACKDROP (/bic-backdrop)
+   ========================================================= */
+.led-backdrop-viewport {
+  position: relative;
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(ellipse 68% 58% at 50% 42%, rgba(8, 108, 104, 0.78) 0%, transparent 66%),
+    radial-gradient(ellipse 80% 35% at 50% 92%, rgba(245, 188, 66, 0.24) 0%, transparent 60%),
+    radial-gradient(circle at 12% 50%, rgba(0, 178, 168, 0.16) 0%, transparent 45%),
+    radial-gradient(circle at 88% 50%, rgba(0, 178, 168, 0.16) 0%, transparent 45%),
+    linear-gradient(180deg, #011f22 0%, #023b3e 48%, #01191c 100%);
+  color: #ffffff;
+  font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+  user-select: none;
+}
+
+.backdrop-motion-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Bottom Reflective Stage Floor & Golden Energy Rings */
+.led-stage-floor {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 44vh;
+  z-index: 2;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.led-horizon-flare {
+  position: absolute;
+  left: 50%;
+  bottom: 9vh;
+  transform: translateX(-50%);
+  width: min(74vw, 880px);
+  height: 140px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(255, 232, 148, 0.8) 0%, rgba(245, 176, 48, 0.32) 38%, transparent 72%);
+  filter: blur(22px);
+  animation: ledFlareBreathe 4.5s ease-in-out infinite alternate;
+}
+
+@keyframes ledFlareBreathe {
+  0% { opacity: 0.7; transform: translateX(-50%) scale(0.95); }
+  100% { opacity: 1; transform: translateX(-50%) scale(1.08); }
+}
+
+.led-floor-svg {
+  position: absolute;
+  left: -2%;
+  right: -2%;
+  bottom: 0;
+  width: 104%;
+  height: 44vh;
+  overflow: visible;
+}
+
+.led-ring-breathe {
+  transform-origin: 960px 322px;
+  animation: ledFloorPulse 4.4s ease-in-out infinite;
+}
+
+.led-ring-dash {
+  animation: ledRingDashFlow 16s linear infinite;
+}
+
+@keyframes ledRingDashFlow {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: -600; }
+}
+
+@keyframes ledFloorPulse {
+  0%, 100% { opacity: 0.62; transform: scale(0.985); }
+  50% { opacity: 1; transform: scale(1.015); }
+}
+
+.led-silk-wave-a {
+  animation: silkWaveDriftA 11s ease-in-out infinite alternate;
+}
+
+.led-silk-wave-b {
+  animation: silkWaveDriftB 13s ease-in-out infinite alternate;
+}
+
+/* Centerpiece Hero Lockup — Full-Scale Commandingly Centered */
+.led-hero-lockup {
+  position: relative;
+  z-index: 6;
+  width: 100%;
+  max-width: 96vw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 0 24px 9vh;
+  gap: clamp(6px, 1.2vh, 14px);
+}
+
+.led-brand-header {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(14px, 1.8vw, 26px);
+  margin-bottom: clamp(6px, 1.2vh, 14px);
+  filter: drop-shadow(0 6px 22px rgba(0, 0, 0, 0.45));
+}
+
+.led-brand-mark {
+  height: clamp(48px, 7.2vh, 84px);
+  width: auto;
+  display: block;
+}
+
+.led-brand-branch {
+  font-size: clamp(26px, 4.4vh, 52px);
+  font-weight: 800;
+  letter-spacing: 3px;
+  background: linear-gradient(180deg, #fff6cc 0%, #f5c64f 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Perfectly Symmetrical Centerpiece: KỶ NIỆM [ 12 ] NĂM */
+.led-twelve-hero {
+  position: relative;
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: clamp(10px, 1.8vw, 26px);
+}
+
+.led-kyniem-label {
+  justify-self: end;
+  align-self: start;
+  margin-top: clamp(26px, 5.5vh, 64px);
+  font-size: clamp(22px, 3.8vh, 46px);
+  font-weight: 800;
+  letter-spacing: 2.5px;
+  color: #f8de8d;
+  text-shadow: 0 4px 20px rgba(245, 194, 72, 0.55);
+  white-space: nowrap;
+}
+
+.led-nam-label {
+  justify-self: start;
+  align-self: end;
+  margin-bottom: clamp(22px, 4.8vh, 54px);
+  font-size: clamp(28px, 4.6vh, 56px);
+  font-weight: 800;
+  font-style: italic;
+  letter-spacing: 2.5px;
+  color: #ffffff;
+  text-shadow: 0 0 22px rgba(94, 244, 228, 0.78), 0 4px 16px rgba(0, 0, 0, 0.48);
+  white-space: nowrap;
+}
+
+.led-twelve-core {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 clamp(18px, 3vw, 46px);
+}
+
+.led-orbit-svg {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: clamp(420px, 58vw, 900px);
+  height: auto;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.led-orbit-path-cyan {
+  animation: ledOrbitFlow 9s linear infinite;
+}
+
+.led-orbit-path-gold {
+  animation: ledOrbitFlowRev 11s linear infinite;
+}
+
+@keyframes ledOrbitFlow {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: -1600; }
+}
+
+@keyframes ledOrbitFlowRev {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: 1520; }
+}
+
+.led-giant-12 {
+  position: relative;
+  font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+  font-weight: 900;
+  font-size: clamp(165px, 33vh, 360px);
+  line-height: 0.88;
+  letter-spacing: -8px;
+  z-index: 2;
+}
+
+.led-12-glow-layer {
+  position: absolute;
+  inset: 0;
+  color: transparent;
+  -webkit-text-stroke: 9px rgba(255, 206, 72, 0.82);
+  filter: blur(10px);
+  animation: ledTwelvePulse 3.6s ease-in-out infinite alternate;
+}
+
+.led-12-main-layer {
+  position: relative;
+  display: block;
+  background: linear-gradient(160deg, #98fff4 0%, #19c9ba 36%, #066e6c 64%, #7cf9ec 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-stroke: 4.5px #ffe58f;
+  filter: drop-shadow(0 0 28px rgba(56, 238, 222, 0.6)) drop-shadow(0 12px 32px rgba(0, 0, 0, 0.55));
+}
+
+@keyframes ledTwelvePulse {
+  0% { opacity: 0.65; filter: blur(8px); }
+  100% { opacity: 1; filter: blur(14px); }
+}
+
+/* Years, Main Headline, Subtitle — Scaled Grandly for Full-Hall LED */
+.led-years-line {
+  font-size: clamp(26px, 4.4vh, 52px);
+  font-weight: 800;
+  letter-spacing: 9px;
+  color: #f4fbfa;
+  text-shadow: 0 3px 18px rgba(0, 0, 0, 0.5), 0 0 20px rgba(126, 249, 236, 0.4);
+  margin-top: 4px;
+}
+
+.led-main-headline {
+  margin: 4px 0 4px;
+  font-size: clamp(32px, 6.4vh, 78px);
+  font-weight: 900;
+  letter-spacing: 3.5px;
+  white-space: nowrap;
+  background: linear-gradient(
+    110deg,
+    #e5ab36 0%,
+    #fff4bf 24%,
+    #f7c954 48%,
+    #ffffff 56%,
+    #f3b838 75%,
+    #ffefae 100%
+  );
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 8px 26px rgba(245, 194, 72, 0.48));
+  animation: finaleGoldShimmer 5s ease-in-out infinite;
+}
+
+.led-date-subtitle {
+  margin: 4px 0 0;
+  font-size: clamp(19px, 3vh, 34px);
+  font-weight: 500;
+  letter-spacing: 1.2px;
+  color: #e6f6f4;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.55);
+}
+
+/* Auto-hiding Fullscreen Button */
+.led-fs-btn {
+  position: fixed;
+  right: 22px;
+  bottom: 20px;
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 224, 138, 0.48);
+  background: rgba(2, 32, 34, 0.72);
+  backdrop-filter: blur(10px);
+  color: #fff3c4;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease, background 0.2s ease, transform 0.2s ease;
+}
+
+.led-fs-btn.is-visible {
+  opacity: 0.92;
+  pointer-events: auto;
+}
+
+.led-fs-btn:hover {
+  opacity: 1;
+  background: rgba(245, 200, 107, 0.24);
+  transform: translateY(-1px);
+}
+
+@media (max-width: 720px) {
+  .led-kyniem-label {
+    font-size: 14px;
+    margin-top: 14px;
+  }
+
+  .led-nam-label {
+    font-size: 17px;
+    margin-bottom: 14px;
+  }
+
+  .led-giant-12 {
+    font-size: 108px;
+  }
+
+  .led-main-headline {
+    font-size: 22px;
+    letter-spacing: 1px;
+  }
+}
+
+
+/* =========================================================
+   LED BACKDROP ROYAL GOLD SERIF & 3D LIQUID-GOLD "12" UPGRADE
+   ========================================================= */
+.led-royal-sunburst {
+  position: fixed;
+  top: 42%;
+  left: 50%;
+  width: 115vmax;
+  height: 115vmax;
+  transform: translate(-50%, -50%);
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(255, 224, 130, 0.085) 0deg 8deg,
+    transparent 8deg 22deg
+  );
+  mask-image: radial-gradient(circle, #000 0%, rgba(0, 0, 0, 0.4) 26%, transparent 56%);
+  -webkit-mask-image: radial-gradient(circle, #000 0%, rgba(0, 0, 0, 0.4) 26%, transparent 56%);
+  pointer-events: none;
+  z-index: 2;
+  animation: finaleRaySpin 56s linear infinite;
+}
+
+.royal-serif {
+  font-family: 'Playfair Display', 'Cormorant Garamond', Georgia, serif !important;
+  font-style: italic;
+}
+
+.royal-twelve-core {
+  padding: 0 clamp(26px, 4vw, 62px);
+}
+
+.led-twelve-halo-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: clamp(270px, 42vh, 450px);
+  height: clamp(270px, 42vh, 450px);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 226, 138, 0.42);
+  box-shadow:
+    0 0 60px rgba(245, 200, 107, 0.24),
+    inset 0 0 55px rgba(245, 200, 107, 0.16);
+  background: radial-gradient(circle, rgba(255, 224, 130, 0.16) 0%, rgba(16, 145, 136, 0.08) 54%, transparent 72%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.led-twelve-halo-ring::before {
+  content: '';
+  position: absolute;
+  inset: -14px;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(126, 249, 236, 0.42);
+  animation: dialSpinCW 42s linear infinite;
+}
+
+.led-twelve-halo-ring::after {
+  content: '';
+  position: absolute;
+  inset: 12px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 236, 168, 0.32);
+}
+
+.royal-gold-12 {
+  font-family: 'Playfair Display', 'Cormorant Garamond', Georgia, serif !important;
+  font-style: italic;
+  font-weight: 900;
+  font-size: clamp(180px, 37vh, 400px) !important;
+  line-height: 0.86;
+  letter-spacing: -10px;
+}
+
+.led-12-extrude {
+  position: absolute;
+  inset: 0;
+  color: #6b4308;
+  transform: translate(6px, 8px);
+  text-shadow:
+    -2px -2px 0 rgba(255, 244, 198, 0.35),
+    0 18px 42px rgba(0, 0, 0, 0.65);
+  pointer-events: none;
+}
+
+.led-12-liquid-gold {
+  position: relative;
+  display: block;
+  background: linear-gradient(
+    118deg,
+    #c67e12 0%,
+    #ffe89a 18%,
+    #f6be3b 36%,
+    #ffffff 48%,
+    #f9cf5a 60%,
+    #d48c1a 78%,
+    #fff4c2 100%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 30px rgba(255, 214, 92, 0.68)) drop-shadow(0 12px 26px rgba(0, 0, 0, 0.45));
+  animation: finaleGoldShimmer 4s ease-in-out infinite;
+}
+
+.led-12-glint {
+  position: absolute;
+  z-index: 5;
+  color: #fffbe6;
+  font-size: clamp(22px, 3vh, 34px);
+  text-shadow: 0 0 18px rgba(255, 236, 152, 1), 0 0 32px rgba(255, 200, 72, 0.85);
+  pointer-events: none;
+  animation: starburstTwinkle 2.5s ease-in-out infinite;
+}
+
+.led-12-glint.g1 { top: 8%; left: 10%; animation-delay: 0s; }
+.led-12-glint.g2 { top: 14%; right: 8%; font-size: clamp(18px, 2.4vh, 26px); animation-delay: 0.7s; }
+.led-12-glint.g3 { bottom: 16%; left: 6%; font-size: clamp(16px, 2.2vh, 24px); animation-delay: 1.4s; }
+.led-12-glint.g4 { bottom: 12%; right: 10%; animation-delay: 2s; }
+
+.royal-years {
+  font-family: 'Playfair Display', 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-weight: 700;
+  letter-spacing: 10px;
+  color: #9ef8ee;
+}
+
+.royal-headline {
+  font-family: 'Playfair Display', 'Cormorant Garamond', Georgia, serif !important;
+  font-weight: 800;
+  letter-spacing: 3px;
+}
+
+.royal-subtitle {
+  font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
+  font-size: clamp(22px, 3.4vh, 40px) !important;
+  color: #fff6dc;
+}
+
+
+/* =========================================================
+   LED BACKDROP 4K STUDIO STAGE + SCULPTED METALLIC-GOLD "12"
+   ========================================================= */
+.led-4k-stage {
+  background: #043d3e;
+}
+
+.led-4k-bg-image {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+  pointer-events: none;
+  animation: ledBgBreathe 18s ease-in-out infinite alternate;
+}
+
+@keyframes ledBgBreathe {
+  0% { transform: scale(1); filter: brightness(1.24) saturate(1.18) contrast(1.03); }
+  100% { transform: scale(1.045); filter: brightness(1.32) saturate(1.22) contrast(1.04); }
+}
+
+.led-4k-ambient-sweep {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 68% 58% at 50% 42%, rgba(26, 178, 168, 0.24) 0%, transparent 66%),
+    radial-gradient(ellipse 52% 44% at 50% 46%, rgba(255, 224, 130, 0.18) 0%, transparent 62%),
+    radial-gradient(ellipse 80% 34% at 50% 84%, rgba(255, 232, 152, 0.22) 0%, transparent 64%);
+  animation: ledFlareBreathe 6s ease-in-out infinite alternate;
+}
+
+.led-4k-hero {
+  position: relative;
+  z-index: 6;
+  width: 100%;
+  max-width: 96vw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding-bottom: 18vh;
+  gap: clamp(4px, 1vh, 10px);
+}
+
+.led-4k-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(14px, 1.8vw, 26px);
+  margin-bottom: clamp(4px, 1vh, 12px);
+  filter: drop-shadow(0 6px 22px rgba(0, 0, 0, 0.48));
+}
+
+.led-4k-mark {
+  height: clamp(50px, 7.6vh, 88px);
+  width: auto;
+  display: block;
+}
+
+.led-4k-branch {
+  font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+  font-size: clamp(28px, 4.8vh, 56px);
+  font-weight: 800;
+  letter-spacing: 3.2px;
+  background: linear-gradient(180deg, #fff8d6 0%, #f5c654 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.led-4k-twelve-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: clamp(4px, 0.8vw, 12px);
+}
+
+.led-4k-side-label {
+  font-family: 'Playfair Display', 'Cormorant Garamond', Georgia, serif;
+  font-weight: 700;
+  letter-spacing: 4px;
+  white-space: nowrap;
+}
+
+.led-4k-side-label.side-left {
+  justify-self: end;
+  align-self: center;
+  margin-bottom: clamp(22px, 4.5vh, 54px);
+  margin-right: clamp(-14px, -1.2vw, -4px);
+  font-size: clamp(24px, 3.8vh, 46px);
+  color: #f6dc90;
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.55);
+}
+
+.led-4k-side-label.side-right {
+  justify-self: start;
+  align-self: center;
+  margin-top: clamp(32px, 6.8vh, 76px);
+  margin-left: clamp(-14px, -1.2vw, -4px);
+  font-size: clamp(28px, 4.4vh, 54px);
+  color: #fff6dc;
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.55);
+}
+
+.led-4k-twelve-svg-wrap {
+  width: clamp(340px, 48vh, 590px);
+  margin: -18px 0 -24px;
+}
+
+.led-4k-twelve-svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  display: block;
+}
+
+.led-4k-svg-num {
+  font-family: 'Playfair Display', 'Cormorant Garamond', Georgia, serif;
+  font-weight: 800;
+  font-size: 256px;
+  letter-spacing: -8px;
+}
+
+.led-4k-years-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(16px, 2.2vw, 32px);
+  margin-top: 2px;
+}
+
+.led-4k-hairline {
+  width: clamp(54px, 9vw, 150px);
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 226, 138, 0.88) 50%, transparent 100%);
+}
+
+.led-4k-years {
+  font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+  font-size: clamp(26px, 4.2vh, 48px);
+  font-weight: 700;
+  letter-spacing: 9px;
+  color: #fff9e6;
+  text-shadow: 0 3px 16px rgba(0, 0, 0, 0.55);
+}
+
+.led-4k-headline {
+  margin: 4px 0 4px;
+  font-family: 'Playfair Display', 'Cormorant Garamond', Georgia, serif;
+  font-weight: 800;
+  font-size: clamp(34px, 6.8vh, 84px);
+  letter-spacing: 3.5px;
+  white-space: nowrap;
+  background: linear-gradient(
+    112deg,
+    #df9f2b 0%,
+    #fff7d2 24%,
+    #f6c754 48%,
+    #ffffff 55%,
+    #f2b93b 74%,
+    #fff2ba 100%
+  );
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 6px 24px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 22px rgba(245, 200, 107, 0.32));
+  animation: finaleGoldShimmer 5.2s ease-in-out infinite;
+}
+
+.led-4k-date {
+  margin: 2px 0 0;
+  font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+  font-size: clamp(19px, 3vh, 34px);
+  font-weight: 400;
+  letter-spacing: 1.6px;
+  color: rgba(242, 250, 248, 0.96);
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.65);
+}
+
+@media (max-width: 720px) {
+  .led-4k-headline {
+    white-space: normal;
+    font-size: 24px;
+    letter-spacing: 1.2px;
+  }
+
+  .led-4k-twelve-svg-wrap {
+    width: 220px;
+  }
+
+  .led-4k-side-label.side-left,
+  .led-4k-side-label.side-right {
+    font-size: 16px;
+    letter-spacing: 2px;
+  }
+}
+
+
+/* =========================================================
+   FUTURISTIC DIGITAL-TRANSFORMATION HERO STYLING
+   ========================================================= */
+.led-digital-hero {
+  padding-bottom: 16vh;
+}
+
+.led-digital-side {
+  font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+  font-weight: 800;
+  letter-spacing: 2.5px;
+  white-space: nowrap;
+}
+
+.led-digital-side.side-left {
+  justify-self: end;
+  align-self: center;
+  margin-bottom: clamp(32px, 6.5vh, 72px);
+  margin-right: clamp(-14px, -1vw, -4px);
+  font-size: clamp(22px, 3.6vh, 42px);
+  color: #ffe270;
+  text-shadow: 0 0 18px rgba(255, 200, 48, 0.55), 0 4px 14px rgba(0, 0, 0, 0.6);
+}
+
+.led-digital-side.side-right {
+  justify-self: start;
+  align-self: center;
+  margin-top: clamp(44px, 8.5vh, 92px);
+  margin-left: clamp(-18px, -1.4vw, -6px);
+  font-size: clamp(28px, 4.6vh, 54px);
+  font-style: italic;
+  color: #ffffff;
+  text-shadow: 0 0 22px rgba(20, 245, 232, 0.8), 0 4px 14px rgba(0, 0, 0, 0.6);
+}
+
+.led-digital-svg-num {
+  font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+  font-weight: 900;
+  font-size: 244px;
+  letter-spacing: -8px;
+}
+
+.led-digital-years {
+  font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+  font-size: clamp(24px, 4vh, 46px);
+  font-weight: 800;
+  letter-spacing: 8px;
+  color: #ffffff;
+  text-shadow: 0 0 18px rgba(24, 246, 232, 0.5), 0 3px 14px rgba(0, 0, 0, 0.6);
+  margin-top: 2px;
+}
+
+.led-digital-flare-bar {
+  width: clamp(180px, 28vw, 380px);
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent 0%, #ffb800 28%, #fff8d6 50%, #ffb800 72%, transparent 100%);
+  box-shadow: 0 0 16px rgba(255, 204, 56, 0.85);
+  margin: 2px 0 4px;
+}
+
+.led-digital-headline {
+  margin: 2px 0 4px;
+  font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+  font-weight: 900;
+  font-size: clamp(32px, 6.2vh, 76px);
+  letter-spacing: 2.5px;
+  white-space: nowrap;
+  background: linear-gradient(
+    110deg,
+    #f5a81c 0%,
+    #fff4b8 25%,
+    #ffd046 50%,
+    #ffffff 58%,
+    #ffba26 78%,
+    #fff2b2 100%
+  );
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 22px rgba(255, 198, 48, 0.45)) drop-shadow(0 6px 18px rgba(0, 0, 0, 0.6));
+  animation: finaleGoldShimmer 4.8s ease-in-out infinite;
+}
+
+@media (max-width: 720px) {
+  .led-digital-headline {
+    white-space: normal;
+    font-size: 24px;
+    letter-spacing: 1px;
+  }
+
+  .led-digital-side.side-left {
+    font-size: 16px;
+  }
+
+  .led-digital-side.side-right {
+    font-size: 20px;
+  }
+}
+
+
+/* =========================================================
+   EXTRA LED DETAIL: BREATHING "12", HEADLINE SHEEN, VIGNETTE LIGHT SWEEP
+   ========================================================= */
+.led-4k-twelve-svg {
+  animation: ledTwelveBreathe 3.8s ease-in-out infinite alternate;
+  transform-origin: center;
+}
+
+@keyframes ledTwelveBreathe {
+  0% { transform: scale(1); filter: brightness(1); }
+  100% { transform: scale(1.028); filter: brightness(1.14); }
+}
+
+.led-digital-headline {
+  position: relative;
+}
+
+.led-4k-hero::before {
+  content: '';
+  position: absolute;
+  top: 8%;
+  bottom: 18%;
+  left: -20%;
+  width: 14%;
+  background: linear-gradient(100deg, transparent 0%, rgba(255, 248, 214, 0.16) 50%, transparent 100%);
+  transform: skewX(-18deg);
+  animation: ledSheenSweep 7s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 7;
+}
+
+@keyframes ledSheenSweep {
+  0%, 25% { left: -20%; opacity: 0; }
+  35% { opacity: 1; }
+  75% { opacity: 1; }
+  85%, 100% { left: 108%; opacity: 0; }
+}
+
+.led-4k-ambient-sweep::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 120% 90% at 50% 50%, transparent 58%, rgba(0, 20, 22, 0.42) 100%);
+  pointer-events: none;
+}
+
+
+/* =========================================================
+   BIC BRAND COLOR CORRECTION: Pure BIC Emerald Teal (#006B68) + Amber (#F7931E)
+   Blend the 4K futuristic stage artwork over an official BIC #006B68 emerald base
+   so dark areas stay 100% true BIC green-teal with zero navy/blue cast!
+   ========================================================= */
+.led-4k-stage {
+  background:
+    radial-gradient(ellipse 75% 65% at 50% 42%, #007d78 0%, #005c59 52%, #003836 100%);
+}
+
+.led-4k-bg-image {
+  mix-blend-mode: screen;
+  opacity: 0.78;
+  animation: ledBgBreatheBic 18s ease-in-out infinite alternate;
+}
+
+@keyframes ledBgBreatheBic {
+  0% { transform: scale(1); filter: hue-rotate(-22deg) saturate(1.12) brightness(1.02) contrast(1.06); }
+  100% { transform: scale(1.04); filter: hue-rotate(-22deg) saturate(1.18) brightness(1.08) contrast(1.08); }
+}
+
+.led-4k-stage .backdrop-motion-canvas {
+  filter: hue-rotate(-22deg) saturate(1.05);
+}
+
+.led-4k-ambient-sweep {
+  background:
+    radial-gradient(ellipse 72% 62% at 50% 40%, rgba(0, 130, 124, 0.34) 0%, transparent 68%),
+    radial-gradient(ellipse 52% 42% at 50% 48%, rgba(247, 147, 30, 0.14) 0%, transparent 62%),
+    radial-gradient(ellipse 80% 34% at 50% 84%, rgba(255, 178, 60, 0.22) 0%, transparent 64%);
+}
+
+.led-digital-side.side-left {
+  color: #ffb52e;
+  text-shadow: 0 0 18px rgba(247, 147, 30, 0.6), 0 4px 14px rgba(0, 0, 0, 0.6);
+}
+
+.led-digital-side.side-right {
+  text-shadow: 0 0 22px rgba(80, 200, 182, 0.75), 0 4px 14px rgba(0, 0, 0, 0.6);
+}
+
+.led-4k-branch {
+  background: linear-gradient(180deg, #ffffff 0%, #ffcf86 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.led-digital-years {
+  text-shadow: 0 0 18px rgba(80, 200, 182, 0.5), 0 3px 14px rgba(0, 0, 0, 0.6);
+}
+
+.led-digital-flare-bar {
+  background: linear-gradient(90deg, transparent 0%, #f7931e 28%, #ffe6b8 50%, #f7931e 72%, transparent 100%);
+  box-shadow: 0 0 16px rgba(247, 147, 30, 0.85);
+}
+
+.led-digital-headline {
+  background: linear-gradient(
+    110deg,
+    #f7931e 0%,
+    #ffe3b0 25%,
+    #ffb52e 50%,
+    #ffffff 58%,
+    #f7931e 78%,
+    #ffdca0 100%
+  );
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 22px rgba(247, 147, 30, 0.45)) drop-shadow(0 6px 18px rgba(0, 0, 0, 0.6));
+}
+
+
+/* =========================================================
+   LED BACKDROP TYPOGRAPHY: FUTURISTIC DIGITAL-TRANSFORMATION FONTS
+   Exo 2 (tech-italic, Vietnamese-ready) + Orbitron (giant "12")
+   ========================================================= */
+.led-digital-svg-num {
+  font-family: 'Orbitron', 'Exo 2', system-ui, sans-serif;
+  font-weight: 900;
+  font-size: 236px;
+  letter-spacing: 2px;
+}
+
+.led-4k-branch {
+  font-family: 'Exo 2', 'Be Vietnam Pro', system-ui, sans-serif;
+  font-weight: 800;
+  font-style: italic;
+  letter-spacing: 4px;
+}
+
+.led-digital-side {
+  font-family: 'Exo 2', 'Be Vietnam Pro', system-ui, sans-serif;
+  font-weight: 800;
+  font-style: italic;
+  letter-spacing: 3px;
+}
+
+.led-digital-side.side-right {
+  font-style: italic;
+  font-weight: 900;
+}
+
+.led-digital-years {
+  font-family: 'Orbitron', 'Exo 2', system-ui, sans-serif;
+  font-weight: 700;
+  font-size: clamp(22px, 3.6vh, 42px);
+  letter-spacing: 9px;
+}
+
+.led-digital-headline {
+  font-family: 'Exo 2', 'Be Vietnam Pro', system-ui, sans-serif;
+  font-weight: 900;
+  font-style: italic;
+  font-size: clamp(34px, 6.6vh, 82px);
+  letter-spacing: 2px;
+}
+
+.led-4k-date {
+  font-family: 'Exo 2', 'Be Vietnam Pro', system-ui, sans-serif;
+  font-weight: 600;
+  font-style: italic;
+  letter-spacing: 2px;
+}
+
+
+/* =========================================================
+   GIANT "12" SPOTLIGHT + BIC EMBLEM BRANDING
+   ========================================================= */
+.led-digital-svg-num {
+  font-size: 268px;
+  letter-spacing: 0;
+}
+
+.led-12-emblem-spin {
+  opacity: 0.42;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ledEmblemSpin 46s linear infinite;
+  filter: drop-shadow(0 0 14px rgba(247, 147, 30, 0.55));
+}
+
+@keyframes ledEmblemSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.led-4k-twelve-svg-wrap {
+  width: clamp(380px, 54vh, 660px);
+  margin: -26px 0 -30px;
+}
+
+.led-digital-svg-num-main {
+  animation: ledTwelveHot 3.2s ease-in-out infinite alternate;
+}
+
+@keyframes ledTwelveHot {
+  0% { filter: drop-shadow(0 0 12px rgba(80, 220, 196, 0.7)) drop-shadow(0 0 26px rgba(247, 147, 30, 0.5)); }
+  100% { filter: drop-shadow(0 0 22px rgba(130, 255, 232, 0.95)) drop-shadow(0 0 44px rgba(247, 147, 30, 0.8)); }
+}
+
+
+/* "12" recolored to BIC amber-orange gold with white-hot rim for maximum contrast on teal stage */
+@keyframes ledTwelveHot {
+  0% { filter: drop-shadow(0 0 12px rgba(255, 190, 70, 0.7)) drop-shadow(0 0 26px rgba(247, 147, 30, 0.55)); }
+  100% { filter: drop-shadow(0 0 22px rgba(255, 224, 150, 0.95)) drop-shadow(0 0 46px rgba(247, 147, 30, 0.85)); }
+}
+
+
+/* =========================================================
+   CÁCH 2: 41-STAFF PRE-ASSIGNED MOSAIC + QUICK STAFF DROPDOWN
+   ========================================================= */
+.mosaic-piece.is-staff-dim {
+  opacity: 0.42;
+  filter: saturate(0.32) brightness(0.66) contrast(1.06);
+  transition: opacity 0.25s ease, filter 0.25s ease, stroke 0.25s ease;
+}
+
+.mosaic-piece.is-staff-dim:hover {
+  opacity: 0.92;
+  filter: saturate(0.95) brightness(1.04);
+  stroke: #fff3c4;
+  stroke-width: 2.2;
+}
+
+.mosaic-piece.has-avatar.is-lit {
+  opacity: 1;
+  filter: saturate(1.08) brightness(1.04) drop-shadow(0 0 10px rgba(255, 214, 92, 0.72));
+  stroke: #fff5c8;
+  stroke-width: 2.1;
+}
+
+.mosaic-staff-finder {
+  margin: 2px auto 2px;
+  width: min(90vw, 370px);
+  position: relative;
+  z-index: 8;
+}
+
+.mosaic-staff-select {
+  width: 100%;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 224, 138, 0.56);
+  background: rgba(2, 38, 40, 0.82);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #fff6d9;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.32);
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.mosaic-staff-select:hover,
+.mosaic-staff-select:focus {
+  border-color: #ffe599;
+  background: rgba(3, 52, 54, 0.94);
+}
+
+.mosaic-staff-select option,
+.mosaic-staff-select optgroup {
+  background: #033032;
+  color: #f4fbfa;
+}
+
+.piece-staff-owner {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px 8px 8px;
+  border-radius: 999px;
+  background: rgba(255, 224, 138, 0.12);
+  border: 1px solid rgba(255, 224, 138, 0.42);
+  margin: 0 auto 10px;
+}
+
+.piece-staff-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #f5c86b;
+  flex-shrink: 0;
+}
+
+.piece-staff-info {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  line-height: 1.25;
+}
+
+.piece-staff-info strong {
+  font-size: 15px;
+  color: #fff6d9;
+}
+
+.piece-staff-info span {
+  font-size: 11.5px;
+  color: #8ee8de;
+  font-weight: 600;
+}
+
+.cream-staff-profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(0, 107, 104, 0.1) 0%, rgba(245, 200, 107, 0.16) 100%);
+  border: 1px solid rgba(15, 118, 110, 0.28);
+}
+
+.cream-staff-meta {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  line-height: 1.3;
+}
+
+.cream-staff-meta strong {
+  font-size: 14.5px;
+  color: #064442;
+}
+
+.cream-staff-meta span {
+  font-size: 12px;
+  font-weight: 600;
+  color: #8a5a08;
+}
+
+.cream-readonly-input {
+  background: rgba(0, 107, 104, 0.06) !important;
+  color: #0c5855 !important;
+  font-weight: 600;
+}
+
+
+/* =========================================================
+   Ý TƯỞNG 1: THẺ VINH DANH 2 CỘT (ẢNH CHÂN DUNG LỚN + LỜI CHÚC)
+   ========================================================= */
+.bic-modal-card.vip-wish-two-col {
+  width: min(94vw, 760px);
+  max-width: 760px;
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  gap: 26px;
+  align-items: center;
+  padding: 28px 32px 26px 26px;
+  position: relative;
+}
+
+.vip-wish-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 5;
+}
+
+.vip-wish-portrait-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.vip-portrait-frame {
+  width: 215px;
+  height: 245px;
+  border-radius: 18px;
+  padding: 4px;
+  background: linear-gradient(145deg, #fff3c4 0%, #f5b938 45%, #00a896 100%);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.48), 0 0 24px rgba(245, 200, 107, 0.34);
+  overflow: hidden;
+}
+
+.vip-portrait-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 14px;
+  display: block;
+}
+
+.vip-portrait-caption {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  line-height: 1.3;
+}
+
+.vip-portrait-caption strong {
+  font-family: 'Playfair Display', serif;
+  font-size: 18px;
+  color: #fff6d9;
+}
+
+.vip-portrait-caption span {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #8ee8de;
+}
+
+.vip-wish-content-col {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  min-width: 0;
+  padding-top: 8px;
+}
+
+@media (max-width: 720px) {
+  .bic-modal-card.vip-wish-two-col {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding: 22px 18px 18px;
+    max-height: 90dvh;
+    overflow-y: auto;
+  }
+
+  .vip-portrait-frame {
+    width: 160px;
+    height: 175px;
+  }
+
+  .vip-wish-content-col {
+    padding-top: 0;
+  }
+}
+
+
+.finale-blessing-quote {
+  margin: 4px 0 2px;
+  font-family: 'Playfair Display', 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
+  font-size: clamp(16px, 1.8vw, 22px);
+  color: #ffe28a;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+}
+
+/* =========================================================
+   AUDITORIUM / LARGE HALL PROJECTION (1024px+) & MOBILE FIT
+   ========================================================= */
+@media (min-width: 1024px) {
+  .bic-stage-center {
+    padding-left: clamp(16px, 2vw, 36px);
+    padding-right: clamp(16px, 2vw, 36px);
+  }
+
+  /* Scene 1: Khai Lễ — Grand Auditorium Scale */
+  .bic-scene-opening {
+    gap: clamp(16px, 2.6vh, 30px);
+  }
+
+  .bic-ceremony-medallion.bic-medallion-grand {
+    width: clamp(236px, 31vh, 330px);
+    height: clamp(236px, 31vh, 330px);
+  }
+
+  .bic-logo-circle.bic-logo-circle-grand {
+    width: clamp(178px, 23.5vh, 250px);
+    height: clamp(178px, 23.5vh, 250px);
+  }
+
+  .bic-grand-slogan {
+    font-size: clamp(34px, 4.2vw, 60px);
+    line-height: 1.22;
+  }
+
+  .opening-countdown-bar {
+    gap: clamp(10px, 1.4vw, 20px);
+    padding: clamp(10px, 1.4vh, 16px) clamp(20px, 2.4vw, 34px);
+  }
+
+  .opening-countdown-bar .cd-val {
+    font-size: clamp(26px, 3vw, 44px);
+  }
+
+  .opening-countdown-bar .cd-lbl {
+    font-size: clamp(11px, 1vw, 14px);
+  }
+
+  .bic-btn-ceremony {
+    padding: clamp(14px, 1.8vh, 20px) clamp(28px, 3vw, 44px);
+    font-size: clamp(16px, 1.45vw, 21px);
+  }
+
+  /* Scene 2: Chặng Đường Vững Bước — Full Hall Width */
+  .bic-scene-mission {
+    width: min(95vw, 1520px);
+    max-width: min(95vw, 1520px);
+    gap: clamp(18px, 2.8vh, 34px);
+  }
+
+  .bic-scene-mission .bic-scene-header h2 {
+    font-size: clamp(30px, 3.2vw, 48px);
+  }
+
+  .bic-mission-grid {
+    width: 100%;
+    gap: clamp(28px, 4vw, 68px);
+  }
+
+  .bic-emblem-interactive {
+    width: clamp(340px, 44vh, 440px);
+    height: clamp(340px, 44vh, 440px);
+  }
+
+  .bic-mission-card {
+    padding: clamp(28px, 3.6vh, 46px) clamp(30px, 3.6vw, 52px);
+  }
+
+  .bic-mission-tagline {
+    font-size: clamp(24px, 2.35vw, 36px);
+  }
+
+  .bic-mission-desc {
+    font-size: clamp(16px, 1.35vw, 21px);
+    line-height: 1.65;
+  }
+
+  .bic-mission-motto {
+    font-size: clamp(14.5px, 1.2vw, 18px);
+  }
+
+  /* Scene 3: Hộp Thời Gian — Cinema Auditorium Screen */
+  .tc-main-title {
+    font-size: clamp(24px, 2.4vw, 36px);
+  }
+
+  .tc-hero-screen {
+    width: min(95vw, 1360px);
+    max-height: 55vh;
+    min-height: clamp(270px, 44vh, 520px);
+  }
+
+  .tc-hero-year {
+    font-size: clamp(32px, 4.6vh, 54px);
+  }
+
+  .tc-hero-title {
+    font-size: clamp(26px, 3.6vh, 42px);
+  }
+
+  .tc-hero-caption {
+    font-size: clamp(14.5px, 1.65vh, 18.5px);
+    max-width: 640px;
+  }
+
+  /* Scene 4: Lời Tri Ân Ban Giám Đốc — Auditorium Readability */
+  .director-poetic-title {
+    font-size: clamp(38px, 4.4vw, 64px);
+  }
+
+  .director-envelope-orbit {
+    width: clamp(290px, 36vh, 400px);
+    height: clamp(290px, 36vh, 400px);
+  }
+
+  .leader-letter-paper.stage-letter-paper {
+    width: min(94vw, 1240px);
+    max-width: min(94vw, 1240px);
+    padding: clamp(28px, 3.8vh, 48px) clamp(36px, 4.8vw, 72px);
+  }
+
+  .leader-letter-title {
+    font-size: clamp(28px, 2.7vw, 40px);
+  }
+
+  .leader-letter-salutation {
+    font-size: clamp(17px, 1.5vw, 22px);
+  }
+
+  .leader-letter-para {
+    font-size: clamp(16.5px, 1.4vw, 21px);
+    line-height: 1.72;
+  }
+
+  .leader-signature-name {
+    font-size: clamp(20px, 1.8vw, 26px);
+  }
+
+  /* Scene 5: Mảnh Ghép Số 12 — Full-Scale Hall Mosaic */
+  .bic-scene-mosaic {
+    width: min(96vw, 1520px);
+    max-width: min(96vw, 1520px);
+  }
+
+  .bic-scene-mosaic .bic-scene-header h2,
+  .bic-scene-mosaic .mosaic-title {
+    font-size: clamp(28px, 3vw, 44px);
+  }
+
+  .mosaic-twelve-wrap {
+    width: 100%;
+    max-width: min(92vw, 1180px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 0 auto;
+  }
+
+  .mosaic-twelve-svg {
+    display: block;
+    margin: 0 auto;
+    height: clamp(320px, 50vh, 540px);
+    width: auto;
+    max-width: 100%;
+  }
+
+  /* Scene 6: Grand Finale — Monumental Gold 12 & Blessing */
+  .finale-center-stage {
+    width: min(94vw, 1280px);
+    max-width: min(94vw, 1280px);
+    gap: clamp(14px, 2.2vh, 26px);
+  }
+
+  .finale-gold-12 {
+    font-size: clamp(120px, 18vh, 210px);
+  }
+
+  .finale-gold-12-sub {
+    font-size: clamp(15px, 1.45vw, 21px);
+  }
+
+  .finale-blessing-card {
+    width: min(92vw, 1160px);
+    max-width: min(92vw, 1160px);
+    padding: clamp(26px, 3.4vh, 42px) clamp(32px, 4.2vw, 60px);
+  }
+
+  .finale-blessing-title {
+    font-size: clamp(26px, 2.6vw, 40px);
+  }
+
+  .finale-blessing-text {
+    font-size: clamp(16px, 1.38vw, 20.5px);
+    line-height: 1.68;
+  }
+
+  .finale-blessing-quote {
+    font-size: clamp(18px, 1.75vw, 25px);
+  }
+}
+
+/* =========================================================
+   MOBILE PHONE OPTIMIZATION (<= 720px) — CLEAN FIT EVERY SCENE
+   ========================================================= */
+@media (max-width: 720px) {
+  .bic-corner-brand {
+    top: 8px;
+    left: 10px;
+    transform: scale(0.72);
+    transform-origin: top left;
+  }
+
+  .bic-stage-center {
+    padding: 46px 12px 14px;
+  }
+
+  /* Scene 1 Mobile */
+  .bic-scene-opening {
+    gap: 14px;
+    padding-top: 8px;
+  }
+
+  .bic-ceremony-medallion.bic-medallion-grand {
+    width: 174px;
+    height: 174px;
+  }
+
+  .bic-logo-circle.bic-logo-circle-grand {
+    width: 132px;
+    height: 132px;
+  }
+
+  .bic-grand-slogan {
+    font-size: clamp(22px, 6.2vw, 28px);
+    line-height: 1.28;
+    padding: 0 6px;
+  }
+
+  .opening-countdown-bar {
+    gap: 6px;
+    padding: 8px 12px;
+    max-width: 94vw;
+  }
+
+  .opening-countdown-bar .cd-val {
+    font-size: 20px;
+  }
+
+  .opening-countdown-bar .cd-lbl {
+    font-size: 9.5px;
+  }
+
+  .bic-btn-ceremony {
+    width: min(90vw, 330px);
+    justify-content: center;
+    padding: 13px 18px;
+    font-size: 14.5px;
+  }
+
+  /* Scene 2 Mobile */
+  .bic-scene-mission {
+    width: 100%;
+    gap: 10px;
+    overflow-y: auto;
+    justify-content: flex-start;
+    padding-top: 8px;
+    padding-bottom: 12px;
+  }
+
+  .bic-scene-mission .bic-scene-header h2 {
+    font-size: clamp(19px, 5.4vw, 24px);
+    line-height: 1.25;
+  }
+
+  .bic-mission-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    width: 100%;
+  }
+
+  .bic-emblem-interactive {
+    width: 206px;
+    height: 206px;
+    margin: 0 auto;
+  }
+
+  .bic-mission-card {
+    width: 100%;
+    padding: 16px 14px;
+  }
+
+  .bic-mission-tagline {
+    font-size: 18px;
+  }
+
+  .bic-mission-desc {
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+
+  /* Scene 3 Mobile */
+  .tc-album-scene {
+    padding-top: 4px;
+  }
+
+  .album-chapter-pills {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    justify-content: flex-start;
+    max-width: 96vw;
+    padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .album-chapter-pills::-webkit-scrollbar {
+    display: none;
+  }
+
+  .album-pill {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    font-size: 11.5px;
+    padding: 5px 11px;
+  }
+
+  .tc-hero-screen {
+    width: 94vw;
+    min-height: 215px;
+    max-height: 43dvh;
+    border-radius: 13px;
+  }
+
+  .tc-hero-overlay {
+    max-width: 100%;
+    justify-content: flex-end;
+    padding: 14px 14px 44px;
+  }
+
+  .tc-hero-year {
+    font-size: 24px;
+  }
+
+  .tc-hero-title {
+    font-size: 18px;
+  }
+
+  .tc-hero-caption {
+    font-size: 12.5px;
+  }
+
+  /* Scene 4 Mobile */
+  .director-poetic-title {
+    font-size: clamp(24px, 7vw, 32px);
+    padding: 0 8px;
+  }
+
+  .director-envelope-orbit {
+    width: 215px;
+    height: 215px;
+  }
+
+  .leader-letter-paper.stage-letter-paper {
+    width: 94vw;
+    max-height: 70dvh;
+    overflow-y: auto;
+    padding: 20px 16px 18px;
+  }
+
+  .leader-letter-title {
+    font-size: 19px;
+    white-space: normal;
+    line-height: 1.3;
+  }
+
+  .leader-letter-salutation {
+    font-size: 14px;
+  }
+
+  .leader-letter-para {
+    font-size: 13.5px;
+    line-height: 1.62;
+  }
+
+  /* Scene 5 Mobile */
+  .bic-scene-mosaic {
+    width: 100%;
+    gap: 6px;
+  }
+
+  .mosaic-twelve-wrap {
+    width: 100%;
+  }
+
+  .mosaic-twelve-svg {
+    width: 94vw;
+    height: auto;
+    max-height: 41dvh;
+  }
+
+  .mosaic-staff-picker-bar {
+    width: 94vw;
+    max-width: 94vw;
+  }
+
+  .mosaic-bottom-actions {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    width: 96vw;
+  }
+
+  .mosaic-bottom-actions button {
+    font-size: 12px;
+    padding: 8px 12px;
+  }
+
+  .scene5-mascots-layer {
+    opacity: 0.42;
+  }
+
+  .scene5-mascots-layer img {
+    max-width: 68px !important;
+  }
+
+  /* Scene 6 Mobile */
+  .finale-center-stage {
+    width: 95vw;
+    gap: 10px;
+  }
+
+  .finale-eyebrow {
+    font-size: 10px;
+    padding: 4px 10px;
+  }
+
+  .finale-gold-12 {
+    font-size: 84px;
+  }
+
+  .finale-gold-12-sub {
+    font-size: 11px;
+    letter-spacing: 2px;
+  }
+
+  .finale-blessing-card {
+    width: 94vw;
+    padding: 16px 14px;
+    max-height: 50dvh;
+    overflow-y: auto;
+    gap: 8px;
+  }
+
+  .finale-blessing-title {
+    font-size: 19px;
+    line-height: 1.28;
+  }
+
+  .finale-blessing-text {
+    font-size: 13.5px;
+    line-height: 1.56;
+  }
+
+  .finale-blessing-quote {
+    font-size: 14.5px;
+  }
+
+  .finale-pillars-row {
+    gap: 6px;
+  }
+
+  .finale-pillars-row span {
+    font-size: 11px;
+    padding: 4px 10px;
+  }
+
+  .finale-footer-bar {
+    gap: 8px;
+  }
+}
+
+/* =========================================================
+   SCENE 1 (KHAI LỄ) — GRAND GALA STAGE BACKDROP DETAILS & FX
+   ========================================================= */
+.opening-gala-fx {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 2;
+}
+
+/* Sweeping Dual Auditorium Spotlights */
+.opening-spotlight {
+  position: absolute;
+  top: -18%;
+  width: 44vw;
+  height: 115vh;
+  opacity: 0.42;
+  filter: blur(26px);
+  transform-origin: top center;
+}
+
+.opening-spotlight.sp-left {
+  left: -6%;
+  background: conic-gradient(
+    from 152deg at 30% 0%,
+    transparent 0deg,
+    rgba(245, 200, 107, 0.24) 14deg,
+    rgba(126, 249, 236, 0.16) 24deg,
+    transparent 38deg
+  );
+  animation: openingBeamLeft 11s ease-in-out infinite alternate;
+}
+
+.opening-spotlight.sp-right {
+  right: -6%;
+  background: conic-gradient(
+    from 172deg at 70% 0%,
+    transparent 0deg,
+    rgba(126, 249, 236, 0.16) 14deg,
+    rgba(245, 200, 107, 0.24) 24deg,
+    transparent 38deg
+  );
+  animation: openingBeamRight 12.5s ease-in-out infinite alternate;
+}
+
+@keyframes openingBeamLeft {
+  0% { transform: rotate(-6deg); opacity: 0.34; }
+  100% { transform: rotate(8deg); opacity: 0.52; }
+}
+
+@keyframes openingBeamRight {
+  0% { transform: rotate(6deg); opacity: 0.34; }
+  100% { transform: rotate(-8deg); opacity: 0.52; }
+}
+
+/* Soft Rotating Golden Sunburst Behind Medallion */
+.opening-sunburst {
+  position: absolute;
+  left: 50%;
+  top: 32%;
+  width: min(92vw, 960px);
+  height: min(92vw, 960px);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(245, 200, 107, 0.09) 0deg 4deg,
+    transparent 4deg 20deg
+  );
+  mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.85) 12%, rgba(0, 0, 0, 0.3) 44%, transparent 72%);
+  -webkit-mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.85) 12%, rgba(0, 0, 0, 0.3) 44%, transparent 72%);
+  animation: openingSpinSlow 48s linear infinite;
+}
+
+/* Delicate Celestial Filigree Orbit Ring */
+.opening-celestial-ring {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: min(82vw, 840px);
+  height: min(82vw, 840px);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 1px dashed rgba(245, 200, 107, 0.18);
+  box-shadow:
+    inset 0 0 80px rgba(0, 168, 150, 0.12),
+    0 0 60px rgba(245, 200, 107, 0.08);
+  animation: openingSpinReverse 72s linear infinite;
+}
+
+@keyframes openingSpinSlow {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+@keyframes openingSpinReverse {
+  from { transform: translate(-50%, -50%) rotate(360deg); }
+  to { transform: translate(-50%, -50%) rotate(0deg); }
+}
+
+/* Warm Golden Horizon Glow along Bottom */
+.opening-horizon-glow {
+  position: absolute;
+  left: 50%;
+  bottom: -14%;
+  width: 85vw;
+  height: 36vh;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse at 50% 70%, rgba(245, 200, 107, 0.22) 0%, rgba(0, 168, 150, 0.14) 44%, transparent 74%);
+  filter: blur(20px);
+}
+
+/* Symmetrical Left & Right Gala Milestone Pillars */
+.opening-side-ornament {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  opacity: 0.88;
+}
+
+.opening-side-ornament.side-left {
+  left: clamp(22px, 4.5vw, 76px);
+}
+
+.opening-side-ornament.side-right {
+  right: clamp(22px, 4.5vw, 76px);
+}
+
+.orn-v-line {
+  width: 1.5px;
+  height: clamp(70px, 14vh, 150px);
+  background: linear-gradient(180deg, transparent 0%, rgba(245, 200, 107, 0.65) 50%, transparent 100%);
+}
+
+.orn-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: linear-gradient(160deg, rgba(1, 36, 38, 0.68) 0%, rgba(0, 58, 56, 0.44) 100%);
+  border: 1px solid rgba(245, 200, 107, 0.36);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28), inset 0 0 18px rgba(245, 200, 107, 0.08);
+  backdrop-filter: blur(6px);
+}
+
+.orn-star {
+  font-size: 13px;
+  color: #ffe28a;
+  text-shadow: 0 0 10px rgba(245, 200, 107, 0.9);
+  animation: ornStarPulse 2.8s ease-in-out infinite;
+}
+
+.orn-year {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 700;
+  font-size: clamp(14px, 1.35vw, 19px);
+  letter-spacing: 1px;
+  color: #f8dfa0;
+  white-space: nowrap;
+}
+
+.orn-sub {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2.2px;
+  color: rgba(154, 240, 230, 0.85);
+}
+
+@keyframes ornStarPulse {
+  0%, 100% { transform: scale(1); opacity: 0.78; }
+  50% { transform: scale(1.25); opacity: 1; }
+}
+
+/* Rising Champagne-Gold & Teal Bokeh Embers */
+.opening-embers {
+  position: absolute;
+  inset: 0;
+}
+
+.opening-ember {
+  position: absolute;
+  bottom: -16px;
+  border-radius: 50%;
+  opacity: 0;
+  animation: openingEmberRise linear infinite;
+}
+
+.opening-ember.is-gold {
+  background: radial-gradient(circle, #fff6cc 0%, #f5c86b 55%, transparent 100%);
+  box-shadow: 0 0 12px rgba(245, 200, 107, 0.85);
+}
+
+.opening-ember.is-teal {
+  background: radial-gradient(circle, #d6fff9 0%, #5eead4 55%, transparent 100%);
+  box-shadow: 0 0 12px rgba(94, 234, 212, 0.75);
+}
+
+@keyframes openingEmberRise {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.6);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.82;
+  }
+  78% {
+    opacity: 0.58;
+  }
+  100% {
+    transform: translate3d(18px, -102vh, 0) scale(1.15);
+    opacity: 0;
+  }
+}
+
+@media (max-width: 960px) {
+  .opening-side-ornament {
+    display: none;
+  }
+
+  .opening-celestial-ring {
+    width: 92vw;
+    height: 92vw;
+  }
 }

@@ -53,15 +53,32 @@ function getMotifIcon(motif) {
   }
 }
 
+function getChapterNum(chapterId) {
+  switch (chapterId) {
+    case 'ngay-dau':
+      return '01';
+    case 'dong-hanh':
+      return '02';
+    case 'thi-dua':
+      return '03';
+    case 'hoat-dong':
+      return '04';
+    case 'thanh-tuu':
+      return '05';
+    default:
+      return '12';
+  }
+}
+
 /**
- * Continuous undulating 35mm cinema filmstrip (kept exactly as mom loved:
- * seamless skewY sine-wave frames with zero railroad track!).
+ * Continuous undulating 35mm cinema filmstrip (mẹ's signature wavy filmstrip,
+ * sleekly proportioned so the full-bleed Time-Capsule Cinema Screen shines in the center!).
  */
 function WavyFilmReel({
   items,
   direction = -1,
   phase = 0,
-  speed = 42,
+  speed = 40,
   paused,
   activeId,
   onSelect,
@@ -80,7 +97,7 @@ function WavyFilmReel({
   const reelItems = useMemo(() => {
     if (!items.length) return [];
     const out = [];
-    while (out.length < 11) {
+    while (out.length < 12) {
       out.push(...items);
     }
     return out;
@@ -97,10 +114,10 @@ function WavyFilmReel({
       const rect = container.getBoundingClientRect();
       const stageW = rect.width || window.innerWidth;
       const isMobile = stageW < 720;
-      const cardW = isMobile ? 142 : Math.max(168, Math.min(206, stageW * 0.14));
+      const cardW = isMobile ? 128 : Math.max(152, Math.min(184, stageW * 0.125));
       const stepW = cardW;
       const totalW = stepW * reelItems.length;
-      const amplitude = isMobile ? 10 : 18;
+      const amplitude = isMobile ? 8 : 13;
       const waveCycles = isMobile ? 0.75 : 0.9;
       const k = (Math.PI * 2 * waveCycles) / stageW;
 
@@ -145,7 +162,7 @@ function WavyFilmReel({
 
   return (
     <div
-      className="wavy-reel-lane cinema-lane"
+      className="wavy-reel-lane tc-film-lane"
       ref={containerRef}
       onMouseEnter={() => onHoverChange(true)}
       onMouseLeave={() => onHoverChange(false)}
@@ -162,7 +179,7 @@ function WavyFilmReel({
               cardRefs.current[idx] = el;
             }}
             type="button"
-            className={`wavy-film-card cinema-film-card ${isSpotlighted ? 'is-spotlighted' : ''}`}
+            className={`wavy-film-card tc-film-card ${isSpotlighted ? 'is-spotlighted' : ''}`}
             onMouseEnter={() => onSpotlight(item)}
             onClick={() => {
               onSpotlight(item);
@@ -170,35 +187,23 @@ function WavyFilmReel({
             }}
             aria-label={`Xem kỷ niệm: ${item.title}`}
           >
-            <div className="wavy-card-sprockets" aria-hidden="true" />
-            <div className="wavy-card-body cinema-card-body">
-              <div className="film-card-frame">
-                {item.image ? (
-                  <img src={item.image} alt={item.title} className="film-card-img" loading="lazy" />
-                ) : (
-                  <div
-                    className="film-card-mockup"
-                    style={{
-                      background: `radial-gradient(circle at 75% 24%, ${accent}38 0%, transparent 52%), linear-gradient(145deg, ${c1} 0%, ${c2} 100%)`,
-                    }}
-                  >
-                    <div
-                      className="mockup-icon-badge sm"
-                      style={{ borderColor: `${accent}99`, color: accent }}
-                    >
-                      <Icon size={17} strokeWidth={1.8} />
-                    </div>
-                    <span className="mockup-sample-pill">Ảnh mẫu</span>
-                  </div>
-                )}
-                <span className="film-year-chip">{item.year}</span>
-              </div>
-
-              <div className="film-card-meta">
-                <h3 className="film-card-title">{item.title}</h3>
-              </div>
+            <div className="wavy-card-sprockets tc-sprockets" aria-hidden="true" />
+            <div className="tc-film-thumb">
+              {item.image ? (
+                <img src={item.image} alt={item.title} className="film-card-img" loading="lazy" />
+              ) : (
+                <div
+                  className="film-card-mockup"
+                  style={{
+                    background: `radial-gradient(circle at 75% 24%, ${accent}42 0%, transparent 56%), linear-gradient(145deg, ${c1} 0%, ${c2} 100%)`,
+                  }}
+                >
+                  <Icon size={17} strokeWidth={1.7} style={{ color: accent, opacity: 0.92 }} />
+                </div>
+              )}
+              <span className="tc-thumb-year">{item.year}</span>
             </div>
-            <div className="wavy-card-sprockets" aria-hidden="true" />
+            <div className="wavy-card-sprockets tc-sprockets" aria-hidden="true" />
           </button>
         );
       })}
@@ -212,20 +217,30 @@ export default function MemoryFilmAlbum({ onBack, onNext }) {
   const [hoverPaused, setHoverPaused] = useState(false);
   const [spotlightIdx, setSpotlightIdx] = useState(0);
   const [isFlashback, setIsFlashback] = useState(true);
+  const [isEndingToDirector, setIsEndingToDirector] = useState(false);
 
   const filteredItems = useMemo(() => {
     if (activeChapter === 'all') return ALBUM_MEMORIES;
     return ALBUM_MEMORIES.filter((m) => m.chapterId === activeChapter);
   }, [activeChapter]);
 
-  // Reset spotlight index when switching chapters
   useEffect(() => {
     setSpotlightIdx(0);
+    setIsEndingToDirector(false);
   }, [activeChapter]);
 
-  const spotlightItem = filteredItems[spotlightIdx % filteredItems.length] || ALBUM_MEMORIES[0];
+  const safeIdx = filteredItems.length ? spotlightIdx % filteredItems.length : 0;
+  const spotlightItem = filteredItems[safeIdx] || ALBUM_MEMORIES[0];
 
-  // Opening Flashback Montage: on entering Album Ký Ức, rapidly flip through all memories once, then settle into slow showcase!
+  const triggerCinematicToDirector = () => {
+    if (isEndingToDirector) return;
+    setIsEndingToDirector(true);
+    window.setTimeout(() => {
+      onNext();
+    }, 650);
+  };
+
+  // Opening Flashback Montage: rapidly sweep through all memories once, then settle into slow showcase!
   useEffect(() => {
     if (!isFlashback) return undefined;
     const total = filteredItems.length;
@@ -245,7 +260,6 @@ export default function MemoryFilmAlbum({ onBack, onNext }) {
         return;
       }
       setSpotlightIdx(step);
-      // Brisk cinema reel speed (145ms), easing gently on the last 3 frames before landing on #1
       const remaining = total - step;
       const delay = remaining === 1 ? 380 : remaining === 2 ? 270 : remaining === 3 ? 210 : 145;
       timerId = window.setTimeout(runNext, delay);
@@ -255,14 +269,20 @@ export default function MemoryFilmAlbum({ onBack, onNext }) {
     return () => window.clearTimeout(timerId);
   }, [isFlashback, filteredItems.length]);
 
-  // Auto-advance the center cinema spotlight slowly every 4.5s once flashback finishes
+  // Slow cinema auto-advance (2.5s per slide); after the final slide, smoothly dissolve into Ban Giám đốc's letter!
   useEffect(() => {
-    if (isFlashback || hoverPaused || lightboxItem || filteredItems.length <= 1) return undefined;
-    const timer = window.setInterval(() => {
-      setSpotlightIdx((prev) => (prev + 1) % filteredItems.length);
-    }, 4500);
-    return () => window.clearInterval(timer);
-  }, [isFlashback, hoverPaused, lightboxItem, filteredItems.length]);
+    if (isFlashback || isEndingToDirector || hoverPaused || lightboxItem || filteredItems.length === 0) {
+      return undefined;
+    }
+    const timer = window.setTimeout(() => {
+      if (safeIdx >= filteredItems.length - 1) {
+        triggerCinematicToDirector();
+      } else {
+        setSpotlightIdx((prev) => prev + 1);
+      }
+    }, 2500);
+    return () => window.clearTimeout(timer);
+  }, [isFlashback, isEndingToDirector, hoverPaused, lightboxItem, safeIdx, filteredItems.length]);
 
   const { topItems, bottomItems } = useMemo(() => {
     if (filteredItems.length <= 4) {
@@ -279,6 +299,7 @@ export default function MemoryFilmAlbum({ onBack, onNext }) {
   }, [filteredItems]);
 
   const isPaused = hoverPaused || Boolean(lightboxItem);
+  const progressPct = filteredItems.length > 0 ? ((safeIdx + 1) / filteredItems.length) * 100 : 100;
 
   const handleSpotlightItem = (item) => {
     setIsFlashback(false);
@@ -289,6 +310,10 @@ export default function MemoryFilmAlbum({ onBack, onNext }) {
   const stepSpotlight = (dir) => {
     setIsFlashback(false);
     if (!filteredItems.length) return;
+    if (dir > 0 && safeIdx >= filteredItems.length - 1) {
+      triggerCinematicToDirector();
+      return;
+    }
     setSpotlightIdx((prev) => (prev + dir + filteredItems.length) % filteredItems.length);
   };
 
@@ -304,18 +329,21 @@ export default function MemoryFilmAlbum({ onBack, onNext }) {
   const SpotlightIcon = getMotifIcon(spotlightItem.motif);
 
   return (
-    <section className="bic-scene bic-scene-album cinema-theater-scene" key="scene-2-album">
+    <section
+      className={`bic-scene bic-scene-album cinema-theater-scene tc-album-scene ${isEndingToDirector ? 'is-ending-to-director' : ''}`}
+      key="scene-2-album"
+    >
       {/* Golden Gala Stage Projector Beams */}
       <div className="cinema-beam cinema-beam-left" aria-hidden="true" />
       <div className="cinema-beam cinema-beam-right" aria-hidden="true" />
 
-      <div className="album-header">
-        <div className="album-eyebrow">
-          <span>✦</span>
-          <span>RẠP CHIẾU THANH XUÂN • ALBUM KÝ ỨC</span>
-          <span>✦</span>
+      {/* Elegant Time-Capsule Cinema Header */}
+      <div className="album-header tc-header">
+        <div className="tc-title-ornament">
+          <span className="tc-orn-line" />
+          <h2 className="tc-main-title">Hộp Thời Gian — Album Ký Ức</h2>
+          <span className="tc-orn-line" />
         </div>
-        <h2 className="album-heading">Thanh xuân của chúng ta mang tên BIC Cửu Long</h2>
 
         <div className="album-chapter-pills" role="tablist" aria-label="Chương ký ức">
           {ALBUM_CHAPTERS.map((ch) => (
@@ -336,14 +364,14 @@ export default function MemoryFilmAlbum({ onBack, onNext }) {
         </div>
       </div>
 
-      {/* Theater Stage: Top Wavy Filmstrip + Center Cinema Spotlight Screen + Bottom Wavy Filmstrip */}
-      <div className="cinema-theater-stage">
+      {/* Combined Stage: Top Undulating Filmstrip + Giant Full-Bleed Time-Capsule Cinema Screen + Bottom Undulating Filmstrip */}
+      <div className="tc-theater-stage">
         <WavyFilmReel
           key={`top-${activeChapter}`}
           items={topItems}
           direction={-1}
           phase={0}
-          speed={40}
+          speed={38}
           paused={isPaused}
           activeId={spotlightItem.id}
           onSpotlight={handleSpotlightItem}
@@ -351,81 +379,102 @@ export default function MemoryFilmAlbum({ onBack, onNext }) {
           onHoverChange={setHoverPaused}
         />
 
-        {/* Center Cinema Spotlight Projection Screen */}
+        {/* Giant Full-Bleed Editorial "Hộp Thời Gian" Cinema Screen */}
         <div
-          className={`cinema-spotlight-screen ${isFlashback ? 'is-flashback' : ''}`}
+          className={`tc-hero-screen ${isFlashback ? 'is-flashback' : ''}`}
           onMouseEnter={() => setHoverPaused(true)}
           onMouseLeave={() => setHoverPaused(false)}
+          onClick={() => setLightboxItem(spotlightItem)}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              setLightboxItem(spotlightItem);
+            }
+          }}
+          aria-label={`Phóng to kỷ niệm: ${spotlightItem.title}`}
         >
-          <span className="vip-corner vc-tl" aria-hidden="true" />
-          <span className="vip-corner vc-tr" aria-hidden="true" />
-          <span className="vip-corner vc-bl" aria-hidden="true" />
-          <span className="vip-corner vc-br" aria-hidden="true" />
-
-          <button
-            type="button"
-            className="spotlight-media-box"
-            onClick={() => setLightboxItem(spotlightItem)}
-            aria-label={`Phóng to kỷ niệm: ${spotlightItem.title}`}
-          >
-            {spotlightItem.image ? (
-              <img src={spotlightItem.image} alt={spotlightItem.title} />
-            ) : (
-              <div
-                className="spotlight-mockup"
-                style={{
-                  background: `radial-gradient(circle at 75% 24%, ${spotlightItem.palette[2]}46 0%, transparent 56%), linear-gradient(145deg, ${spotlightItem.palette[0]} 0%, ${spotlightItem.palette[1]} 100%)`,
-                }}
-              >
+          {/* Full-bleed Photo or Art-Directed Cinema Backdrop */}
+          {spotlightItem.image ? (
+            <img
+              src={spotlightItem.image}
+              alt={spotlightItem.title}
+              className="tc-hero-bg-img"
+            />
+          ) : (
+            <div
+              className="tc-hero-bg-mockup"
+              style={{
+                background: `radial-gradient(circle at 76% 42%, ${spotlightItem.palette[2]}52 0%, transparent 50%), radial-gradient(circle at 55% 88%, ${spotlightItem.palette[1]}88 0%, transparent 56%), linear-gradient(125deg, ${spotlightItem.palette[0]} 0%, ${spotlightItem.palette[1]} 58%, #042b2d 100%)`,
+              }}
+            >
+              {/* Atmospheric cinema crest watermark on right side for mockup slides */}
+              <div className="tc-mockup-art" aria-hidden="true">
+                <div className="tc-art-halo" />
                 <div
-                  className="spotlight-mockup-icon"
-                  style={{
-                    borderColor: `${spotlightItem.palette[2]}aa`,
-                    color: spotlightItem.palette[2],
-                  }}
+                  className="tc-art-icon"
+                  style={{ borderColor: `${spotlightItem.palette[2]}aa`, color: spotlightItem.palette[2] }}
                 >
-                  <SpotlightIcon size={28} strokeWidth={1.7} />
+                  <SpotlightIcon size={44} strokeWidth={1.5} />
                 </div>
-                <span className="mockup-sample-pill">Khung chiếu mẫu</span>
+                <span className="tc-art-note">Ảnh minh họa • Sẵn sàng thay hình thật</span>
               </div>
-            )}
-            <span className="spotlight-live-tag">
-              <span className="live-dot" />
-              <span>{spotlightItem.frameCode}</span>
-            </span>
-            <span className="spotlight-expand-hint" aria-hidden="true">
-              <Expand size={13} />
-            </span>
-          </button>
+            </div>
+          )}
 
-          <div className="spotlight-story" key={spotlightItem.id}>
-            <div className="spotlight-story-top">
-              <span className="lightbox-chapter-tag">{spotlightItem.chapterLabel}</span>
-              <span className="lightbox-year-tag">{spotlightItem.year}</span>
+          {/* Left-to-Right Cinema Gradient Scrim so text pops cleanly over any photo */}
+          <div className="tc-hero-scrim" aria-hidden="true" />
+
+          {/* Editorial Overlay Content (Matches Reference Image 1) */}
+          <div className="tc-hero-overlay">
+            <div className="tc-hero-eyebrow">
+              <span>{getChapterNum(spotlightItem.chapterId)}</span>
+              <span className="tc-slash">/</span>
+              <span>{spotlightItem.chapterLabel}</span>
+              <span className="tc-dot">•</span>
+              <span>{spotlightItem.image ? spotlightItem.frameCode : 'Minh họa'}</span>
             </div>
-            <h3 className="spotlight-story-title">{spotlightItem.title}</h3>
-            <p className="spotlight-story-caption">“{spotlightItem.caption}”</p>
-            <div className="spotlight-story-controls">
-              <button
-                type="button"
-                className="spotlight-step-btn"
-                onClick={() => stepSpotlight(-1)}
-                aria-label="Kỷ niệm trước"
-              >
-                <ChevronLeft size={15} />
-              </button>
-              <span className="spotlight-counter">
-                {(spotlightIdx % filteredItems.length) + 1} / {filteredItems.length}
-              </span>
-              <button
-                type="button"
-                className="spotlight-step-btn"
-                onClick={() => stepSpotlight(1)}
-                aria-label="Kỷ niệm tiếp theo"
-              >
-                <ChevronRight size={15} />
-              </button>
-            </div>
+
+            <div className="tc-hero-year">{spotlightItem.year}</div>
+            <h3 className="tc-hero-title">{spotlightItem.title}</h3>
+            <p className="tc-hero-caption">{spotlightItem.caption}</p>
+          </div>
+
+          {/* Subtle Expand Icon + Slide Counter & Prev/Next inside bottom-right */}
+          <div className="tc-hero-controls" onClick={(e) => e.stopPropagation()}>
+            <button
+              type="button"
+              className="spotlight-step-btn"
+              onClick={() => stepSpotlight(-1)}
+              aria-label="Kỷ niệm trước"
+            >
+              <ChevronLeft size={15} />
+            </button>
+            <span className="tc-hero-counter">
+              {safeIdx + 1} / {filteredItems.length}
+            </span>
+            <button
+              type="button"
+              className="spotlight-step-btn"
+              onClick={() => stepSpotlight(1)}
+              aria-label="Kỷ niệm tiếp theo"
+            >
+              <ChevronRight size={15} />
+            </button>
+            <button
+              type="button"
+              className="spotlight-step-btn"
+              onClick={() => setLightboxItem(spotlightItem)}
+              aria-label="Xem toàn màn hình"
+            >
+              <Expand size={13} />
+            </button>
+          </div>
+
+          {/* Golden Cinema Progress Bar along the exact bottom edge */}
+          <div className="tc-hero-progress-track" aria-hidden="true">
+            <div className="tc-hero-progress-fill" style={{ width: `${progressPct}%` }} />
           </div>
         </div>
 
@@ -434,7 +483,7 @@ export default function MemoryFilmAlbum({ onBack, onNext }) {
           items={bottomItems}
           direction={1}
           phase={0.55}
-          speed={36}
+          speed={35}
           paused={isPaused}
           activeId={spotlightItem.id}
           onSpotlight={handleSpotlightItem}
@@ -443,18 +492,17 @@ export default function MemoryFilmAlbum({ onBack, onNext }) {
         />
       </div>
 
-      <div className="album-footer-bar">
+      <div className="album-footer-bar tc-footer-minimal">
         <button type="button" className="bic-btn-ghost-dark" onClick={onBack}>
           <ChevronLeft size={16} />
           <span>Quay lại</span>
         </button>
 
-        <span className="album-hint-text">Chạm khung phim bất kỳ để chiếu lớn ✨</span>
+        <span className="album-hint-text">
+          Thanh xuân của chúng ta mang tên BIC Cửu Long ✨
+        </span>
 
-        <button type="button" className="bic-btn-gold" onClick={onNext}>
-          <span>Lời nhắn từ Giám đốc</span>
-          <ChevronRight size={18} />
-        </button>
+        <span className="tc-footer-spacer" aria-hidden="true" />
       </div>
 
       {/* Cinema Lightbox Modal */}
