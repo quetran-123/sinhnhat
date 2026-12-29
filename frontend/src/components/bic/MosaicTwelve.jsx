@@ -251,7 +251,7 @@ export default function MosaicTwelve({
     <div className={`mosaic-twelve-wrap ${isAllCompleted || goldWaveActive ? 'is-grand-complete' : ''}`}>
       <svg
         className={`mosaic-twelve-svg ${isAllCompleted || goldWaveActive ? 'is-grand-complete' : ''}`}
-        viewBox="50 6 382 266"
+        viewBox="52 6 392 266"
         xmlns="http://www.w3.org/2000/svg"
       >
         <defs>

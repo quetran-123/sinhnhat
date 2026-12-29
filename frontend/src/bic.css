@@ -8620,10 +8620,18 @@
 
   .mosaic-twelve-wrap {
     width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 0 4px;
+    box-sizing: border-box;
   }
 
   .mosaic-twelve-svg {
-    width: 94vw;
+    display: block;
+    margin: 0 auto;
+    width: 100%;
+    max-width: 100%;
     height: auto;
     max-height: 41dvh;
   }
