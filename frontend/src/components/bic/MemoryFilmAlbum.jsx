@@ -356,24 +356,6 @@ export default function MemoryFilmAlbum({ onBack, onNext }) {
           <h2 className="tc-main-title">Hộp Thời Gian — Album Ký Ức</h2>
           <span className="tc-orn-line" />
         </div>
-
-        <div className="album-chapter-pills" role="tablist" aria-label="Chương ký ức">
-          {ALBUM_CHAPTERS.map((ch) => (
-            <button
-              key={ch.id}
-              type="button"
-              role="tab"
-              aria-selected={activeChapter === ch.id}
-              className={`album-pill ${activeChapter === ch.id ? 'active' : ''}`}
-              onClick={() => {
-                setIsFlashback(false);
-                setActiveChapter(ch.id);
-              }}
-            >
-              {ch.label}
-            </button>
-          ))}
-        </div>
       </div>
 
       {/* Combined Stage: Top Undulating Filmstrip + Giant Full-Bleed Time-Capsule Cinema Screen + Bottom Undulating Filmstrip */}
