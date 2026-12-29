@@ -8,14 +8,12 @@ const QR_PRESETS = [
     id: 'staff',
     tabLabel: 'QR Gửi Cán Bộ (Điều Ước Số 12)',
     url: 'https://chucmungsinhnhattttt.vercel.app/bic-dieuuoc',
-    headline: 'Kỷ Niệm 12 Năm Thành Lập',
     filename: 'BIC-Cuu-Long-12-Nam-QR-Dieu-Uoc.png',
   },
   {
     id: 'gala',
-    tabLabel: 'QR Đầy Đủ 3 Cảnh Gala',
+    tabLabel: 'QR Đầy Đủ Chương Trình Gala',
     url: 'https://chucmungsinhnhattttt.vercel.app/bic-cuulong',
-    headline: 'Chúc Mừng Sinh Nhật 12 Năm',
     filename: 'BIC-Cuu-Long-12-Nam-QR-Gala.png',
   },
 ];
@@ -37,8 +35,8 @@ export default function BicQrPage() {
     async function drawPoster() {
       const canvas = canvasRef.current;
       if (!canvas) return;
-      const W = 900;
-      const H = 1040;
+      const W = 860;
+      const H = 920;
       canvas.width = W;
       canvas.height = H;
       const ctx = canvas.getContext('2d');
@@ -53,7 +51,7 @@ export default function BicQrPage() {
       ctx.fillRect(0, 0, W, H);
 
       // Soft golden ambient glow behind QR
-      const glow = ctx.createRadialGradient(W / 2, 520, 40, W / 2, 520, 360);
+      const glow = ctx.createRadialGradient(W / 2, 410, 40, W / 2, 410, 380);
       glow.addColorStop(0, 'rgba(255, 214, 102, 0.24)');
       glow.addColorStop(1, 'rgba(255, 214, 102, 0)');
       ctx.fillStyle = glow;
@@ -63,28 +61,19 @@ export default function BicQrPage() {
       ctx.strokeStyle = 'rgba(245, 214, 130, 0.65)';
       ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.roundRect(34, 34, W - 68, H - 68, 32);
+      ctx.roundRect(30, 30, W - 60, H - 60, 32);
       ctx.stroke();
 
       ctx.strokeStyle = 'rgba(245, 214, 130, 0.28)';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.roundRect(48, 48, W - 96, H - 96, 24);
+      ctx.roundRect(44, 44, W - 88, H - 88, 24);
       ctx.stroke();
 
-      // 3. Title & Date Ribbon
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#f6e7b4';
-      ctx.font = 'italic 700 50px "Playfair Display", Georgia, serif';
-      ctx.fillText(preset.headline, W / 2, 148);
-
-      ctx.fillStyle = '#b7e4df';
-      ctx.font = '600 22px "Be Vietnam Pro", sans-serif';
-      ctx.fillText('01.01.2015  ✦  01.01.2027', W / 2, 200);
-
-      // 4. High-Contrast White-Gold QR Code Card
+      // 3. High-Contrast White-Gold QR Code Card (Large & Centered)
+      const qrSize = 572;
       const qrDataUrl = await QRCode.toDataURL(preset.url, {
-        width: 460,
+        width: qrSize,
         margin: 2,
         color: {
           dark: '#004d49',
@@ -102,9 +91,9 @@ export default function BicQrPage() {
 
       if (cancelled) return;
 
-      const cardSize = 508;
+      const cardSize = 620;
       const cardX = (W - cardSize) / 2;
-      const cardY = 252;
+      const cardY = 104;
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
       ctx.roundRect(cardX, cardY, cardSize, cardSize, 32);
@@ -115,17 +104,14 @@ export default function BicQrPage() {
       ctx.stroke();
 
       if (qrImg) {
-        ctx.drawImage(qrImg, cardX + 24, cardY + 24, 460, 460);
+        ctx.drawImage(qrImg, cardX + 24, cardY + 24, qrSize, qrSize);
       }
 
-      // 5. Footer Slogan & URL
-      ctx.fillStyle = '#f5c86b';
-      ctx.font = 'italic 700 32px "Playfair Display", Georgia, serif';
-      ctx.fillText('Vững Niềm Tin — Trọn An Tâm — Sáng Tương Lai', W / 2, 854);
-
+      // 4. Clean Link Text Only
+      ctx.textAlign = 'center';
       ctx.fillStyle = '#9bd4ce';
-      ctx.font = '500 20px "Be Vietnam Pro", sans-serif';
-      ctx.fillText(preset.url.replace('https://', ''), W / 2, 922);
+      ctx.font = '600 24px "Be Vietnam Pro", sans-serif';
+      ctx.fillText(preset.url.replace('https://', ''), W / 2, 808);
 
       setPosterUrl(canvas.toDataURL('image/png'));
     }
