@@ -389,13 +389,21 @@ export default function MemoryFilmAlbum({ onBack, onNext }) {
           }}
           aria-label={`Phóng to kỷ niệm: ${spotlightItem.title}`}
         >
-          {/* Full-bleed Photo or Art-Directed Cinema Backdrop */}
+          {/* Full-Photo Ambilight Cinema Backdrop (Blurred fill + 100% uncropped sharp photo!) */}
           {spotlightItem.image ? (
-            <img
-              src={spotlightItem.image}
-              alt={spotlightItem.title}
-              className="tc-hero-bg-img"
-            />
+            <>
+              <img
+                src={spotlightItem.image}
+                alt=""
+                aria-hidden="true"
+                className="tc-hero-bg-blur"
+              />
+              <img
+                src={spotlightItem.image}
+                alt={spotlightItem.title}
+                className="tc-hero-bg-img"
+              />
+            </>
           ) : (
             <div
               className="tc-hero-bg-mockup"
@@ -426,11 +434,8 @@ export default function MemoryFilmAlbum({ onBack, onNext }) {
               <span>{getChapterNum(spotlightItem.chapterId)}</span>
               <span className="tc-slash">/</span>
               <span>{spotlightItem.chapterLabel}</span>
-              <span className="tc-dot">•</span>
-              <span>{spotlightItem.image ? spotlightItem.frameCode : 'Minh họa'}</span>
             </div>
 
-            <div className="tc-hero-year">{spotlightItem.year}</div>
             <h3 className="tc-hero-title">{spotlightItem.title}</h3>
             <p className="tc-hero-caption">{spotlightItem.caption}</p>
           </div>
