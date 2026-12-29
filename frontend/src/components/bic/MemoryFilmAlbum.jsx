@@ -281,6 +281,17 @@ export default function MemoryFilmAlbum({ onBack, onNext }) {
     return () => window.clearTimeout(timerId);
   }, [isFlashback, filteredItems.length]);
 
+  // Preload next photo so every 1.5s cinematic transition is 100% instant with zero flicker!
+  useEffect(() => {
+    if (!filteredItems.length) return;
+    const nextIdx = (safeIdx + 1) % filteredItems.length;
+    const nextItem = filteredItems[nextIdx];
+    if (nextItem?.image) {
+      const pre = new Image();
+      pre.src = nextItem.image;
+    }
+  }, [safeIdx, filteredItems]);
+
   // Slow cinema auto-advance (1.5s per slide); after the final slide, smoothly dissolve into Ban Giám đốc's letter!
   useEffect(() => {
     if (isFlashback || isEndingToDirector || hoverPaused || lightboxItem || filteredItems.length === 0) {
@@ -389,12 +400,13 @@ export default function MemoryFilmAlbum({ onBack, onNext }) {
           }}
           aria-label={`Phóng to kỷ niệm: ${spotlightItem.title}`}
         >
-          {/* 100% Uncropped Full-Frame Photo (Frame hugs photo tightly — zero side bars!) */}
+          {/* 100% Uncropped Full-Frame Photo with Cinematic Transitions (4 rotating styles + golden light sweep) */}
           {spotlightItem.image ? (
             <img
+              key={spotlightItem.id}
               src={spotlightItem.image}
               alt={spotlightItem.title}
-              className="tc-hero-bg-img"
+              className={`tc-hero-bg-img ${!isFlashback ? `tc-fx-${safeIdx % 4}` : 'tc-fx-flash'}`}
             />
           ) : (
             <div
@@ -417,11 +429,19 @@ export default function MemoryFilmAlbum({ onBack, onNext }) {
             </div>
           )}
 
+          {/* Subtle Golden Light-Leak Sweep on each photo change */}
+          {!isFlashback && (
+            <div key={`sweep-${spotlightItem.id}`} className="tc-golden-sweep" aria-hidden="true" />
+          )}
+
           {/* Left-to-Right Cinema Gradient Scrim so text pops cleanly over any photo */}
           <div className="tc-hero-scrim" aria-hidden="true" />
 
           {/* Editorial Overlay Content (Matches Reference Image 1) */}
-          <div className="tc-hero-overlay">
+          <div
+            key={`ov-${spotlightItem.chapterId}-${spotlightItem.title}`}
+            className="tc-hero-overlay tc-overlay-enter"
+          >
             <div className="tc-hero-eyebrow">
               <span>{getChapterNum(spotlightItem.chapterId)}</span>
               <span className="tc-slash">/</span>

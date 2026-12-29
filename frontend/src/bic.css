@@ -8940,3 +8940,125 @@
     height: 92vw;
   }
 }
+
+/* =========================================================
+   SCENE 3 — CINEMATIC PHOTO TRANSITIONS (4 STYLES + LIGHT SWEEP)
+   ========================================================= */
+.tc-hero-bg-img.tc-fx-0 {
+  animation: tcPhotoZoomIn 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.tc-hero-bg-img.tc-fx-1 {
+  animation: tcPhotoPanLeft 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.tc-hero-bg-img.tc-fx-2 {
+  animation: tcPhotoZoomOut 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.tc-hero-bg-img.tc-fx-3 {
+  animation: tcPhotoPanRight 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.tc-hero-bg-img.tc-fx-flash {
+  animation: tcPhotoFlash 0.16s ease-out both;
+}
+
+@keyframes tcPhotoZoomIn {
+  0% {
+    opacity: 0;
+    transform: scale(1.07);
+    filter: brightness(1.16) saturate(1.08);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: brightness(1) saturate(1);
+  }
+}
+
+@keyframes tcPhotoPanLeft {
+  0% {
+    opacity: 0;
+    transform: translate3d(2.8%, 0, 0) scale(1.05);
+    filter: brightness(1.14);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: brightness(1);
+  }
+}
+
+@keyframes tcPhotoZoomOut {
+  0% {
+    opacity: 0;
+    transform: scale(0.95);
+    filter: brightness(1.18);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: brightness(1);
+  }
+}
+
+@keyframes tcPhotoPanRight {
+  0% {
+    opacity: 0;
+    transform: translate3d(-2.8%, 0.8%, 0) scale(1.05);
+    filter: brightness(1.14);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: brightness(1);
+  }
+}
+
+@keyframes tcPhotoFlash {
+  0% { opacity: 0.45; transform: scale(1.03); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+.tc-golden-sweep {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(
+    108deg,
+    transparent 20%,
+    rgba(255, 232, 165, 0.24) 46%,
+    rgba(255, 250, 224, 0.34) 50%,
+    rgba(255, 232, 165, 0.16) 55%,
+    transparent 78%
+  );
+  animation: tcGoldenSweep 0.82s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes tcGoldenSweep {
+  0% {
+    transform: translateX(-110%);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translateX(115%);
+    opacity: 0;
+  }
+}
+
+.tc-overlay-enter {
+  animation: tcOverlayFadeUp 0.58s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes tcOverlayFadeUp {
+  0% {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
