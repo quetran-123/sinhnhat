@@ -934,61 +934,66 @@ export default function BicPage({ wishesOnly = false }) {
               )}
             </div>
 
-            {/* Modal 0: Fresh Random Inspiring Message Each Open + Staff Owner Identity */}
-            {pieceMessageModal && (() => {
-              const ownerStaff = STAFF_BY_PIECE.get(pieceMessageModal.pieceIndex);
-              return (
-                <div
-                  className="bic-modal-backdrop"
-                  role="dialog"
-                  aria-modal="true"
-                  onClick={() => setPieceMessageModal(null)}
-                >
-                  <div className="envelope-modal-box piece-msg-box" onClick={(e) => e.stopPropagation()}>
-                    <button
-                      type="button"
-                      className="envelope-modal-close"
-                      onClick={() => setPieceMessageModal(null)}
-                      aria-label="Đóng"
-                    >
-                      <X size={18} />
-                    </button>
+            {/* Modal 0: Fresh Random Inspiring Message Each Open + Staff Picker Dropdown */}
+            {pieceMessageModal && (
+              <div
+                className="bic-modal-backdrop"
+                role="dialog"
+                aria-modal="true"
+                onClick={() => setPieceMessageModal(null)}
+              >
+                <div className="envelope-modal-box piece-msg-box" onClick={(e) => e.stopPropagation()}>
+                  <button
+                    type="button"
+                    className="envelope-modal-close"
+                    onClick={() => setPieceMessageModal(null)}
+                    aria-label="Đóng"
+                  >
+                    <X size={18} />
+                  </button>
 
-                    {ownerStaff && (
-                      <div className="piece-staff-owner">
-                        <img
-                          src={ownerStaff.avatarUrl}
-                          alt={ownerStaff.name}
-                          className="piece-staff-avatar"
-                        />
-                        <div className="piece-staff-info">
-                          <strong>{ownerStaff.name}</strong>
-                          <span>{ownerStaff.department} • Mảnh ghép #{ownerStaff.pieceIndex}</span>
-                        </div>
-                      </div>
-                    )}
+                  <div className="piece-num-badge">
+                    <span>✦</span>
+                    <span>MẢNH GHÉP #{pieceMessageModal.pieceIndex}</span>
+                    <span>✦</span>
+                  </div>
 
-                    <h3 className="env-modal-title">{pieceMessageModal.msg.title}</h3>
-                    <p className="piece-msg-text">“{pieceMessageModal.msg.text}”</p>
+                  <h3 className="env-modal-title">{pieceMessageModal.msg.title}</h3>
+                  <p className="piece-msg-text">“{pieceMessageModal.msg.text}”</p>
 
-                    <div className="env-modal-footer">
-                      <button
-                        type="button"
-                        className="env-send-wish-btn"
-                        onClick={() => handleOpenWishFormForPiece(pieceMessageModal.pieceIndex)}
+                  <div className="env-modal-footer">
+                    <div className="mosaic-staff-finder">
+                      <select
+                        className="mosaic-staff-select"
+                        value=""
+                        onChange={(e) => {
+                          if (e.target.value) {
+                            setPieceMessageModal(null);
+                            handleQuickFindStaff(e.target.value);
+                          }
+                        }}
+                        aria-label="Chọn tên cán bộ để thắp sáng mảnh ghép của bạn"
                       >
-                        <Sparkles size={16} />
-                        <span>
-                          {ownerStaff
-                            ? `Thắp sáng mảnh ghép của ${ownerStaff.name}`
-                            : `Gửi điều ước thắp sáng mảnh ghép #${pieceMessageModal.pieceIndex}`}
-                        </span>
-                      </button>
+                        <option value="">✨ Chọn tên bạn để thắp sáng mảnh ghép...</option>
+                        {STAFF_BY_DEPARTMENT.map((group) => (
+                          <optgroup key={group.department} label={`── ${group.department} ──`}>
+                            {group.members.map((staff) => {
+                              const lit = wishByPiece.has(staff.pieceIndex);
+                              return (
+                                <option key={staff.pieceIndex} value={staff.pieceIndex}>
+                                  {staff.name}
+                                  {lit ? ' ✓' : ''}
+                                </option>
+                              );
+                            })}
+                          </optgroup>
+                        ))}
+                      </select>
                     </div>
                   </div>
                 </div>
-              );
-            })()}
+              </div>
+            )}
 
             {/* Modal 1 (Image 2): 3 Envelopes */}
             {envelopesOpen && (

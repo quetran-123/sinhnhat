@@ -172,16 +172,14 @@ export default function MosaicTwelve({
         const hasWish = Boolean(wish);
         const isLit = hasWish || goldWaveActive;
         const isHint = !isLit && hintPiece === cell.pieceIndex;
-        const hasStaffPhoto = Boolean(staff && staff.avatarUrl) && !goldWaveActive;
+        const litAvatarUrl = hasWish ? wish.avatarUrl || staff?.avatarUrl || '' : '';
         const fill = goldWaveActive
           ? LIT_GRADIENTS[cell.pieceIndex % LIT_GRADIENTS.length]
-          : hasWish && wish.avatarUrl
+          : hasWish && litAvatarUrl
             ? `url(#avatar-piece-${cell.pieceIndex})`
-            : hasStaffPhoto
-              ? `url(#staff-avatar-${cell.pieceIndex})`
-              : isLit
-                ? LIT_GRADIENTS[cell.pieceIndex % LIT_GRADIENTS.length]
-                : UNLIT_GRADIENTS[cell.pieceIndex % UNLIT_GRADIENTS.length];
+            : isLit
+              ? LIT_GRADIENTS[cell.pieceIndex % LIT_GRADIENTS.length]
+              : UNLIT_GRADIENTS[cell.pieceIndex % UNLIT_GRADIENTS.length];
         const hasCapsule = Boolean(wish && wish.futureNote);
 
         return (
@@ -194,16 +192,14 @@ export default function MosaicTwelve({
                   ? { animationDelay: `${(cell.pieceIndex * 0.032).toFixed(3)}s` }
                   : undefined
               }
-              className={`mosaic-piece ${isLit ? 'is-lit' : 'is-unlit'} ${hasWish ? 'has-avatar' : hasStaffPhoto ? 'is-staff-dim' : ''} ${isHint ? 'is-hint-pulse' : ''} ${goldWaveActive ? 'is-gold-wave' : ''}`}
+              className={`mosaic-piece ${isLit ? 'is-lit' : 'is-unlit'} ${hasWish && litAvatarUrl ? 'has-avatar' : ''} ${isHint ? 'is-hint-pulse' : ''} ${goldWaveActive ? 'is-gold-wave' : ''}`}
               onClick={() => onSelectPiece(cell.pieceIndex, wish || null)}
               role="button"
               tabIndex={0}
               aria-label={
                 hasWish
                   ? `Mảnh ghép ${cell.pieceIndex}: lời chúc từ ${wish.author}${wish.joinYear ? ` (gia nhập ${wish.joinYear})` : ''}${hasCapsule ? ' — có Cam kết 2027' : ''}`
-                  : staff
-                    ? `Mảnh ghép ${cell.pieceIndex} của ${staff.name} (${staff.department}) — bấm để thắp sáng`
-                    : `Mảnh ghép ${cell.pieceIndex}: bấm để mở thông điệp`
+                  : `Mảnh ghép ${cell.pieceIndex}: bấm để mở thông điệp và chọn tên thắp sáng`
               }
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
@@ -215,9 +211,7 @@ export default function MosaicTwelve({
               <title>
                 {hasWish
                   ? `#${cell.pieceIndex} • ${wish.author}${wish.joinYear ? ` (Gia nhập ${wish.joinYear})` : ''}: "${wish.text}"${hasCapsule ? ' ⏳ [Có Cam kết 2027]' : ''}`
-                  : staff
-                    ? `Mảnh ghép #${cell.pieceIndex} • ${staff.name} (${staff.department}) — Bấm để thắp sáng!`
-                    : `Mảnh ghép #${cell.pieceIndex} — Bấm để mở thông điệp & gửi điều ước!`}
+                  : `Mảnh ghép #${cell.pieceIndex} — Bấm để mở thông điệp & chọn tên thắp sáng!`}
               </title>
             </path>
             {hasCapsule && (
@@ -241,10 +235,11 @@ export default function MosaicTwelve({
   const avatarPatterns = useMemo(() => {
     const list = [];
     wishByPiece.forEach((wish, pieceIndex) => {
-      if (wish && wish.avatarUrl) {
-        const cell = allCells.find((c) => c.pieceIndex === pieceIndex);
-        if (cell) {
-          list.push({ pieceIndex, avatarUrl: wish.avatarUrl, cx: cell.cx, cy: cell.cy });
+      if (wish) {
+        const imgSrc = wish.avatarUrl || STAFF_BY_PIECE.get(pieceIndex)?.avatarUrl;
+        const cell = imgSrc ? allCells.find((c) => c.pieceIndex === pieceIndex) : null;
+        if (cell && imgSrc) {
+          list.push({ pieceIndex, avatarUrl: imgSrc, cx: cell.cx, cy: cell.cy });
         }
       }
     });
