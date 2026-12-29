@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { BIC_STAFF_LIST, STAFF_BY_PIECE } from '../../utils/bicStaffData';
+import { BIC_STAFF_LIST, STAFF_BY_NAME } from '../../utils/bicStaffData';
 
 // Exact 41-Piece Evenly-Balanced Voronoi Stained-Glass Mosaic forming "12"
 // 16 balanced facets in "1" (#1..#16, left-to-right) + 25 balanced facets in "2" (#17..#41, left-to-right)
@@ -168,11 +168,12 @@ export default function MosaicTwelve({
     <g clipPath={`url(#${clipId})`}>
       {cells.map((cell) => {
         const wish = wishByPiece.get(cell.pieceIndex);
-        const staff = STAFF_BY_PIECE.get(cell.pieceIndex);
         const hasWish = Boolean(wish);
         const isLit = hasWish || goldWaveActive;
         const isHint = !isLit && hintPiece === cell.pieceIndex;
-        const litAvatarUrl = hasWish ? wish.avatarUrl || staff?.avatarUrl || '' : '';
+        const litAvatarUrl = hasWish
+          ? wish.avatarUrl || STAFF_BY_NAME.get(wish.author)?.avatarUrl || ''
+          : '';
         const fill = goldWaveActive
           ? LIT_GRADIENTS[cell.pieceIndex % LIT_GRADIENTS.length]
           : hasWish && litAvatarUrl
@@ -236,7 +237,7 @@ export default function MosaicTwelve({
     const list = [];
     wishByPiece.forEach((wish, pieceIndex) => {
       if (wish) {
-        const imgSrc = wish.avatarUrl || STAFF_BY_PIECE.get(pieceIndex)?.avatarUrl;
+        const imgSrc = wish.avatarUrl || STAFF_BY_NAME.get(wish.author)?.avatarUrl;
         const cell = imgSrc ? allCells.find((c) => c.pieceIndex === pieceIndex) : null;
         if (cell && imgSrc) {
           list.push({ pieceIndex, avatarUrl: imgSrc, cx: cell.cx, cy: cell.cy });

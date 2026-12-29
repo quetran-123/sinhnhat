@@ -30,7 +30,7 @@ import {
   updateBicWish,
 } from '../../utils/bicApi';
 import { pickRandomPieceMessage } from '../../utils/bicPieceMessages';
-import { STAFF_BY_DEPARTMENT, STAFF_BY_PIECE } from '../../utils/bicStaffData';
+import { STAFF_BY_DEPARTMENT, STAFF_BY_NAME } from '../../utils/bicStaffData';
 import GalaCanvas from './GalaCanvas';
 import SilkWavesBg from './SilkWavesBg';
 import MosaicTwelve from './MosaicTwelve';
@@ -274,12 +274,24 @@ export default function BicPage({ wishesOnly = false }) {
     }
   }, [scene, isAllCompleted]);
 
-  const findNextEmptyPiece = () => {
-    for (let i = 1; i <= TOTAL_PIECES; i++) {
-      if (!wishByPiece.has(i)) return i;
+  const litStaffNames = useMemo(() => {
+    const set = new Set();
+    for (const w of wishes) {
+      if (w.author) set.add(w.author.trim());
     }
-    return 1;
+    return set;
+  }, [wishes]);
+
+  const findRandomEmptyPiece = () => {
+    const empty = [];
+    for (let i = 1; i <= TOTAL_PIECES; i++) {
+      if (!wishByPiece.has(i)) empty.push(i);
+    }
+    if (empty.length === 0) return 1;
+    return empty[Math.floor(Math.random() * empty.length)];
   };
+
+  const findNextEmptyPiece = () => findRandomEmptyPiece();
 
   useEffect(() => {
     const checkTick = () => {
@@ -429,7 +441,19 @@ export default function BicPage({ wishesOnly = false }) {
     setPieceMessageModal({ pieceIndex, msg: pickRandomPieceMessage() });
   };
 
-  const handleOpenWishFormForPiece = (pieceNum) => {
+  const handleOpenWishFormForStaff = (staffName, preferredPiece = null) => {
+    const staff = STAFF_BY_NAME.get(staffName);
+    if (!staff) return;
+    if (litStaffNames.has(staff.name)) {
+      const existing = wishes.find((w) => w.author?.trim() === staff.name);
+      if (existing) {
+        setEnvelopesOpen(false);
+        setPieceMessageModal(null);
+        setCapsuleRevealed(false);
+        setSelectedWish(existing);
+      }
+      return;
+    }
     setEnvelopesOpen(false);
     setPieceMessageModal(null);
     setEditingWish(null);
@@ -438,38 +462,25 @@ export default function BicPage({ wishesOnly = false }) {
     setFutureNote('');
     setKeyword('');
     setJoinYear('');
-    const targetPiece = pieceNum || activePieceIndex;
-    const resolvedPiece = !targetPiece || wishByPiece.has(targetPiece) ? findNextEmptyPiece() : targetPiece;
-    const assignedStaff = STAFF_BY_PIECE.get(resolvedPiece);
+    const resolvedPiece =
+      preferredPiece && !wishByPiece.has(preferredPiece)
+        ? preferredPiece
+        : findRandomEmptyPiece();
     setActivePieceIndex(resolvedPiece);
-    setAuthor(assignedStaff ? assignedStaff.name : '');
-    setRole(assignedStaff ? assignedStaff.department : '');
-    setAvatarUrl(assignedStaff ? assignedStaff.avatarUrl : '');
+    setAuthor(staff.name);
+    setRole(staff.department);
+    setAvatarUrl(staff.avatarUrl);
     setWishModalOpen(true);
   };
 
-  const handleSelectStaffInDropdown = (pieceIdxStr) => {
-    const pieceIdx = Number(pieceIdxStr);
-    if (!pieceIdx) return;
-    const staff = STAFF_BY_PIECE.get(pieceIdx);
+  const handleSelectStaffInDropdown = (staffName) => {
+    if (!staffName) return;
+    const staff = STAFF_BY_NAME.get(staffName);
     if (!staff) return;
-    setActivePieceIndex(staff.pieceIndex);
     setAuthor(staff.name);
     setRole(staff.department);
     setAvatarUrl(staff.avatarUrl);
     setModalError('');
-  };
-
-  const handleQuickFindStaff = (pieceIdxStr) => {
-    const pieceIdx = Number(pieceIdxStr);
-    if (!pieceIdx) return;
-    const existing = wishByPiece.get(pieceIdx);
-    if (existing) {
-      setCapsuleRevealed(false);
-      setSelectedWish(existing);
-      return;
-    }
-    handleOpenWishFormForPiece(pieceIdx);
   };
 
   const openEditModal = (item) => {
@@ -968,8 +979,7 @@ export default function BicPage({ wishesOnly = false }) {
                         value=""
                         onChange={(e) => {
                           if (e.target.value) {
-                            setPieceMessageModal(null);
-                            handleQuickFindStaff(e.target.value);
+                            handleOpenWishFormForStaff(e.target.value, pieceMessageModal.pieceIndex);
                           }
                         }}
                         aria-label="Chọn tên cán bộ để thắp sáng mảnh ghép của bạn"
@@ -978,11 +988,15 @@ export default function BicPage({ wishesOnly = false }) {
                         {STAFF_BY_DEPARTMENT.map((group) => (
                           <optgroup key={group.department} label={`── ${group.department} ──`}>
                             {group.members.map((staff) => {
-                              const lit = wishByPiece.has(staff.pieceIndex);
+                              const lit = litStaffNames.has(staff.name);
                               return (
-                                <option key={staff.pieceIndex} value={staff.pieceIndex}>
+                                <option
+                                  key={staff.name}
+                                  value={staff.name}
+                                  disabled={lit}
+                                >
                                   {staff.name}
-                                  {lit ? ' ✓' : ''}
+                                  {lit ? ' ✓ Đã thắp sáng' : ''}
                                 </option>
                               );
                             })}
@@ -998,10 +1012,9 @@ export default function BicPage({ wishesOnly = false }) {
             {/* Modal 1 (Image 2): 3 Envelopes */}
             {envelopesOpen && (
               <SurpriseEnvelopesModal
-                wishByPiece={wishByPiece}
-                onSelectStaff={(pieceVal) => {
-                  setEnvelopesOpen(false);
-                  handleQuickFindStaff(pieceVal);
+                litStaffNames={litStaffNames}
+                onSelectStaff={(staffName) => {
+                  handleOpenWishFormForStaff(staffName, null);
                 }}
                 onClose={() => setEnvelopesOpen(false)}
               />
@@ -1086,7 +1099,7 @@ export default function BicPage({ wishesOnly = false }) {
                     <label className="cream-field">
                       <span>Chọn tên cán bộ (Tự động gắn ảnh đại diện &amp; đơn vị)</span>
                       <select
-                        value={activePieceIndex || ''}
+                        value={author || ''}
                         onChange={(e) => handleSelectStaffInDropdown(e.target.value)}
                         disabled={Boolean(editingWish)}
                       >
@@ -1095,15 +1108,15 @@ export default function BicPage({ wishesOnly = false }) {
                           <optgroup key={group.department} label={`── ${group.department} ──`}>
                             {group.members.map((staff) => {
                               const alreadyLit =
-                                !editingWish && wishByPiece.has(staff.pieceIndex);
+                                !editingWish && litStaffNames.has(staff.name);
                               return (
                                 <option
-                                  key={staff.pieceIndex}
-                                  value={staff.pieceIndex}
+                                  key={staff.name}
+                                  value={staff.name}
                                   disabled={alreadyLit}
                                 >
                                   {staff.name}
-                                  {alreadyLit ? ' ✓' : ''}
+                                  {alreadyLit ? ' ✓ Đã thắp sáng' : ''}
                                 </option>
                               );
                             })}
@@ -1202,8 +1215,8 @@ export default function BicPage({ wishesOnly = false }) {
 
             {/* Modal 3: Read a Lit Piece's Wish — 2-Column VIP Honor Portrait Card (+ Edit / Delete for Owner) */}
             {selectedWish && (() => {
-              const staffFallback = selectedWish.pieceIndex
-                ? STAFF_BY_PIECE.get(selectedWish.pieceIndex)
+              const staffFallback = selectedWish.author
+                ? STAFF_BY_NAME.get(selectedWish.author)
                 : null;
               const portraitSrc = selectedWish.avatarUrl || staffFallback?.avatarUrl || '';
               return (

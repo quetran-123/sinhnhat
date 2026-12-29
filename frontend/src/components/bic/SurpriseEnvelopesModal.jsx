@@ -27,7 +27,7 @@ const ENVELOPES = [
   },
 ];
 
-export default function SurpriseEnvelopesModal({ onClose, wishByPiece, onSelectStaff }) {
+export default function SurpriseEnvelopesModal({ onClose, litStaffNames, onSelectStaff }) {
   const [opened, setOpened] = useState(null); // { envIdx, env, letter }
   const [visitedIndices, setVisitedIndices] = useState([]);
 
@@ -123,11 +123,15 @@ export default function SurpriseEnvelopesModal({ onClose, wishByPiece, onSelectS
                     {STAFF_BY_DEPARTMENT.map((group) => (
                       <optgroup key={group.department} label={`── ${group.department} ──`}>
                         {group.members.map((staff) => {
-                          const lit = wishByPiece?.has(staff.pieceIndex);
+                          const lit = litStaffNames?.has(staff.name);
                           return (
-                            <option key={staff.pieceIndex} value={staff.pieceIndex}>
+                            <option
+                              key={staff.name}
+                              value={staff.name}
+                              disabled={lit}
+                            >
                               {staff.name}
-                              {lit ? ' ✓' : ''}
+                              {lit ? ' ✓ Đã thắp sáng' : ''}
                             </option>
                           );
                         })}

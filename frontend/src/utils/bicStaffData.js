@@ -48,6 +48,7 @@ export const BIC_STAFF_LIST = [
 ];
 
 export const STAFF_BY_PIECE = new Map(BIC_STAFF_LIST.map((s) => [s.pieceIndex, s]));
+export const STAFF_BY_NAME = new Map(BIC_STAFF_LIST.map((s) => [s.name, s]));
 
 const DEPARTMENT_ORDER = [
   'Ban Giám đốc',
