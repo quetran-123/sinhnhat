@@ -854,31 +854,6 @@ export default function BicPage({ wishesOnly = false }) {
               goldWaveActive={goldWaveActive}
             />
 
-            {/* Quick Staff Finder Dropdown — Select your name to jump straight to your assigned piece! */}
-            <div className="mosaic-staff-finder">
-              <select
-                className="mosaic-staff-select"
-                value=""
-                onChange={(e) => handleQuickFindStaff(e.target.value)}
-                aria-label="Chọn tên cán bộ để thắp sáng mảnh ghép của bạn"
-              >
-                <option value="">✨ Chọn tên bạn để thắp sáng mảnh ghép...</option>
-                {STAFF_BY_DEPARTMENT.map((group) => (
-                  <optgroup key={group.department} label={`── ${group.department} ──`}>
-                    {group.members.map((staff) => {
-                      const lit = wishByPiece.has(staff.pieceIndex);
-                      return (
-                        <option key={staff.pieceIndex} value={staff.pieceIndex}>
-                          {staff.name}
-                          {lit ? ' ✓' : ''}
-                        </option>
-                      );
-                    })}
-                  </optgroup>
-                ))}
-              </select>
-            </div>
-
             {(isAllCompleted || goldWaveActive) && (
               <div className="mosaic-grand-complete-banner" role="status">
                 🎆 Toàn thể đại gia đình BIC Cửu Long đã thắp sáng trọn vẹn số 12 rực rỡ! 🎆
@@ -1016,7 +991,16 @@ export default function BicPage({ wishesOnly = false }) {
             })()}
 
             {/* Modal 1 (Image 2): 3 Envelopes */}
-            {envelopesOpen && <SurpriseEnvelopesModal onClose={() => setEnvelopesOpen(false)} />}
+            {envelopesOpen && (
+              <SurpriseEnvelopesModal
+                wishByPiece={wishByPiece}
+                onSelectStaff={(pieceVal) => {
+                  setEnvelopesOpen(false);
+                  handleQuickFindStaff(pieceVal);
+                }}
+                onClose={() => setEnvelopesOpen(false)}
+              />
+            )}
 
             {/* Modal 2 (Image 3): Cream-Gold Luxury Wish Form */}
             {wishModalOpen && (

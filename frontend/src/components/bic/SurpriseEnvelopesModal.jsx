@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ChevronRight, X } from 'lucide-react';
 import { pickRandomUniqueLetter } from '../../utils/bicEnvelopeLetters';
+import { STAFF_BY_DEPARTMENT } from '../../utils/bicStaffData';
 
 const ENVELOPES = [
   {
@@ -26,7 +27,7 @@ const ENVELOPES = [
   },
 ];
 
-export default function SurpriseEnvelopesModal({ onClose }) {
+export default function SurpriseEnvelopesModal({ onClose, wishByPiece, onSelectStaff }) {
   const [opened, setOpened] = useState(null); // { envIdx, env, letter }
   const [visitedIndices, setVisitedIndices] = useState([]);
 
@@ -107,9 +108,33 @@ export default function SurpriseEnvelopesModal({ onClose }) {
                   <ChevronRight size={17} />
                 </button>
               ) : (
-                <p className="env-final-hint" onClick={onClose}>
-                  ✨ Chạm vào một mảnh ghép bất kỳ trên số 12 để thắp sáng điều ước của bạn
-                </p>
+                <div className="mosaic-staff-finder" style={{ marginTop: 4 }}>
+                  <select
+                    className="mosaic-staff-select"
+                    value=""
+                    onChange={(e) => {
+                      if (e.target.value && onSelectStaff) {
+                        onSelectStaff(e.target.value);
+                      }
+                    }}
+                    aria-label="Chọn tên cán bộ để thắp sáng mảnh ghép của bạn"
+                  >
+                    <option value="">✨ Chọn tên bạn để thắp sáng mảnh ghép...</option>
+                    {STAFF_BY_DEPARTMENT.map((group) => (
+                      <optgroup key={group.department} label={`── ${group.department} ──`}>
+                        {group.members.map((staff) => {
+                          const lit = wishByPiece?.has(staff.pieceIndex);
+                          return (
+                            <option key={staff.pieceIndex} value={staff.pieceIndex}>
+                              {staff.name}
+                              {lit ? ' ✓' : ''}
+                            </option>
+                          );
+                        })}
+                      </optgroup>
+                    ))}
+                  </select>
+                </div>
               )}
             </div>
           </div>
