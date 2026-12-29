@@ -55,16 +55,18 @@ function getMotifIcon(motif) {
 
 function getChapterNum(chapterId) {
   switch (chapterId) {
-    case 'ngay-dau':
+    case 'ch1':
       return '01';
-    case 'dong-hanh':
+    case 'ch2':
       return '02';
-    case 'thi-dua':
+    case 'ch3':
       return '03';
-    case 'hoat-dong':
+    case 'ch4':
       return '04';
-    case 'thanh-tuu':
+    case 'ch5':
       return '05';
+    case 'ch6':
+      return '06';
     default:
       return '12';
   }
@@ -96,9 +98,14 @@ function WavyFilmReel({
 
   const reelItems = useMemo(() => {
     if (!items.length) return [];
+    let base = items;
+    if (items.length > 18) {
+      const step = items.length / 18;
+      base = Array.from({ length: 18 }, (_, i) => items[Math.floor(i * step)]);
+    }
     const out = [];
     while (out.length < 12) {
-      out.push(...items);
+      out.push(...base);
     }
     return out;
   }, [items]);
@@ -240,7 +247,7 @@ export default function MemoryFilmAlbum({ onBack, onNext }) {
     }, 650);
   };
 
-  // Opening Flashback Montage: rapidly sweep through all memories once, then settle into slow showcase!
+  // Opening Flashback Montage: rapidly sweep through up to 14 keyframe memories across chapters once, then settle into slow showcase!
   useEffect(() => {
     if (!isFlashback) return undefined;
     const total = filteredItems.length;
@@ -249,23 +256,28 @@ export default function MemoryFilmAlbum({ onBack, onNext }) {
       return undefined;
     }
 
+    const sweepCount = Math.min(total, 14);
+    const sweepIndices = Array.from({ length: sweepCount }, (_, k) =>
+      Math.min(total - 1, Math.floor((k * total) / sweepCount))
+    );
+
     let step = 0;
     let timerId = 0;
 
     const runNext = () => {
       step += 1;
-      if (step >= total) {
+      if (step >= sweepIndices.length) {
         setSpotlightIdx(0);
         setIsFlashback(false);
         return;
       }
-      setSpotlightIdx(step);
-      const remaining = total - step;
-      const delay = remaining === 1 ? 380 : remaining === 2 ? 270 : remaining === 3 ? 210 : 145;
+      setSpotlightIdx(sweepIndices[step]);
+      const remaining = sweepIndices.length - step;
+      const delay = remaining === 1 ? 360 : remaining === 2 ? 250 : remaining === 3 ? 195 : 135;
       timerId = window.setTimeout(runNext, delay);
     };
 
-    timerId = window.setTimeout(runNext, 260);
+    timerId = window.setTimeout(runNext, 240);
     return () => window.clearTimeout(timerId);
   }, [isFlashback, filteredItems.length]);
 
