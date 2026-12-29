@@ -281,7 +281,7 @@ export default function MemoryFilmAlbum({ onBack, onNext }) {
     return () => window.clearTimeout(timerId);
   }, [isFlashback, filteredItems.length]);
 
-  // Slow cinema auto-advance (2.5s per slide); after the final slide, smoothly dissolve into Ban Giám đốc's letter!
+  // Slow cinema auto-advance (1.5s per slide); after the final slide, smoothly dissolve into Ban Giám đốc's letter!
   useEffect(() => {
     if (isFlashback || isEndingToDirector || hoverPaused || lightboxItem || filteredItems.length === 0) {
       return undefined;
@@ -292,7 +292,7 @@ export default function MemoryFilmAlbum({ onBack, onNext }) {
       } else {
         setSpotlightIdx((prev) => prev + 1);
       }
-    }, 2500);
+    }, 1500);
     return () => window.clearTimeout(timer);
   }, [isFlashback, isEndingToDirector, hoverPaused, lightboxItem, safeIdx, filteredItems.length]);
 
