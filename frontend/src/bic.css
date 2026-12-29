@@ -5659,15 +5659,17 @@
 /* Giant Full-Bleed Widescreen "Hộp Thời Gian" Cinema Screen */
 .tc-hero-screen {
   position: relative;
-  width: min(92vw, 1020px);
-  flex: 1 1 auto;
-  min-height: 220px;
-  max-height: 49vh;
+  width: fit-content;
+  min-width: min(88vw, 540px);
+  max-width: min(94vw, 1180px);
+  height: clamp(260px, 56vh, 600px);
+  margin: 0 auto;
+  flex: 0 1 auto;
   border-radius: 16px;
   overflow: hidden;
-  border: 1.5px solid rgba(245, 200, 107, 0.42);
+  border: 1.5px solid rgba(245, 200, 107, 0.52);
   background: #011e20;
-  box-shadow: 0 22px 56px rgba(0, 0, 0, 0.58), 0 0 36px rgba(245, 200, 107, 0.14);
+  box-shadow: 0 22px 56px rgba(0, 0, 0, 0.58), 0 0 36px rgba(245, 200, 107, 0.16);
   cursor: pointer;
   z-index: 12;
   transition: border-color 0.25s ease, box-shadow 0.25s ease;
@@ -5682,24 +5684,13 @@
   box-shadow: 0 22px 56px rgba(0, 0, 0, 0.6), 0 0 46px rgba(245, 200, 107, 0.36);
 }
 
-.tc-hero-bg-blur {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  filter: blur(26px) brightness(0.45) saturate(1.15);
-  transform: scale(1.14);
-  display: block;
-  pointer-events: none;
-}
-
 .tc-hero-bg-img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
+  position: relative;
+  width: auto;
   height: 100%;
-  object-fit: contain;
+  min-width: 100%;
+  max-width: min(94vw, 1180px);
+  object-fit: cover;
   object-position: center center;
   display: block;
   z-index: 1;
@@ -5770,16 +5761,17 @@
 }
 
 .tc-hero-overlay {
-  position: relative;
+  position: absolute;
+  inset: 0;
   z-index: 3;
-  height: 100%;
-  max-width: 66%;
-  padding: clamp(18px, 3vh, 28px) clamp(22px, 3.2vw, 38px);
+  max-width: 82%;
+  padding: clamp(16px, 2.6vh, 26px) clamp(20px, 2.8vw, 34px);
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   text-align: left;
   gap: 3px;
+  pointer-events: none;
 }
 
 .tc-hero-eyebrow {
@@ -8313,9 +8305,10 @@
   }
 
   .tc-hero-screen {
-    width: min(95vw, 1360px);
-    max-height: 60vh;
-    min-height: clamp(320px, 50vh, 580px);
+    width: fit-content;
+    min-width: min(88vw, 620px);
+    max-width: min(94vw, 1180px);
+    height: clamp(340px, 58vh, 620px);
   }
 
   .tc-hero-year {
@@ -8554,9 +8547,18 @@
 
   .tc-hero-screen {
     width: 94vw;
+    min-width: 0;
+    height: auto;
     min-height: 215px;
-    max-height: 43dvh;
+    max-height: 44dvh;
     border-radius: 13px;
+  }
+
+  .tc-hero-bg-img {
+    width: 100%;
+    height: 100%;
+    max-height: 44dvh;
+    object-fit: cover;
   }
 
   .tc-hero-overlay {

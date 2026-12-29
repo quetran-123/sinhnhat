@@ -389,21 +389,13 @@ export default function MemoryFilmAlbum({ onBack, onNext }) {
           }}
           aria-label={`Phóng to kỷ niệm: ${spotlightItem.title}`}
         >
-          {/* Full-Photo Ambilight Cinema Backdrop (Blurred fill + 100% uncropped sharp photo!) */}
+          {/* 100% Uncropped Full-Frame Photo (Frame hugs photo tightly — zero side bars!) */}
           {spotlightItem.image ? (
-            <>
-              <img
-                src={spotlightItem.image}
-                alt=""
-                aria-hidden="true"
-                className="tc-hero-bg-blur"
-              />
-              <img
-                src={spotlightItem.image}
-                alt={spotlightItem.title}
-                className="tc-hero-bg-img"
-              />
-            </>
+            <img
+              src={spotlightItem.image}
+              alt={spotlightItem.title}
+              className="tc-hero-bg-img"
+            />
           ) : (
             <div
               className="tc-hero-bg-mockup"
