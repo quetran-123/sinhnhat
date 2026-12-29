@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { BIC_STAFF_LIST, STAFF_BY_NAME } from '../../utils/bicStaffData';
+import { STAFF_BY_NAME } from '../../utils/bicStaffData';
 
 // Exact 41-Piece Evenly-Balanced Voronoi Stained-Glass Mosaic forming "12"
 // 16 balanced facets in "1" (#1..#16, left-to-right) + 25 balanced facets in "2" (#17..#41, left-to-right)
@@ -255,31 +255,6 @@ export default function MosaicTwelve({
         xmlns="http://www.w3.org/2000/svg"
       >
         <defs>
-          {allCells.map((cell) => {
-            const staff = STAFF_BY_PIECE.get(cell.pieceIndex);
-            if (!staff) return null;
-            const winSize = 33;
-            return (
-              <pattern
-                key={`staff-${cell.pieceIndex}`}
-                id={`staff-avatar-${cell.pieceIndex}`}
-                patternUnits="userSpaceOnUse"
-                x={cell.cx - winSize / 2}
-                y={cell.cy - winSize / 2}
-                width={winSize}
-                height={winSize}
-              >
-                <image
-                  href={staff.avatarUrl}
-                  x="0"
-                  y="0"
-                  width={winSize}
-                  height={winSize}
-                  preserveAspectRatio="xMidYMid slice"
-                />
-              </pattern>
-            );
-          })}
           {avatarPatterns.map(({ pieceIndex, avatarUrl, cx, cy }) => {
             const winSize = 33;
             return (
