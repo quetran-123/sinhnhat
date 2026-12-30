@@ -210,7 +210,7 @@ export default function LeaderLetterScene({ onBack, onNext }) {
             <span className="director-btn-seal" aria-hidden="true">
               <Sparkles size={14} />
             </span>
-            <span>Một điều bí mật đang chờ bạn...</span>
+            <span>Một điều bí mật đang chờ bạn</span>
             <span className="director-btn-arrow" aria-hidden="true">→</span>
           </button>
         )}

@@ -946,7 +946,7 @@ export default function BicPage({ wishesOnly = false }) {
             {/* Warm Luminous Champagne-Gold Pill CTA Button */}
             <button type="button" className="gift-cta-pill" onClick={handleStartCeremony}>
               <span className="gift-cta-star" aria-hidden="true">✧</span>
-              <span>Chạm nhẹ thôi, bất ngờ đang đến...</span>
+              <span>Chạm nhẹ thôi, bất ngờ đang đến</span>
             </button>
           </section>
         )}
@@ -1003,7 +1003,7 @@ export default function BicPage({ wishesOnly = false }) {
                     <span>Quay lại</span>
                   </button>
                   <button type="button" className="bic-btn-gold" onClick={() => goToScene(2)}>
-                    <span>Chúng ta cùng nhau nhìn lại...</span>
+                    <span>Chúng ta cùng nhau nhìn lại</span>
                     <span aria-hidden="true">→</span>
                   </button>
                 </div>
@@ -1074,7 +1074,7 @@ export default function BicPage({ wishesOnly = false }) {
                   setEnvelopesOpen(true);
                 }}
               >
-                <span>Có những lời dành cho bạn… 💗</span>
+                <span>Có những lời dành cho bạn 💗</span>
               </button>
 
               {!wishesOnly && (
