@@ -100,7 +100,7 @@ const MISSION_PILLARS = [
     icon: ShieldCheck,
     tagline: 'Lá chắn tài chính an tâm cho mọi gia\u00A0đình & doanh\u00A0nghiệp',
     detail:
-      'Giữ trọn lời hứa với khách hàng, có trách nhiệm với từng hợp đồng và từng hồ sơ bồi thường.',
+      'Giữ trọn lời hứa và uy tín nghề nghiệp trong từng công việc mình đảm nhận. Mỗi cán bộ BIC Cửu Long luôn đặt trọn trách nhiệm vào từng hợp đồng và từng hồ sơ bồi thường, coi đó là danh dự và niềm tự hào của tập thể.',
   },
   {
     id: 'pioneer',
@@ -110,7 +110,7 @@ const MISSION_PILLARS = [
     icon: TrendingUp,
     tagline: 'Chuyển đổi số mạnh mẽ — nâng chuẩn dịch vụ bảo hiểm hiện đại',
     detail:
-      'Chủ động học hỏi, dám thay đổi, tìm cách làm tốt hơn mỗi ngày.',
+      'Chủ động học hỏi, dám bước ra khỏi vùng an toàn để thay đổi và nâng tầm bản thân. Không ngừng tìm tòi cách làm sáng tạo, hiệu quả hơn mỗi ngày để cùng nhau đưa BIC Cửu Long vững bước tiến lên.',
   },
   {
     id: 'dedication',
@@ -120,7 +120,7 @@ const MISSION_PILLARS = [
     icon: Award,
     tagline: 'Đặt quyền lợi và sự hài lòng của khách hàng làm trọng tâm',
     detail:
-      'Làm hết trách nhiệm, không đùn đẩy, không để đồng nghiệp phải chờ đợi.',
+      'Làm hết trách nhiệm với tinh thần chủ động cao nhất, không đùn đẩy và không để đồng nghiệp phải chờ đợi. Mỗi đầu việc dù lớn hay nhỏ đều được hoàn thành chỉn chu bằng sự chuyên nghiệp và trọn vẹn tâm huyết.',
   },
   {
     id: 'companion',
@@ -130,7 +130,7 @@ const MISSION_PILLARS = [
     icon: HeartHandshake,
     tagline: 'Sát cánh cùng đối tác, cộng đồng và đại gia đình BIC\u00A0Cửu\u00A0Long',
     detail:
-      'Chia sẻ khó khăn, hỗ trợ nhau trong công việc, cùng vui trước thành công của đồng đội.',
+      'Sẵn lòng chia sẻ khó khăn, kề vai hỗ trợ nhau vượt qua mọi áp lực trong công việc. Biết lắng nghe, tôn trọng lẫn nhau và thật lòng chung vui trước từng thành công của đồng đội như một đại gia đình gắn kết.',
   },
 ];
 
