@@ -28,12 +28,12 @@ const TIMELINE = [
   },
   { type: 'photo', start: 11.2, end: 14.1, src: '/album-real/ch1-01.jpg', fx: 0, caption: '01.01.2015 — Ngày ấy chúng ta gặp nhau', sub: '12 năm vững bước — 12 năm tự hào mang tên BIC Cửu Long.' },
   { type: 'photo', start: 14.1, end: 17.0, src: '/album-real/ch1-02.jpg', fx: 1, caption: 'Những viên gạch đầu tiên đầy nhiệt huyết', sub: '12 năm vững bước — 12 năm tự hào mang tên BIC Cửu Long.' },
-  { type: 'photo', start: 17.0, end: 19.9, src: '/album-real/ch1-04.jpg', fx: 2, caption: 'Kiên định niềm tin từ thuở sơ khai', sub: '12 năm vững bước — 12 năm tự hào mang tên BIC Cửu Long.' },
-  { type: 'photo', start: 19.9, end: 22.8, src: '/album-real/ch1-06.jpg', fx: 3, caption: 'Đặt nền móng vững chắc tại vùng đất Chín Rồng', sub: '12 năm vững bước — 12 năm tự hào mang tên BIC Cửu Long.' },
-  { type: 'photo', start: 22.8, end: 25.6, src: '/album-real/ch5-01.jpg', fx: 0, caption: 'Những khoảnh khắc làm nên tự hào', sub: 'Chính sự kiên định đã viết nên 12 năm rực rỡ.' },
-  { type: 'photo', start: 25.6, end: 28.4, src: '/album-real/ch5-03.jpg', fx: 1, caption: 'Dấu ấn vinh danh và những cột mốc đáng nhớ', sub: 'Chính sự kiên định đã viết nên 12 năm rực rỡ.' },
-  { type: 'photo', start: 28.4, end: 31.2, src: '/album-real/ch5-06.jpg', fx: 2, caption: 'Khẳng định vị thế uy tín hàng đầu ĐBSCL', sub: 'Chính sự kiên định đã viết nên 12 năm rực rỡ.' },
-  { type: 'photo', start: 31.2, end: 34.0, src: '/album-real/ch5-08.jpg', fx: 3, caption: 'Tự hào tập thể BIC Cửu Long bản lĩnh', sub: 'Chính sự kiên định đã viết nên 12 năm rực rỡ.' },
+  { type: 'photo', start: 17.0, end: 19.9, src: '/album-real/ch1-03.jpg', fx: 2, caption: 'Kiên định niềm tin từ thuở sơ khai', sub: '12 năm vững bước — 12 năm tự hào mang tên BIC Cửu Long.' },
+  { type: 'photo', start: 19.9, end: 22.8, src: '/album-real/ch5-01.jpg', fx: 3, caption: 'Những khoảnh khắc làm nên tự hào', sub: 'Chính sự kiên định đã viết nên 12 năm rực rỡ.' },
+  { type: 'photo', start: 22.8, end: 25.6, src: '/album-real/ch5-02.jpg', fx: 0, caption: 'Dấu ấn vinh danh và những cột mốc đáng nhớ', sub: 'Chính sự kiên định đã viết nên 12 năm rực rỡ.' },
+  { type: 'photo', start: 25.6, end: 28.4, src: '/album-real/ch5-03.jpg', fx: 1, caption: 'Khẳng định vị thế uy tín hàng đầu ĐBSCL', sub: 'Chính sự kiên định đã viết nên 12 năm rực rỡ.' },
+  { type: 'photo', start: 28.4, end: 31.2, src: '/album-real/ch5-04.jpg', fx: 2, caption: 'Tự hào tập thể BIC Cửu Long bản lĩnh', sub: 'Chính sự kiên định đã viết nên 12 năm rực rỡ.' },
+  { type: 'photo', start: 31.2, end: 34.0, src: '/album-real/ch5-05.jpg', fx: 3, caption: 'Ghi dấu những thành quả xứng đáng', sub: 'Chính sự kiên định đã viết nên 12 năm rực rỡ.' },
 
   // ACT 2: TRÂN TRỌNG NHỮNG NGƯỜI ĐỒNG HÀNH (34 - 70s)
   {
@@ -47,14 +47,14 @@ const TIMELINE = [
   { type: 'photo', start: 37.2, end: 40.2, src: '/album-real/ch2-01.jpg', fx: 0, caption: 'Từ đồng nghiệp đến đồng đội', sub: 'Đi qua thử thách cùng nhau, lan tỏa yêu thương cùng nhau.' },
   { type: 'photo', start: 40.2, end: 43.2, src: '/album-real/ch3-01.jpg', fx: 1, caption: '2021 — Chung tay sẻ chia vượt qua đại dịch COVID-19', sub: 'Đi qua thử thách cùng nhau, lan tỏa yêu thương cùng nhau.' },
   { type: 'photo', start: 43.2, end: 46.2, src: '/album-real/ch3-09.jpg', fx: 2, caption: '2022 — Thành kính tri ân Ngày Thương binh – Liệt sĩ', sub: 'Đi qua thử thách cùng nhau, lan tỏa yêu thương cùng nhau.' },
-  { type: 'photo', start: 46.2, end: 49.2, src: '/album-real/ch3-13.jpg', fx: 3, caption: 'Hiến máu nhân đạo — Lan tỏa tấm lòng nhân ái', sub: 'Đi qua thử thách cùng nhau, lan tỏa yêu thương cùng nhau.' },
-  { type: 'photo', start: 49.2, end: 52.2, src: '/album-real/ch3-17.jpg', fx: 0, caption: 'Sẻ chia yêu thương vì cộng đồng', sub: 'Đi qua thử thách cùng nhau, lan tỏa yêu thương cùng nhau.' },
+  { type: 'photo', start: 46.2, end: 49.2, src: '/album-real/ch3-12.jpg', fx: 3, caption: 'Hiến máu nhân đạo — Lan tỏa tấm lòng nhân ái', sub: 'Đi qua thử thách cùng nhau, lan tỏa yêu thương cùng nhau.' },
+  { type: 'photo', start: 49.2, end: 52.2, src: '/album-real/ch3-16.jpg', fx: 0, caption: 'Sẻ chia yêu thương vì cộng đồng', sub: 'Đi qua thử thách cùng nhau, lan tỏa yêu thương cùng nhau.' },
   { type: 'photo', start: 52.2, end: 55.2, src: '/album-real/ch4-02.jpg', fx: 1, caption: 'Thanh xuân đâu chỉ có công việc', sub: 'Thành tựu lớn nhất sau 12 năm — là chúng ta vẫn ở đây, bên cạnh nhau.' },
-  { type: 'photo', start: 55.2, end: 58.2, src: '/album-real/ch4-08.jpg', fx: 2, caption: 'Những chuyến đi tràn ngập tiếng cười', sub: 'Thành tựu lớn nhất sau 12 năm — là chúng ta vẫn ở đây, bên cạnh nhau.' },
-  { type: 'photo', start: 58.2, end: 61.2, src: '/album-real/ch4-14.jpg', fx: 3, caption: 'Làm hết sức — Chơi hết mình', sub: 'Thành tựu lớn nhất sau 12 năm — là chúng ta vẫn ở đây, bên cạnh nhau.' },
-  { type: 'photo', start: 61.2, end: 64.2, src: '/album-real/ch4-20.jpg', fx: 0, caption: 'Những gương mặt đã viết nên thanh xuân BIC Cửu Long', sub: 'Thành tựu lớn nhất sau 12 năm — là chúng ta vẫn ở đây, bên cạnh nhau.' },
-  { type: 'photo', start: 64.2, end: 67.1, src: '/album-real/ch4-26.jpg', fx: 1, caption: 'Một tập thể gắn kết — Một đại gia đình', sub: 'Thành tựu lớn nhất sau 12 năm — là chúng ta vẫn ở đây, bên cạnh nhau.' },
-  { type: 'photo', start: 67.1, end: 70.0, src: '/album-real/ch4-31.jpg', fx: 2, caption: 'Trân quý từng khoảnh khắc có nhau', sub: 'Thành tựu lớn nhất sau 12 năm — là chúng ta vẫn ở đây, bên cạnh nhau.' },
+  { type: 'photo', start: 55.2, end: 58.2, src: '/album-real/ch4-07.jpg', fx: 2, caption: 'Những chuyến đi tràn ngập tiếng cười', sub: 'Thành tựu lớn nhất sau 12 năm — là chúng ta vẫn ở đây, bên cạnh nhau.' },
+  { type: 'photo', start: 58.2, end: 61.2, src: '/album-real/ch4-12.jpg', fx: 3, caption: 'Làm hết sức — Chơi hết mình', sub: 'Thành tựu lớn nhất sau 12 năm — là chúng ta vẫn ở đây, bên cạnh nhau.' },
+  { type: 'photo', start: 61.2, end: 64.2, src: '/album-real/ch4-17.jpg', fx: 0, caption: 'Những gương mặt đã viết nên thanh xuân BIC Cửu Long', sub: 'Thành tựu lớn nhất sau 12 năm — là chúng ta vẫn ở đây, bên cạnh nhau.' },
+  { type: 'photo', start: 64.2, end: 67.1, src: '/album-real/ch4-21.jpg', fx: 1, caption: 'Một tập thể gắn kết — Một đại gia đình', sub: 'Thành tựu lớn nhất sau 12 năm — là chúng ta vẫn ở đây, bên cạnh nhau.' },
+  { type: 'photo', start: 67.1, end: 70.0, src: '/album-real/ch4-25.jpg', fx: 2, caption: 'Trân quý từng khoảnh khắc có nhau', sub: 'Thành tựu lớn nhất sau 12 năm — là chúng ta vẫn ở đây, bên cạnh nhau.' },
 
   // ACT 3: KHÁT VỌNG CHẶNG ĐƯỜNG PHÍA TRƯỚC (70 - 93s)
   {

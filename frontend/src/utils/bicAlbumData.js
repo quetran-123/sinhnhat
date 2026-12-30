@@ -8,19 +8,14 @@ export const ALBUM_CHAPTERS = [
   { id: 'ch6', label: 'Và hôm nay, chúng ta vẫn ở đây' },
 ];
 
-const CH1_CAPTIONS = [
-  'Những ngày đầu tiên gặp gỡ, mang theo bao kỳ vọng đặt nền móng cho BIC Cửu Long.',
-  'Từ những bước chân đầu tiên còn nhiều bỡ ngỡ, nhưng ánh mắt ai cũng rực sáng niềm tin.',
-];
-
-const ch1Photos = Array.from({ length: 6 }, (_, i) => ({
+const ch1Photos = Array.from({ length: 3 }, (_, i) => ({
   id: `ch1-${String(i + 1).padStart(2, '0')}`,
   frameCode: `CH1 • ${String(i + 1).padStart(2, '0')}`,
   chapterId: 'ch1',
   chapterLabel: 'Ngày ấy chúng ta gặp nhau',
   year: '2015',
   title: 'Ngày ấy chúng ta gặp nhau',
-  caption: CH1_CAPTIONS[Math.floor(i / 3) % CH1_CAPTIONS.length],
+  caption: 'Những ngày đầu tiên gặp gỡ, mang theo bao kỳ vọng đặt nền móng cho BIC Cửu Long.',
   image: `/album-real/ch1-${String(i + 1).padStart(2, '0')}.jpg`,
   palette: ['#0a4f4d', '#147a74', '#d9a441'],
   motif: 'sunrise',
@@ -51,12 +46,12 @@ const CH3_META = [
   { idx: 9, year: '2022', title: 'Tri ân Ngày Thương binh – Liệt sĩ', caption: 'Thành kính tri ân những người con ưu tú đã cống hiến cho quê hương đất nước.' },
   { idx: 10, year: '2022', title: 'Tri ân Ngày Thương binh – Liệt sĩ', caption: 'Thành kính tri ân những người con ưu tú đã cống hiến cho quê hương đất nước.' },
   { idx: 11, year: '2022', title: 'Tri ân Ngày Thương binh – Liệt sĩ', caption: 'Thành kính tri ân những người con ưu tú đã cống hiến cho quê hương đất nước.' },
+  { idx: 12, year: 'Thiện nguyện', title: 'Hiến máu nhân đạo', caption: 'Một giọt máu cho đi, một cuộc đời ở lại — nét đẹp nhân văn của đại gia đình BIC.' },
   { idx: 13, year: 'Thiện nguyện', title: 'Hiến máu nhân đạo', caption: 'Một giọt máu cho đi, một cuộc đời ở lại — nét đẹp nhân văn của đại gia đình BIC.' },
-  { idx: 14, year: 'Thiện nguyện', title: 'Hiến máu nhân đạo', caption: 'Một giọt máu cho đi, một cuộc đời ở lại — nét đẹp nhân văn của đại gia đình BIC.' },
+  { idx: 14, year: 'Thiện nguyện', title: 'Hiến máu nhân đạo', caption: 'Lan tỏa tấm lòng nhân ái và nguồn năng lượng tích cực đến khắp cộng đồng.' },
   { idx: 15, year: 'Thiện nguyện', title: 'Hiến máu nhân đạo', caption: 'Lan tỏa tấm lòng nhân ái và nguồn năng lượng tích cực đến khắp cộng đồng.' },
-  { idx: 16, year: 'Thiện nguyện', title: 'Hiến máu nhân đạo', caption: 'Lan tỏa tấm lòng nhân ái và nguồn năng lượng tích cực đến khắp cộng đồng.' },
+  { idx: 16, year: 'Thiện nguyện', title: 'Bảo trợ xã hội', caption: 'Sẻ chia ấm áp, mang nụ cười và yêu thương đến với những hoàn cảnh khó khăn.' },
   { idx: 17, year: 'Thiện nguyện', title: 'Bảo trợ xã hội', caption: 'Sẻ chia ấm áp, mang nụ cười và yêu thương đến với những hoàn cảnh khó khăn.' },
-  { idx: 18, year: 'Thiện nguyện', title: 'Bảo trợ xã hội', caption: 'Sẻ chia ấm áp, mang nụ cười và yêu thương đến với những hoàn cảnh khó khăn.' },
 ];
 
 const ch3Photos = CH3_META.map((m) => ({
@@ -82,11 +77,9 @@ const CH4_CAPTIONS = [
   'Cùng nhau vui hết mình trên mọi cung đường — gắn kết bền chặt như một gia đình.',
   'Nụ cười rạng rỡ hôm nay là nguồn năng lượng tiếp sức cho bao mục tiêu ngày mai.',
   'Đi qua bao mùa nắng gió, điều đọng lại đẹp nhất vẫn là tình đồng đội chân thành.',
-  'Cảm ơn những khoảnh khắc đời thường giản dị mà ấm áp bên nhau.',
-  'Mỗi nụ cười trong khung hình là một mảnh ghép làm nên thanh xuân BIC Cửu Long.',
 ];
 
-const ch4Photos = Array.from({ length: 31 }, (_, i) => ({
+const ch4Photos = Array.from({ length: 25 }, (_, i) => ({
   id: `ch4-${String(i + 1).padStart(2, '0')}`,
   frameCode: `CH4 • ${String(i + 1).padStart(2, '0')}`,
   chapterId: 'ch4',
@@ -102,10 +95,9 @@ const ch4Photos = Array.from({ length: 31 }, (_, i) => ({
 const CH5_CAPTIONS = [
   'Ghi dấu những thành quả đáng tự hào — phần thưởng xứng đáng cho bao nỗ lực bền bỉ.',
   'Những giây phút vinh danh rực rỡ khẳng định bản lĩnh và uy tín của tập thể BIC Cửu Long.',
-  'Mỗi cột mốc đạt được đều mang dấu ấn mồ hôi, tâm huyết và sự đồng lòng của cả tập thể.',
 ];
 
-const ch5Photos = Array.from({ length: 8 }, (_, i) => ({
+const ch5Photos = Array.from({ length: 5 }, (_, i) => ({
   id: `ch5-${String(i + 1).padStart(2, '0')}`,
   frameCode: `CH5 • ${String(i + 1).padStart(2, '0')}`,
   chapterId: 'ch5',
