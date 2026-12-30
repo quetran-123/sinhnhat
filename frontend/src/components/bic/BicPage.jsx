@@ -652,32 +652,41 @@ export default function BicPage({ wishesOnly = false }) {
     return out;
   }, [localClouds, wishes]);
 
-  // Rotate non-overlapping cloud window every 6.5s when there are more than 6 clouds (so 50+ clouds NEVER overlap!)
+  const [isMobileView, setIsMobileView] = useState(
+    () => typeof window !== 'undefined' && window.innerWidth <= 720
+  );
+
   useEffect(() => {
-    if (scene !== 4 || allClouds.length <= 6) {
+    const onResize = () => setIsMobileView(window.innerWidth <= 720);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  // Mobile: rotate 2 non-overlapping clouds every 5s; Desktop/Hall: show ALL up to 41 clouds simultaneously in non-overlapping honeycomb slots!
+  useEffect(() => {
+    if (scene !== 4 || !isMobileView || allClouds.length <= 2) {
       setCloudBatchOffset(0);
       return undefined;
     }
     const timer = window.setInterval(() => {
-      setCloudBatchOffset((prev) => (prev + 6) % allClouds.length);
-    }, 6500);
+      setCloudBatchOffset((prev) => (prev + 2) % allClouds.length);
+    }, 5000);
     return () => window.clearInterval(timer);
-  }, [scene, allClouds.length]);
+  }, [scene, isMobileView, allClouds.length]);
 
-  // Reset to newest batch immediately whenever a new cloud arrives
+  // Reset mobile rotation to newest cloud immediately whenever a new cloud arrives
   useEffect(() => {
     setCloudBatchOffset(0);
   }, [allClouds.length]);
 
-  // Pick up to 6 non-overlapping clouds for the 6 guaranteed-separated sky slots (mobile shows top 2 cleanly!)
   const visibleClouds = useMemo(() => {
-    if (allClouds.length <= 6) return allClouds;
-    const picked = [];
-    for (let i = 0; i < 6; i++) {
-      picked.push(allClouds[(cloudBatchOffset + i) % allClouds.length]);
-    }
-    return picked;
-  }, [allClouds, cloudBatchOffset]);
+    if (!isMobileView) return allClouds.slice(0, 41);
+    if (allClouds.length <= 2) return allClouds;
+    return [
+      allClouds[cloudBatchOffset % allClouds.length],
+      allClouds[(cloudBatchOffset + 1) % allClouds.length],
+    ];
+  }, [allClouds, cloudBatchOffset, isMobileView]);
 
   const activePillar = MISSION_PILLARS[activePillarIdx];
   const ActivePillarIcon = activePillar.icon;
@@ -733,28 +742,44 @@ export default function BicPage({ wishesOnly = false }) {
       {/* Cinematic Golden Portal Transition Overlay */}
       {portalFlash && <div className="bic-portal-flash" aria-hidden="true" />}
 
-      {/* Scene 5 (Mảnh Ghép Số 12) Floating 2027 Hope Clouds — Strictly Non-Overlapping Rotating Sky Queue (50+ Safe) */}
+      {/* Scene 5 (Mảnh Ghép Số 12) Floating 2027 Hope Clouds — 41 Non-Overlapping Honeycomb Slots (Desktop) / 2 Rotating (Mobile) */}
       {scene === 4 && visibleClouds.length > 0 && (
         <div className="wish-clouds-sky" aria-hidden="true">
           {visibleClouds.map((cloud, idx) => {
-            // 6 strictly separated non-overlapping sky zones (3 Left, 3 Right — zero collision even with 50+ clouds!)
-            const SLOTS = [
-              { left: '3.5%', top: '14%', path: 0, dur: 19 },
-              { left: '75%', top: '14%', path: 1, dur: 21 },
-              { left: '2.5%', top: '45%', path: 2, dur: 23 },
-              { left: '76%', top: '45%', path: 3, dur: 20 },
-              { left: '3.5%', top: '74%', path: 4, dur: 22 },
-              { left: '75%', top: '74%', path: 5, dur: 18 },
-            ];
-            const slot = SLOTS[idx % SLOTS.length];
+            // Interleaved 41-slot staggered honeycomb layout: 20 Left (2 cols x 10 rows) + 20 Right (2 cols x 10 rows) + 1 Top Crown
+            // Mathematically separated so all 41 clouds NEVER overlap each other or the center "12"!
+            let leftPct;
+            let topPct;
+            let isLeft;
+            if (idx === 40) {
+              leftPct = 43.7;
+              topPct = 1.5;
+              isLeft = true;
+            } else {
+              const side = idx % 2; // 0 = left sky, 1 = right sky
+              const sideIdx = Math.floor(idx / 2); // 0..19
+              const subCol = sideIdx % 2; // 0 = outer col, 1 = inner col
+              const row = Math.floor(sideIdx / 2); // 0..9
+              isLeft = side === 0;
+              leftPct = isLeft
+                ? subCol === 0
+                  ? 1.0
+                  : 14.3
+                : subCol === 0
+                  ? 86.2
+                  : 72.9;
+              topPct = 9.5 + row * 8.4 + (subCol === 1 ? 3.8 : 0);
+            }
+            const pathIdx = idx % 6;
+            const dur = 16 + (idx % 5) * 2;
             return (
               <div
-                key={`${cloud.id}-b${cloudBatchOffset}`}
-                className={`wish-cloud-bubble cloud-slot-${idx} cloud-wander-${slot.path} ${cloud.fresh ? 'is-fresh' : ''} ${idx % 2 === 0 ? 'side-l' : 'side-r'}`}
+                key={isMobileView ? `${cloud.id}-m${cloudBatchOffset}` : cloud.id}
+                className={`wish-cloud-bubble cloud-mini cloud-slot-${idx} cloud-wander-${pathIdx} ${cloud.fresh ? 'is-fresh' : ''} ${isLeft ? 'side-l' : 'side-r'}`}
                 style={{
-                  left: slot.left,
-                  top: slot.top,
-                  animationDuration: `${slot.dur}s`,
+                  left: `${leftPct}%`,
+                  top: `${topPct}%`,
+                  animationDuration: `${dur}s`,
                 }}
               >
                 <span className="cloud-puff p1" />
