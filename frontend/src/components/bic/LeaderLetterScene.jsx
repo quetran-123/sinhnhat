@@ -181,7 +181,6 @@ export default function LeaderLetterScene({ onBack, onNext }) {
               <div className="royal-signoff-text">
                 <span className="leader-closing">{LEADER_LETTER.closing}</span>
                 <strong className="leader-signature-name">{LEADER_LETTER.signatureName}</strong>
-                <span className="leader-signature-role">{LEADER_LETTER.signatureRole}</span>
               </div>
             </div>
           </div>

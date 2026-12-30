@@ -991,7 +991,6 @@ export default function BicPage({ wishesOnly = false }) {
                   <ActivePillarIcon size={18} />
                   <span>{activePillar.title}</span>
                 </div>
-                <h3 className="bic-mission-tagline">{activePillar.tagline}</h3>
                 <p className="bic-mission-desc">{activePillar.detail}</p>
 
                 <div className="bic-inline-nav">
