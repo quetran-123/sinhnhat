@@ -74,6 +74,7 @@ function normalizeList(items) {
       keyword: item.keyword || 'Gắn kết',
       text: item.text || '',
       futureNote: item.futureNote || '',
+      hope2027: item.hope2027 || '',
       joinYear: typeof item.joinYear === 'number' ? item.joinYear : null,
       avatarUrl: item.avatarUrl || '',
       pieceIndex: typeof item.pieceIndex === 'number' ? item.pieceIndex : null,
@@ -112,6 +113,7 @@ async function sendToEmail(entry) {
           'Một từ dành cho BIC Cửu Long': entry.keyword || 'Gắn kết',
           'Điều ước tuổi mới': entry.text,
           ...(entry.futureNote ? { '⏳ Cam kết cho năm 2027': entry.futureNote } : {}),
+          ...(entry.hope2027 ? { '☁️ Điều mong chờ 2027': entry.hope2027 } : {}),
           'Thời gian': new Date().toLocaleString('vi-VN'),
           _subject: `🏆 [Mảnh ghép #${entry.pieceIndex || ''}] Điều ước 12 năm BIC Cửu Long — ${entry.author}`,
           _template: 'table',
@@ -197,6 +199,7 @@ export async function submitBicWish({
   keyword,
   text,
   futureNote = '',
+  hope2027 = '',
   joinYear = null,
   avatarUrl = '',
   pieceIndex,
@@ -206,6 +209,7 @@ export async function submitBicWish({
   const trimmedRole = role.trim() || 'BIC Cửu Long';
   const trimmedKeyword = keyword.trim() || 'Gắn kết';
   const trimmedFuture = (futureNote || '').trim();
+  const trimmedHope = (hope2027 || '').trim();
   const parsedYear = joinYear ? Number(joinYear) : null;
   const validYear = parsedYear && parsedYear >= 2015 && parsedYear <= 2027 ? parsedYear : null;
   const cleanAvatar = (avatarUrl || '').trim();
@@ -222,6 +226,7 @@ export async function submitBicWish({
     keyword: trimmedKeyword,
     text: trimmedText,
     futureNote: trimmedFuture,
+    hope2027: trimmedHope,
     joinYear: validYear,
     avatarUrl: cleanAvatar,
     pieceIndex: typeof pieceIndex === 'number' ? pieceIndex : null,
@@ -243,6 +248,7 @@ export async function submitBicWish({
             role: trimmedRole,
             keyword: trimmedKeyword,
             futureNote: trimmedFuture || null,
+            hope2027: trimmedHope || null,
             joinYear: validYear,
             avatarUrl: cleanAvatar || null,
             pieceIndex: savedEntry.pieceIndex,
@@ -284,13 +290,14 @@ export async function submitBicWish({
 
 export async function updateBicWish(
   id,
-  { author, role, keyword, text, futureNote = '', joinYear = null, avatarUrl = '' }
+  { author, role, keyword, text, futureNote = '', hope2027 = '', joinYear = null, avatarUrl = '' }
 ) {
   const trimmedText = text.trim();
   const trimmedAuthor = author.trim() || 'Thành viên BIC Cửu Long';
   const trimmedRole = role.trim() || 'BIC Cửu Long';
   const trimmedKeyword = keyword.trim() || 'Gắn kết';
   const trimmedFuture = (futureNote || '').trim();
+  const trimmedHope = (hope2027 || '').trim();
   const parsedYear = joinYear ? Number(joinYear) : null;
   const validYear = parsedYear && parsedYear >= 2015 && parsedYear <= 2027 ? parsedYear : null;
   const cleanAvatar = (avatarUrl || '').trim();
@@ -314,6 +321,7 @@ export async function updateBicWish(
           role: trimmedRole,
           keyword: trimmedKeyword,
           futureNote: trimmedFuture,
+          hope2027: trimmedHope,
           joinYear: validYear,
           avatarUrl: cleanAvatar,
           ownerId,
@@ -339,6 +347,7 @@ export async function updateBicWish(
           keyword: trimmedKeyword,
           text: trimmedText,
           futureNote: trimmedFuture,
+          hope2027: trimmedHope,
           joinYear: validYear,
           avatarUrl: cleanAvatar,
         }

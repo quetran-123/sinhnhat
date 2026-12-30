@@ -218,26 +218,195 @@ function WavyFilmReel({
   );
 }
 
+const ACT_GROUPS = [
+  {
+    actNum: 'HỒI I',
+    title: 'Tự Hào Hành Trình Đã Qua',
+    sub: '01.01.2015 — Mọi hành trình lớn đều bắt đầu từ một niềm tin.',
+    chapters: ['ch1', 'ch5'],
+  },
+  {
+    actNum: 'HỒI II',
+    title: 'Trân Trọng Những Người Đồng Hành',
+    sub: 'Đi qua thử thách cùng nhau, rực rỡ thanh xuân cùng nhau — Thành tựu lớn nhất sau 12 năm là chúng ta vẫn ở đây, bên cạnh nhau.',
+    chapters: ['ch2', 'ch3', 'ch4'],
+  },
+  {
+    actNum: 'HỒI III',
+    title: 'Khát Vọng Chặng Đường Phía Trước',
+    sub: 'Vững vàng bản lĩnh, bứt phá giới hạn, tiên phong đổi mới và chinh phục những đỉnh cao mới.',
+    chapters: ['ch6'],
+  },
+];
+
+/**
+ * Cinematic 2027 -> 2015 Year Rewind Intro Card at the start of Scene 3!
+ */
+function YearRewindCard() {
+  const [displayYear, setDisplayYear] = useState(2027);
+
+  useEffect(() => {
+    let rafId = 0;
+    const startMs = performance.now();
+    const rewindDuration = 1150; // 1.15s smooth rewind 2027 -> 2015 so 01.01.2015 holds cleanly within 2s!
+
+    const tick = (now) => {
+      const p = Math.min(1, (now - startMs) / rewindDuration);
+      const eased = 1 - (1 - p) ** 3;
+      const yr = Math.round(2027 - eased * 12);
+      setDisplayYear(yr);
+      if (p < 1) {
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+
+    rafId = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(rafId);
+  }, []);
+
+  return (
+    <div className="tc-act-title-card tc-rewind-card">
+      <div className="tc-rewind-sunburst" aria-hidden="true" />
+      <div className="tc-act-card-glow" aria-hidden="true" />
+      <div className={`tc-rewind-year ${displayYear === 2015 ? 'is-landed' : ''}`}>
+        {displayYear === 2015 ? '01.01.2015' : displayYear}
+      </div>
+      <h3 className="tc-rewind-quote">Mọi hành trình lớn đều bắt đầu từ một niềm tin.</h3>
+    </div>
+  );
+}
+
+/**
+ * Group all 78 memories into Intro Rewind (2027->2015) + 3 Emotional Acts + 2-3 photo magazine collage slides!
+ */
+function buildCollageSlides(items) {
+  if (!items.length) return [];
+
+  const slides = [
+    {
+      id: 'intro-rewind-2015',
+      type: 'intro-rewind',
+      layout: 'act-card',
+      actNum: 'KHỞI NGUỒN',
+      actTitle: '01.01.2015 — Mọi hành trình lớn đều bắt đầu từ một niềm tin',
+      photos: [],
+      lead: items[0],
+    },
+  ];
+  let trioFlip = 0;
+
+  for (const act of ACT_GROUPS) {
+    const actItems = act.chapters.flatMap((cid) => items.filter((m) => m.chapterId === cid));
+    if (!actItems.length) continue;
+
+    // 1. Insert the Emotional Act Title Card before this act's photos
+    slides.push({
+      id: `act-${act.actNum}`,
+      type: 'act-card',
+      layout: 'act-card',
+      actNum: act.actNum,
+      actTitle: act.title,
+      actSub: act.sub,
+      photos: [],
+      lead: actItems[0],
+    });
+
+    // 2. Group consecutive photos with same chapterId + title into 2-3 photo magazine collages
+    const runs = [];
+    for (const item of actItems) {
+      const key = `${item.chapterId}::${item.title}`;
+      const last = runs[runs.length - 1];
+      if (last && last.key === key) {
+        last.list.push(item);
+      } else {
+        runs.push({ key, list: [item] });
+      }
+    }
+
+    for (const run of runs) {
+      const arr = run.list;
+      let i = 0;
+      while (i < arr.length) {
+        const rem = arr.length - i;
+        let take = 3;
+        let layout = trioFlip % 2 === 0 ? 'trio-left' : 'trio-right';
+
+        if (rem === 4) {
+          take = 2;
+          layout = 'duo';
+        } else if (rem === 2) {
+          take = 2;
+          layout = 'duo';
+        } else if (rem === 1) {
+          take = 1;
+          layout = 'solo';
+        } else {
+          trioFlip += 1;
+        }
+
+        const slice = arr.slice(i, i + take);
+        slides.push({
+          id: `slide-${slides.length + 1}-${slice[0].id}`,
+          type: 'collage',
+          layout,
+          actNum: act.actNum,
+          photos: slice,
+          lead: slice[0],
+        });
+        i += take;
+      }
+    }
+  }
+
+  return slides;
+}
+
 export default function MemoryFilmAlbum({ onBack, onNext }) {
   const [activeChapter, setActiveChapter] = useState('all');
   const [lightboxItem, setLightboxItem] = useState(null);
   const [hoverPaused, setHoverPaused] = useState(false);
-  const [spotlightIdx, setSpotlightIdx] = useState(0);
-  const [isFlashback, setIsFlashback] = useState(true);
+  const [slideIdx, setSlideIdx] = useState(0);
+  const [prevSlide, setPrevSlide] = useState(null);
+  const [isFlashback, setIsFlashback] = useState(false);
   const [isEndingToDirector, setIsEndingToDirector] = useState(false);
+  const activeSlideRef = useRef(null);
 
   const filteredItems = useMemo(() => {
     if (activeChapter === 'all') return ALBUM_MEMORIES;
     return ALBUM_MEMORIES.filter((m) => m.chapterId === activeChapter);
   }, [activeChapter]);
 
+  const collageSlides = useMemo(() => buildCollageSlides(filteredItems), [filteredItems]);
+
   useEffect(() => {
-    setSpotlightIdx(0);
+    setSlideIdx(0);
     setIsEndingToDirector(false);
   }, [activeChapter]);
 
-  const safeIdx = filteredItems.length ? spotlightIdx % filteredItems.length : 0;
-  const spotlightItem = filteredItems[safeIdx] || ALBUM_MEMORIES[0];
+  const safeSlideIdx = collageSlides.length ? slideIdx % collageSlides.length : 0;
+  const activeSlide = collageSlides[safeSlideIdx] || {
+    id: 'fallback',
+    type: 'collage',
+    layout: 'solo',
+    photos: [ALBUM_MEMORIES[0]],
+    lead: ALBUM_MEMORIES[0],
+  };
+  const spotlightItem = activeSlide.lead;
+
+  // True Dual-Layer Crossfade: keep previous slide softly visible underneath for 750ms while new slide transitions in!
+  useEffect(() => {
+    const prev = activeSlideRef.current;
+    if (prev && prev.id !== activeSlide.id) {
+      setPrevSlide(prev);
+      const t = window.setTimeout(() => {
+        setPrevSlide((curr) => (curr && curr.id === prev.id ? null : curr));
+      }, 750);
+      activeSlideRef.current = activeSlide;
+      return () => window.clearTimeout(t);
+    }
+    activeSlideRef.current = activeSlide;
+    return undefined;
+  }, [activeSlide]);
 
   const triggerCinematicToDirector = () => {
     if (isEndingToDirector) return;
@@ -247,65 +416,74 @@ export default function MemoryFilmAlbum({ onBack, onNext }) {
     }, 650);
   };
 
-  // Opening Flashback Montage: rapidly sweep through up to 14 keyframe memories across chapters once, then settle into slow showcase!
+  // Opening Flashback Montage: rapidly sweep across photo collage keyframes, then start cleanly at HỒI I!
   useEffect(() => {
     if (!isFlashback) return undefined;
-    const total = filteredItems.length;
-    if (total <= 1) {
+    const photoSlideIndices = collageSlides
+      .map((s, idx) => (s.type === 'collage' ? idx : -1))
+      .filter((idx) => idx >= 0);
+    if (photoSlideIndices.length <= 1) {
       setIsFlashback(false);
       return undefined;
     }
 
-    const sweepCount = Math.min(total, 14);
+    const sweepCount = Math.min(photoSlideIndices.length, 10);
     const sweepIndices = Array.from({ length: sweepCount }, (_, k) =>
-      Math.min(total - 1, Math.floor((k * total) / sweepCount))
+      photoSlideIndices[Math.min(photoSlideIndices.length - 1, Math.floor((k * photoSlideIndices.length) / sweepCount))]
     );
 
     let step = 0;
     let timerId = 0;
 
+    setSlideIdx(sweepIndices[0]);
+
     const runNext = () => {
       step += 1;
       if (step >= sweepIndices.length) {
-        setSpotlightIdx(0);
+        setSlideIdx(0);
         setIsFlashback(false);
         return;
       }
-      setSpotlightIdx(sweepIndices[step]);
+      setSlideIdx(sweepIndices[step]);
       const remaining = sweepIndices.length - step;
-      const delay = remaining === 1 ? 360 : remaining === 2 ? 250 : remaining === 3 ? 195 : 135;
+      const delay = remaining === 1 ? 340 : remaining === 2 ? 230 : 140;
       timerId = window.setTimeout(runNext, delay);
     };
 
-    timerId = window.setTimeout(runNext, 240);
+    timerId = window.setTimeout(runNext, 220);
     return () => window.clearTimeout(timerId);
-  }, [isFlashback, filteredItems.length]);
+  }, [isFlashback, collageSlides]);
 
-  // Preload next photo so every 1.5s cinematic transition is 100% instant with zero flicker!
+  // Preload all 2-3 photos of the next collage slide so transitions are 100% instant!
   useEffect(() => {
-    if (!filteredItems.length) return;
-    const nextIdx = (safeIdx + 1) % filteredItems.length;
-    const nextItem = filteredItems[nextIdx];
-    if (nextItem?.image) {
-      const pre = new Image();
-      pre.src = nextItem.image;
+    if (!collageSlides.length) return;
+    const nextSlide = collageSlides[(safeSlideIdx + 1) % collageSlides.length];
+    if (nextSlide?.photos) {
+      nextSlide.photos.forEach((p) => {
+        if (p?.image) {
+          const pre = new Image();
+          pre.src = p.image;
+        }
+      });
     }
-  }, [safeIdx, filteredItems]);
+  }, [safeSlideIdx, collageSlides]);
 
-  // Slow cinema auto-advance (1.5s per slide); after the final slide, smoothly dissolve into Ban Giám đốc's letter!
+  // Auto-advance: 2.0s for Intro & Act Title Cards, 1.5s for Photo Collage slides; dissolves into Scene 4 at end!
   useEffect(() => {
-    if (isFlashback || isEndingToDirector || hoverPaused || lightboxItem || filteredItems.length === 0) {
+    if (isFlashback || isEndingToDirector || hoverPaused || lightboxItem || collageSlides.length === 0) {
       return undefined;
     }
+    const slideDuration =
+      activeSlide.type === 'intro-rewind' || activeSlide.type === 'act-card' ? 2000 : 1500;
     const timer = window.setTimeout(() => {
-      if (safeIdx >= filteredItems.length - 1) {
+      if (safeSlideIdx >= collageSlides.length - 1) {
         triggerCinematicToDirector();
       } else {
-        setSpotlightIdx((prev) => prev + 1);
+        setSlideIdx((prev) => prev + 1);
       }
-    }, 1500);
+    }, slideDuration);
     return () => window.clearTimeout(timer);
-  }, [isFlashback, isEndingToDirector, hoverPaused, lightboxItem, safeIdx, filteredItems.length]);
+  }, [isFlashback, isEndingToDirector, hoverPaused, lightboxItem, safeSlideIdx, collageSlides.length, activeSlide.type]);
 
   const { topItems, bottomItems } = useMemo(() => {
     if (filteredItems.length <= 4) {
@@ -322,22 +500,22 @@ export default function MemoryFilmAlbum({ onBack, onNext }) {
   }, [filteredItems]);
 
   const isPaused = hoverPaused || Boolean(lightboxItem);
-  const progressPct = filteredItems.length > 0 ? ((safeIdx + 1) / filteredItems.length) * 100 : 100;
+  const progressPct = collageSlides.length > 0 ? ((safeSlideIdx + 1) / collageSlides.length) * 100 : 100;
 
   const handleSpotlightItem = (item) => {
     setIsFlashback(false);
-    const idx = filteredItems.findIndex((m) => m.id === item.id);
-    if (idx !== -1) setSpotlightIdx(idx);
+    const sIdx = collageSlides.findIndex((s) => s.photos.some((p) => p.id === item.id));
+    if (sIdx !== -1) setSlideIdx(sIdx);
   };
 
   const stepSpotlight = (dir) => {
     setIsFlashback(false);
-    if (!filteredItems.length) return;
-    if (dir > 0 && safeIdx >= filteredItems.length - 1) {
+    if (!collageSlides.length) return;
+    if (dir > 0 && safeSlideIdx >= collageSlides.length - 1) {
       triggerCinematicToDirector();
       return;
     }
-    setSpotlightIdx((prev) => (prev + dir + filteredItems.length) % filteredItems.length);
+    setSlideIdx((prev) => (prev + dir + collageSlides.length) % collageSlides.length);
   };
 
   const stepLightbox = (dir) => {
@@ -345,11 +523,11 @@ export default function MemoryFilmAlbum({ onBack, onNext }) {
     const idx = filteredItems.findIndex((m) => m.id === lightboxItem.id);
     if (idx === -1) return;
     const nextIdx = (idx + dir + filteredItems.length) % filteredItems.length;
-    setLightboxItem(filteredItems[nextIdx]);
-    setSpotlightIdx(nextIdx);
+    const targetItem = filteredItems[nextIdx];
+    setLightboxItem(targetItem);
+    const sIdx = collageSlides.findIndex((s) => s.photos.some((p) => p.id === targetItem.id));
+    if (sIdx !== -1) setSlideIdx(sIdx);
   };
-
-  const SpotlightIcon = getMotifIcon(spotlightItem.motif);
 
   return (
     <section
@@ -369,7 +547,7 @@ export default function MemoryFilmAlbum({ onBack, onNext }) {
         </div>
       </div>
 
-      {/* Combined Stage: Top Undulating Filmstrip + Giant Full-Bleed Time-Capsule Cinema Screen + Bottom Undulating Filmstrip */}
+      {/* Combined Stage: Top Undulating Filmstrip + Magazine Collage Cinema Screen + Bottom Undulating Filmstrip */}
       <div className="tc-theater-stage">
         <WavyFilmReel
           key={`top-${activeChapter}`}
@@ -384,73 +562,106 @@ export default function MemoryFilmAlbum({ onBack, onNext }) {
           onHoverChange={setHoverPaused}
         />
 
-        {/* Giant Full-Bleed Editorial "Hộp Thời Gian" Cinema Screen */}
+        {/* Giant Editorial Magazine Collage Screen (3 Emotional Acts + 2-3 Photos per Slide) */}
         <div
-          className={`tc-hero-screen ${isFlashback ? 'is-flashback' : ''}`}
+          className={`tc-hero-screen tc-collage-screen layout-${activeSlide.layout} ${isFlashback ? 'is-flashback' : ''}`}
           onMouseEnter={() => setHoverPaused(true)}
           onMouseLeave={() => setHoverPaused(false)}
-          onClick={() => setLightboxItem(spotlightItem)}
-          role="button"
-          tabIndex={0}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              setLightboxItem(spotlightItem);
-            }
-          }}
-          aria-label={`Phóng to kỷ niệm: ${spotlightItem.title}`}
+          aria-label={`Kỷ niệm: ${activeSlide.actTitle || spotlightItem.title}`}
         >
-          {/* 100% Uncropped Full-Frame Photo with Cinematic Transitions (4 rotating styles + golden light sweep) */}
-          {spotlightItem.image ? (
-            <img
-              key={spotlightItem.id}
-              src={spotlightItem.image}
-              alt={spotlightItem.title}
-              className={`tc-hero-bg-img ${!isFlashback ? `tc-fx-${safeIdx % 4}` : 'tc-fx-flash'}`}
-            />
-          ) : (
-            <div
-              className="tc-hero-bg-mockup"
-              style={{
-                background: `radial-gradient(circle at 76% 42%, ${spotlightItem.palette[2]}52 0%, transparent 50%), radial-gradient(circle at 55% 88%, ${spotlightItem.palette[1]}88 0%, transparent 56%), linear-gradient(125deg, ${spotlightItem.palette[0]} 0%, ${spotlightItem.palette[1]} 58%, #042b2d 100%)`,
-              }}
-            >
-              {/* Atmospheric cinema crest watermark on right side for mockup slides */}
-              <div className="tc-mockup-art" aria-hidden="true">
-                <div className="tc-art-halo" />
-                <div
-                  className="tc-art-icon"
-                  style={{ borderColor: `${spotlightItem.palette[2]}aa`, color: spotlightItem.palette[2] }}
-                >
-                  <SpotlightIcon size={44} strokeWidth={1.5} />
+          {/* Outgoing Previous Slide Layer (stays smoothly visible underneath during 850ms transition — zero dark flash!) */}
+          {prevSlide && prevSlide.id !== activeSlide.id && (
+            <div key={`exit-${prevSlide.id}`} className="tc-slide-layer tc-slide-exit" aria-hidden="true">
+              {prevSlide.type === 'intro-rewind' ? (
+                <div className="tc-act-title-card tc-rewind-card">
+                  <div className="tc-rewind-year">01.01.2015</div>
+                  <h3 className="tc-rewind-quote">Mọi hành trình lớn đều bắt đầu từ một niềm tin.</h3>
                 </div>
-                <span className="tc-art-note">Ảnh minh họa • Sẵn sàng thay hình thật</span>
-              </div>
+              ) : prevSlide.type === 'act-card' ? (
+                <div className="tc-act-title-card">
+                  <div className="tc-act-badge">
+                    <span>✦</span>
+                    <span>{prevSlide.actNum}</span>
+                    <span>✦</span>
+                  </div>
+                  <h3 className="tc-act-heading">{prevSlide.actTitle}</h3>
+                  <p className="tc-act-sub">{prevSlide.actSub}</p>
+                </div>
+              ) : (
+                <div className={`tc-collage-grid layout-${prevSlide.layout}`}>
+                  {prevSlide.photos.map((photo, tileIdx) => (
+                    <div key={photo.id} className={`tc-collage-tile tile-${tileIdx}`}>
+                      <img src={photo.image} alt="" className="tc-collage-img" />
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           )}
 
-          {/* Subtle Golden Light-Leak Sweep on each photo change */}
-          {!isFlashback && (
-            <div key={`sweep-${spotlightItem.id}`} className="tc-golden-sweep" aria-hidden="true" />
-          )}
-
-          {/* Left-to-Right Cinema Gradient Scrim so text pops cleanly over any photo */}
-          <div className="tc-hero-scrim" aria-hidden="true" />
-
-          {/* Editorial Overlay Content (Matches Reference Image 1) */}
+          {/* Active Incoming Slide Layer with 5 Signature Cinema Transitions */}
           <div
-            key={`ov-${spotlightItem.chapterId}-${spotlightItem.title}`}
-            className="tc-hero-overlay tc-overlay-enter"
+            key={`enter-${activeSlide.id}`}
+            className={`tc-slide-layer tc-slide-enter tc-cine-fx-${safeSlideIdx % 5}`}
           >
-            <div className="tc-hero-eyebrow">
-              <span>{getChapterNum(spotlightItem.chapterId)}</span>
-              <span className="tc-slash">/</span>
-              <span>{spotlightItem.chapterLabel}</span>
-            </div>
-
-            <h3 className="tc-hero-title">{spotlightItem.title}</h3>
-            <p className="tc-hero-caption">{spotlightItem.caption}</p>
+            {activeSlide.type === 'intro-rewind' ? (
+              <YearRewindCard />
+            ) : activeSlide.type === 'act-card' ? (
+              <div className="tc-act-title-card">
+                <div className="tc-act-card-glow" aria-hidden="true" />
+                <div className="tc-act-badge">
+                  <span>✦</span>
+                  <span>{activeSlide.actNum}</span>
+                  <span>✦</span>
+                </div>
+                <h3 className="tc-act-heading">{activeSlide.actTitle}</h3>
+                <p className="tc-act-sub">{activeSlide.actSub}</p>
+              </div>
+            ) : (
+              <div className={`tc-collage-grid layout-${activeSlide.layout}`}>
+                {activeSlide.photos.map((photo, tileIdx) => (
+                  <button
+                    key={photo.id}
+                    type="button"
+                    className={`tc-collage-tile tile-${tileIdx}`}
+                    onClick={() => setLightboxItem(photo)}
+                    aria-label={`Phóng to ảnh: ${photo.title}`}
+                  >
+                    <img
+                      src={photo.image}
+                      alt={photo.title}
+                      className={`tc-collage-img tc-kenburns-${tileIdx % 3}`}
+                    />
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
+
+          {/* Luxury Gala Frame Ornaments: 4 Art-Deco Gold Corner Brackets */}
+          <span className="tc-frame-corner fc-tl" aria-hidden="true" />
+          <span className="tc-frame-corner fc-tr" aria-hidden="true" />
+          <span className="tc-frame-corner fc-bl" aria-hidden="true" />
+          <span className="tc-frame-corner fc-br" aria-hidden="true" />
+
+          {/* Subtle Golden Light-Leak Sweep on each slide change */}
+          {!isFlashback && (
+            <div key={`sweep-${activeSlide.id}`} className="tc-golden-sweep" aria-hidden="true" />
+          )}
+
+          {/* Soft Bottom Cinema Gradient Scrim + Editorial Title on Photo Collage Slides */}
+          {activeSlide.type === 'collage' && (
+            <>
+              <div className="tc-hero-scrim" aria-hidden="true" />
+              <div
+                key={`ov-${activeSlide.id}`}
+                className="tc-hero-overlay tc-overlay-enter"
+              >
+                <h3 className="tc-hero-title">{spotlightItem.title}</h3>
+                <p className="tc-hero-caption">{spotlightItem.caption}</p>
+              </div>
+            </>
+          )}
 
           {/* Subtle Expand Icon + Slide Counter & Prev/Next inside bottom-right */}
           <div className="tc-hero-controls" onClick={(e) => e.stopPropagation()}>
@@ -458,18 +669,18 @@ export default function MemoryFilmAlbum({ onBack, onNext }) {
               type="button"
               className="spotlight-step-btn"
               onClick={() => stepSpotlight(-1)}
-              aria-label="Kỷ niệm trước"
+              aria-label="Khung trước"
             >
               <ChevronLeft size={15} />
             </button>
             <span className="tc-hero-counter">
-              {safeIdx + 1} / {filteredItems.length}
+              {safeSlideIdx + 1} / {collageSlides.length}
             </span>
             <button
               type="button"
               className="spotlight-step-btn"
               onClick={() => stepSpotlight(1)}
-              aria-label="Kỷ niệm tiếp theo"
+              aria-label="Khung tiếp theo"
             >
               <ChevronRight size={15} />
             </button>

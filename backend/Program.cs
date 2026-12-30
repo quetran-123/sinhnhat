@@ -316,6 +316,12 @@ app.MapPost("/api/bic/wishes", async (CreateBicWishRequest request) =>
             return Results.BadRequest(new { error = "Cam kết / lời nhắn năm 2027 hơi dài quá 350 ký tự!" });
         }
 
+        var trimmedHope = string.IsNullOrWhiteSpace(request.Hope2027) ? null : request.Hope2027.Trim();
+        if (trimmedHope is { Length: > 220 })
+        {
+            trimmedHope = trimmedHope[..220];
+        }
+
         int? validJoinYear = request.JoinYear is >= 2015 and <= 2027 ? request.JoinYear : null;
         string? validAvatar = null;
         if (!string.IsNullOrWhiteSpace(request.AvatarUrl))
@@ -338,7 +344,8 @@ app.MapPost("/api/bic/wishes", async (CreateBicWishRequest request) =>
             CreatedAt: DateTimeOffset.UtcNow,
             FutureNote: trimmedFuture,
             JoinYear: validJoinYear,
-            AvatarUrl: validAvatar
+            AvatarUrl: validAvatar,
+            Hope2027: trimmedHope
         );
 
         wishes.Insert(0, newWish);
@@ -410,7 +417,8 @@ app.MapPut("/api/bic/wishes/{id}", async (string id, UpdateBicWishRequest reques
             Text = trimmed,
             FutureNote = request.FutureNote is null ? existing.FutureNote : (string.IsNullOrWhiteSpace(request.FutureNote) ? null : request.FutureNote.Trim()),
             JoinYear = nextJoinYear,
-            AvatarUrl = nextAvatar
+            AvatarUrl = nextAvatar,
+            Hope2027 = request.Hope2027 is null ? existing.Hope2027 : (string.IsNullOrWhiteSpace(request.Hope2027) ? null : request.Hope2027.Trim())
         };
 
         wishes[idx] = updatedWish;
@@ -460,7 +468,7 @@ app.Run($"http://0.0.0.0:{port}");
 
 record WishItem(string Id, string Text, string Author, DateTimeOffset CreatedAt);
 record CreateWishRequest(string? Text, string? Author);
-record BicWishItem(string Id, string Author, string Role, string? Keyword, string Text, int? PieceIndex, string? OwnerId, DateTimeOffset CreatedAt, string? FutureNote = null, int? JoinYear = null, string? AvatarUrl = null);
-record CreateBicWishRequest(string? Text, string? Author, string? Role, string? Keyword, int? PieceIndex, string? OwnerId, string? FutureNote = null, int? JoinYear = null, string? AvatarUrl = null);
-record UpdateBicWishRequest(string? Text, string? Author, string? Role, string? Keyword, string? OwnerId, string? FutureNote = null, int? JoinYear = null, string? AvatarUrl = null);
+record BicWishItem(string Id, string Author, string Role, string? Keyword, string Text, int? PieceIndex, string? OwnerId, DateTimeOffset CreatedAt, string? FutureNote = null, int? JoinYear = null, string? AvatarUrl = null, string? Hope2027 = null);
+record CreateBicWishRequest(string? Text, string? Author, string? Role, string? Keyword, int? PieceIndex, string? OwnerId, string? FutureNote = null, int? JoinYear = null, string? AvatarUrl = null, string? Hope2027 = null);
+record UpdateBicWishRequest(string? Text, string? Author, string? Role, string? Keyword, string? OwnerId, string? FutureNote = null, int? JoinYear = null, string? AvatarUrl = null, string? Hope2027 = null);
 record BicWishEvent(string Action, BicWishItem? Wish, string Id);

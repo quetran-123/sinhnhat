@@ -7,15 +7,17 @@ import { ChevronLeft, Heart, RotateCcw, Sparkles } from 'lucide-react';
  */
 const LEADER_LETTER = {
   portraitImage: null,
-  title: 'Gửi Đại Gia Đình BIC\u00A0Cửu\u00A0Long Thương\u00A0Mến',
-  salutation: 'Thân gửi toàn thể anh chị em BIC Cửu Long,',
+  title: '12 NĂM CHUNG BƯỚC – CẢM ƠN VÌ ĐÃ CÓ NHAU',
+  salutation: 'Anh Em BIC Cửu Long thân mến!',
   paragraphs: [
-    'Mười hai năm — một hành trình đủ dài để chúng ta cùng đi qua biết bao thử thách, đủ sâu để mỗi gương mặt nơi đây trở thành một phần thanh xuân thật đẹp của nhau.',
-    'Xin trân quý từng nỗ lực thầm lặng, từng nụ cười tận tâm với khách hàng và tinh thần đồng đội bền chặt mà toàn thể đại gia đình mình đã cùng nhau vun đắp suốt 12 mùa xuân qua.',
-    'Bước sang tuổi 12 và năm mới 2027, chúc đại gia đình BIC Cửu Long của chúng ta luôn giữ vững ngọn lửa nhiệt huyết, mạnh mẽ bứt phá và gặt hái thêm nhiều cột mốc rực rỡ. Chúc mỗi thành viên thật nhiều sức khỏe, bình an và hạnh phúc viên mãn!',
+    '12 năm là một hành trình với nhiều nỗ lực, khó khăn, thành công và cả những điều chưa trọn vẹn. Mỗi người đến với BIC Cửu Long ở một thời điểm khác nhau, đảm nhận những công việc khác nhau, nhưng đều góp phần tạo nên tập thể hôm nay.',
+    'Chị trân trọng những đóng góp, sự cố gắng và cả những hy sinh thầm lặng của từng thành viên. Trong quá trình làm việc, đôi lúc chúng ta chưa hiểu nhau, chưa phối hợp tốt với nhau và bản thân chị cũng còn những điều cần lắng nghe, điều chỉnh và hoàn thiện.',
+    'Bước sang năm 2027, chị mong chúng ta cùng xây dựng một môi trường làm việc chuyên nghiệp, trách nhiệm, công bằng, tôn trọng và nhiều niềm vui hơn. Mỗi người có cơ hội phát triển, được ghi nhận xứng đáng và cải thiện thu nhập bằng chính năng lực, sự nỗ lực của mình.',
+    'Chúng ta không cần trở thành một tập thể hoàn hảo, chỉ cần mỗi ngày, mỗi người tốt hơn một chút, biết nghĩ cho nhau nhiều hơn một chút, thì BIC Cửu Long sẽ ngày càng tốt đẹp hơn.',
+    'Chúc đại gia đình BIC Cửu Long tuổi mới đoàn kết, hạnh phúc, thành công và có thêm nhiều kỷ niệm đáng nhớ!',
   ],
-  closing: 'Thương mến và tự hào về tất cả chúng ta,',
-  signatureName: 'Ban Giám đốc',
+  closing: 'Cảm ơn vì chúng ta đã có nhau trên hành trình này!',
+  signatureName: 'Giám đốc BIC Cửu Long',
   signatureRole: 'Công ty Bảo hiểm BIDV Cửu Long',
 };
 
@@ -127,36 +129,60 @@ export default function LeaderLetterScene({ onBack, onNext }) {
       ) : (
         /* PHASE 2: UNFOLDED CREAM-GOLD LUXURY LETTER */
         <div className="leader-stage-center">
-          <div className="leader-letter-paper stage-letter-paper">
-            <div className="leader-letter-crest">
-              <div className="leader-portrait-ring">
+          <div className="leader-letter-paper stage-letter-paper royal-letter-paper">
+            {/* Subtle Golden "12" Parchment Watermark */}
+            <div className="royal-letter-watermark" aria-hidden="true">12</div>
+
+            {/* 4 Ornate Golden Art-Deco Corner Filigrees */}
+            <span className="royal-corner rc-tl" aria-hidden="true" />
+            <span className="royal-corner rc-tr" aria-hidden="true" />
+            <span className="royal-corner rc-bl" aria-hidden="true" />
+            <span className="royal-corner rc-br" aria-hidden="true" />
+
+            <div className="leader-letter-crest royal-crest-row">
+              <span className="royal-crest-wing" aria-hidden="true" />
+              <div className="leader-portrait-ring royal-portrait-ring">
                 {LEADER_LETTER.portraitImage ? (
                   <img src={LEADER_LETTER.portraitImage} alt={LEADER_LETTER.signatureName} />
                 ) : (
-                  <Heart size={24} strokeWidth={1.8} />
+                  <Heart size={20} strokeWidth={1.8} />
                 )}
               </div>
+              <span className="royal-crest-wing" aria-hidden="true" />
             </div>
 
-            <h3 className="leader-letter-title">{LEADER_LETTER.title}</h3>
-            <p className="leader-letter-salutation">{LEADER_LETTER.salutation}</p>
+            <h3 className="leader-letter-title royal-letter-title">{LEADER_LETTER.title}</h3>
+            <div className="royal-title-divider" aria-hidden="true">
+              <span className="rtd-line" />
+              <span className="rtd-star">✦</span>
+              <span className="rtd-line" />
+            </div>
+
+            <p className="leader-letter-salutation royal-salutation">{LEADER_LETTER.salutation}</p>
 
             <div className="leader-letter-body">
               {LEADER_LETTER.paragraphs.map((text, idx) => (
                 <p
                   key={idx}
-                  className="leader-letter-para"
-                  style={{ animationDelay: `${0.12 + idx * 0.14}s` }}
+                  className={`leader-letter-para ${idx === LEADER_LETTER.paragraphs.length - 1 ? 'royal-blessing-highlight' : ''}`}
+                  style={{ animationDelay: `${0.1 + idx * 0.1}s` }}
                 >
                   {text}
                 </p>
               ))}
             </div>
 
-            <div className="leader-letter-signoff">
-              <span className="leader-closing">{LEADER_LETTER.closing}</span>
-              <strong className="leader-signature-name">{LEADER_LETTER.signatureName}</strong>
-              <span className="leader-signature-role">{LEADER_LETTER.signatureRole}</span>
+            <div className="leader-letter-signoff royal-signoff">
+              <div className="royal-wax-stamp" aria-hidden="true">
+                <span className="wax-ring" />
+                <span className="wax-brand">BIC</span>
+                <span className="wax-year">12 NĂM</span>
+              </div>
+              <div className="royal-signoff-text">
+                <span className="leader-closing">{LEADER_LETTER.closing}</span>
+                <strong className="leader-signature-name">{LEADER_LETTER.signatureName}</strong>
+                <span className="leader-signature-role">{LEADER_LETTER.signatureRole}</span>
+              </div>
             </div>
           </div>
         </div>

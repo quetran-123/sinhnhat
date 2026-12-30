@@ -5,6 +5,7 @@ import MessiPage from './components/messi/MessiPage';
 import BicPage from './components/bic/BicPage';
 import BicQrPage from './components/bic/BicQrPage';
 import BicBackdropPage from './components/bic/BicBackdropPage';
+import BicVideoPage from './components/bic/BicVideoPage';
 import './styles.css';
 import './messi.css';
 import './bic.css';
@@ -12,6 +13,7 @@ import './bic.css';
 const pathname = window.location.pathname.toLowerCase();
 const isMessiRoute = pathname === '/messi' || pathname.startsWith('/messi/');
 const isBicQrRoute = pathname === '/bic-qr' || pathname.startsWith('/bic-qr/');
+const isBicVideoRoute = pathname === '/bic-video' || pathname.startsWith('/bic-video/');
 const isBicBackdropRoute =
   pathname === '/bic-backdrop' ||
   pathname.startsWith('/bic-backdrop/') ||
@@ -27,6 +29,7 @@ const isBicRoute = pathname === '/bic-cuulong' || pathname.startsWith('/bic-cuul
 function RootView() {
   if (isMessiRoute) return <MessiPage />;
   if (isBicQrRoute) return <BicQrPage />;
+  if (isBicVideoRoute) return <BicVideoPage />;
   if (isBicBackdropRoute) return <BicBackdropPage />;
   if (isBicWishesRoute) return <BicPage wishesOnly />;
   if (isBicRoute) return <BicPage />;

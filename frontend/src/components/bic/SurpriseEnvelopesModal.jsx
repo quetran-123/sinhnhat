@@ -1,29 +1,31 @@
 import { useState } from 'react';
 import { ChevronRight, X } from 'lucide-react';
-import { pickRandomUniqueLetter } from '../../utils/bicEnvelopeLetters';
 import { STAFF_BY_DEPARTMENT } from '../../utils/bicStaffData';
 
 const ENVELOPES = [
   {
     id: 'start',
-    title: 'Ngày đầu',
+    title: 'Ngày đầu tiên',
     theme: 'gold',
     seal: '✦',
-    subtitle: 'Ký ức khởi tạo • 01.01.2015',
+    subtitle: 'Ngày đầu tiên',
+    text: 'Ngày đầu đến BIC Cửu Long, mỗi chúng ta đều mang theo những kỳ vọng và cả những bỡ ngỡ. Qua thời gian, chúng ta đã tích lũy thêm kinh nghiệm, có thêm những người đồng nghiệp và trưởng thành hơn từ chính những khó khăn trong công việc.',
   },
   {
     id: 'team',
-    title: 'Đồng đội',
+    title: 'Những người đồng đội',
     theme: 'coral',
     seal: '♥',
-    subtitle: 'Những mảnh ghép — Một đại gia đình',
+    subtitle: 'Những người đồng đội',
+    text: 'Có những ngày áp lực, có những lúc bất đồng, nhưng cũng có rất nhiều tiếng cười và kỷ niệm đẹp. Chúng ta không cần giống nhau, chỉ cần biết tôn trọng, hỗ trợ và cùng nhau hướng về mục tiêu chung.',
   },
   {
     id: 'newage',
-    title: 'Tuổi mới',
+    title: 'Chào tuổi mới',
     theme: 'mint',
     seal: '☀',
-    subtitle: 'Tuổi 12 rực rỡ • 01.01.2027',
+    subtitle: 'Chào tuổi mới',
+    text: 'Mong năm 2027, mỗi người đều có thêm niềm vui trong công việc, thu nhập tốt hơn, sức khỏe tốt hơn và nhiều cơ hội phát triển hơn. Cùng nhau làm việc hiệu quả, sống tích cực và tạo thêm thật nhiều kỷ niệm đẹp.',
   },
 ];
 
@@ -33,8 +35,7 @@ export default function SurpriseEnvelopesModal({ onClose, litStaffNames, onSelec
 
   const handleOpenEnvelope = (idx) => {
     const env = ENVELOPES[idx];
-    const letter = pickRandomUniqueLetter(env.id);
-    setOpened({ envIdx: idx, env, letter });
+    setOpened({ envIdx: idx, env, letter: { text: env.text } });
     setVisitedIndices((prev) => (prev.includes(idx) ? prev : [...prev, idx]));
   };
 

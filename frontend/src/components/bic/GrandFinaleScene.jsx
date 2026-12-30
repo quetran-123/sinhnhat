@@ -92,13 +92,6 @@ export default function GrandFinaleScene({ onBackToMosaic, onRestart }) {
           <p className="finale-blessing-quote">
             “Cảm ơn vì giữa muôn vàn hành trình, chúng ta đã chọn đồng hành cùng nhau.”
           </p>
-
-          <div className="finale-pillars-row">
-            <span>✦ Vững Bản Lĩnh</span>
-            <span>✦ Trọn Niềm Tin</span>
-            <span>✦ Bứt Phá 2027</span>
-            <span>✦ Tỏa Sáng Vươn Xa</span>
-          </div>
         </div>
       </div>
 

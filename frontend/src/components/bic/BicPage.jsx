@@ -50,6 +50,16 @@ const BIC_COLORS = ['#006B68', '#00A896', '#F5A623', '#FFC20E', '#FFF3C4', '#FFF
 const TOTAL_PIECES = 41;
 const JOIN_YEARS = Array.from({ length: 13 }, (_, i) => 2015 + i);
 
+const HOPE_2027_SUGGESTIONS = [
+  'Đi làm vui vẻ, về nhà bình an.',
+  'Khách hàng hài lòng, đồng nghiệp thấu hiểu.',
+  'Doanh thu tăng, công nợ giảm.',
+  'Thu nhập tăng, áp lực giảm.',
+  'Họp ít hơn, hiệu quả nhiều hơn.',
+  'Bớt trách móc, thêm sẻ chia.',
+  'Nhiều cơ hội phát triển, nhiều chuyến đi và nhiều kỷ niệm đẹp.',
+];
+
 function compressAvatarFile(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -90,7 +100,7 @@ const MISSION_PILLARS = [
     icon: ShieldCheck,
     tagline: 'Lá chắn tài chính an tâm cho mọi gia\u00A0đình & doanh\u00A0nghiệp',
     detail:
-      'Suốt 12 năm qua, BIC Cửu Long kiên định sứ mệnh bảo vệ tài sản, sức khỏe và tương lai khách hàng bằng các giải pháp bảo hiểm toàn diện, minh bạch và kịp thời.',
+      'Giữ trọn lời hứa với khách hàng, có trách nhiệm với từng hợp đồng và từng hồ sơ bồi thường.',
   },
   {
     id: 'pioneer',
@@ -100,7 +110,7 @@ const MISSION_PILLARS = [
     icon: TrendingUp,
     tagline: 'Chuyển đổi số mạnh mẽ — nâng chuẩn dịch vụ bảo hiểm hiện đại',
     detail:
-      'Không ngừng bứt phá công nghệ và quy trình phục vụ, khẳng định vị thế thương hiệu Bảo hiểm BIDV uy tín hàng đầu khu vực Đồng bằng Sông Cửu Long.',
+      'Chủ động học hỏi, dám thay đổi, tìm cách làm tốt hơn mỗi ngày.',
   },
   {
     id: 'dedication',
@@ -110,7 +120,7 @@ const MISSION_PILLARS = [
     icon: Award,
     tagline: 'Đặt quyền lợi và sự hài lòng của khách hàng làm trọng tâm',
     detail:
-      'Mỗi hợp đồng là một lời cam kết danh dự. Đội ngũ BIC Cửu Long luôn lắng nghe, thấu hiểu và đồng hành nhanh chóng trong mọi thời điểm.',
+      'Làm hết trách nhiệm, không đùn đẩy, không để đồng nghiệp phải chờ đợi.',
   },
   {
     id: 'companion',
@@ -120,7 +130,7 @@ const MISSION_PILLARS = [
     icon: HeartHandshake,
     tagline: 'Sát cánh cùng đối tác, cộng đồng và đại gia đình BIC\u00A0Cửu\u00A0Long',
     detail:
-      'Gắn kết nội bộ bền chặt, sẻ chia giá trị nhân văn cùng cộng đồng địa phương — cùng nhau kiến tạo tương lai thịnh vượng và hạnh phúc.',
+      'Chia sẻ khó khăn, hỗ trợ nhau trong công việc, cùng vui trước thành công của đồng đội.',
   },
 ];
 
@@ -216,7 +226,9 @@ export default function BicPage({ wishesOnly = false }) {
   const [avatarUrl, setAvatarUrl] = useState('');
   const [keyword, setKeyword] = useState('');
   const [wishText, setWishText] = useState('');
+  const [hope2027, setHope2027] = useState('');
   const [futureNote, setFutureNote] = useState('');
+  const [localClouds, setLocalClouds] = useState([]);
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState('');
   const [modalError, setModalError] = useState('');
@@ -459,6 +471,7 @@ export default function BicPage({ wishesOnly = false }) {
     setEditingWish(null);
     setModalError('');
     setWishText('');
+    setHope2027('');
     setFutureNote('');
     setKeyword('');
     setJoinYear('');
@@ -494,6 +507,7 @@ export default function BicPage({ wishesOnly = false }) {
     setAvatarUrl(item.avatarUrl || '');
     setKeyword(item.keyword || '');
     setWishText(item.text || '');
+    setHope2027(item.hope2027 || '');
     setFutureNote(item.futureNote || '');
     setWishModalOpen(true);
   };
@@ -541,11 +555,19 @@ export default function BicPage({ wishesOnly = false }) {
           avatarUrl,
           keyword,
           text: wishText,
+          hope2027,
           futureNote,
         });
         setWishes(all);
+        if (hope2027.trim()) {
+          setLocalClouds((prev) => [
+            { id: `lc-${Date.now()}`, text: hope2027.trim(), author: author || 'BIC Cửu Long', fresh: true },
+            ...prev.filter((c) => c.author !== (author || 'BIC Cửu Long')),
+          ]);
+        }
         setEditingWish(null);
         setWishText('');
+        setHope2027('');
         setFutureNote('');
         setAvatarUrl('');
         setJoinYear('');
@@ -559,6 +581,8 @@ export default function BicPage({ wishesOnly = false }) {
           );
           return;
         }
+        const submittedHope = hope2027.trim();
+        const submittedAuthor = author || 'Thành viên BIC Cửu Long';
         const { all } = await submitBicWish({
           author,
           role,
@@ -566,20 +590,30 @@ export default function BicPage({ wishesOnly = false }) {
           avatarUrl,
           keyword,
           text: wishText,
+          hope2027: submittedHope,
           futureNote,
           pieceIndex: pieceToFill,
         });
         setWishes(all);
+        if (submittedHope) {
+          setLocalClouds((prev) => [
+            { id: `lc-${Date.now()}`, text: submittedHope, author: submittedAuthor, fresh: true },
+            ...prev,
+          ]);
+        }
         setWishText('');
+        setHope2027('');
         setFutureNote('');
         setAvatarUrl('');
         setJoinYear('');
         setWishModalOpen(false);
         setActivePieceIndex(null);
         setFeedback(
-          futureNote.trim()
-            ? `Mảnh ghép #${pieceToFill} đã tỏa sáng & niêm phong Cam kết 2027! ⏳✨`
-            : `Mảnh ghép #${pieceToFill} của số 12 đã tỏa sáng rực rỡ! ✨`
+          submittedHope
+            ? `Mảnh ghép #${pieceToFill} đã tỏa sáng & thả đám mây mong chờ 2027 bay lên! ☁️✨`
+            : futureNote.trim()
+              ? `Mảnh ghép #${pieceToFill} đã tỏa sáng & niêm phong Cam kết 2027! ⏳✨`
+              : `Mảnh ghép #${pieceToFill} của số 12 đã tỏa sáng rực rỡ! ✨`
         );
       }
     } catch (err) {
@@ -593,6 +627,29 @@ export default function BicPage({ wishesOnly = false }) {
       setSubmitting(false);
     }
   };
+
+  // Combine real-time server 2027 hopes + instant local submitted clouds (deduplicated)
+  const floatingClouds = useMemo(() => {
+    const out = [];
+    const seen = new Set();
+    for (const c of localClouds) {
+      const k = `${c.author}::${c.text}`;
+      if (!seen.has(k)) {
+        seen.add(k);
+        out.push(c);
+      }
+    }
+    for (const w of wishes) {
+      if (w.hope2027 && w.hope2027.trim()) {
+        const k = `${w.author}::${w.hope2027.trim()}`;
+        if (!seen.has(k)) {
+          seen.add(k);
+          out.push({ id: `wc-${w.id}`, text: w.hope2027.trim(), author: w.author, fresh: false });
+        }
+      }
+    }
+    return out.slice(0, 14);
+  }, [localClouds, wishes]);
 
   const activePillar = MISSION_PILLARS[activePillarIdx];
   const ActivePillarIcon = activePillar.icon;
@@ -647,6 +704,46 @@ export default function BicPage({ wishesOnly = false }) {
 
       {/* Cinematic Golden Portal Transition Overlay */}
       {portalFlash && <div className="bic-portal-flash" aria-hidden="true" />}
+
+      {/* Scene 5 (Mảnh Ghép Số 12) Floating 2027 Hope Clouds — Organic Drifting Sky Layer */}
+      {scene === 4 && floatingClouds.length > 0 && (
+        <div className="wish-clouds-sky" aria-hidden="true">
+          {floatingClouds.map((cloud, idx) => {
+            // 8 balanced natural sky zones framing the left & right around the center "12"
+            const SLOTS = [
+              { left: '4%', top: '16%', path: 0, dur: 19 },
+              { left: '74%', top: '15%', path: 1, dur: 21 },
+              { left: '7%', top: '46%', path: 2, dur: 23 },
+              { left: '72%', top: '48%', path: 3, dur: 20 },
+              { left: '5%', top: '72%', path: 4, dur: 22 },
+              { left: '74%', top: '72%', path: 5, dur: 18 },
+              { left: '14%', top: '28%', path: 3, dur: 24 },
+              { left: '68%', top: '30%', path: 0, dur: 22 },
+            ];
+            const slot = SLOTS[idx % SLOTS.length];
+            return (
+              <div
+                key={cloud.id}
+                className={`wish-cloud-bubble cloud-wander-${slot.path} ${cloud.fresh ? 'is-fresh' : ''} ${idx % 2 === 0 ? 'side-l' : 'side-r'}`}
+                style={{
+                  left: slot.left,
+                  top: slot.top,
+                  animationDuration: `${slot.dur}s`,
+                  animationDelay: cloud.fresh && idx === 0 ? '0s' : `${-(idx * 2.7)}s`,
+                }}
+              >
+                <span className="cloud-puff p1" />
+                <span className="cloud-puff p2" />
+                <span className="cloud-puff p3" />
+                <div className="wish-cloud-inner">
+                  <p className="wish-cloud-text">“{cloud.text}”</p>
+                  <span className="wish-cloud-author">☁️ {cloud.author}</span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
 
       {/* Persistent Top-Left White BIC Cửu Long Brand Lockup (Scenes 2 -> Final) */}
       {scene >= 1 && (
@@ -707,12 +804,10 @@ export default function BicPage({ wishesOnly = false }) {
 
       {/* Main Single-Viewport Stage (Full Screen, Hidden Auto-Looping Music) */}
       <main className="bic-stage-center">
-        {/* ================= SCENE 0: KHAI LỄ 12 NĂM ================= */}
+        {/* ================= SCENE 0: KHAI LỄ — CÓ MỘT MÓN QUÀ... ================= */}
         {scene === 0 && (
-          <section className="bic-scene bic-scene-opening" key="scene-0">
-            <div className="bic-watermark-12" aria-hidden="true">
-              12
-            </div>
+          <section className="bic-scene bic-scene-opening bic-opening-gift" key="scene-0">
+            {/* Original Grand Spinning 4-Petal Orbiting BIC Medallion */}
             <div className="bic-ceremony-medallion bic-medallion-grand">
               <span className="gala-3d-ring ring-a" aria-hidden="true" />
               <span className="gala-3d-ring ring-b" aria-hidden="true" />
@@ -729,43 +824,79 @@ export default function BicPage({ wishesOnly = false }) {
               </div>
             </div>
 
-            <h1 className="bic-grand-slogan">
-              <span className="bic-gold-shimmer">Vững Niềm Tin — Trọn An Tâm</span>
-              <br />
-              Sáng Tương Lai
-            </h1>
+            {/* Poetic 3-Tier Editorial Headline */}
+            <div className="gift-headline-stack">
+              <p className="gift-line-top">Có một món quà...</p>
+              <h1 className="gift-line-mid">Được làm nên từ</h1>
+              <div className="gift-script-row">
+                <svg className="gift-flourish left" viewBox="0 0 110 24" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="giftFlourishGradL" x1="0%" y1="50%" x2="100%" y2="50%">
+                      <stop offset="0%" stopColor="#f5d27a" stopOpacity="0.2" />
+                      <stop offset="55%" stopColor="#fff3c4" stopOpacity="0.95" />
+                      <stop offset="100%" stopColor="#d9a541" stopOpacity="0.9" />
+                    </linearGradient>
+                  </defs>
+                  <path
+                    d="M 2 18 C 28 2, 58 24, 108 10"
+                    fill="none"
+                    stroke="url(#giftFlourishGradL)"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                  />
+                </svg>
+                <span className="gift-line-script">chính chúng ta</span>
+                <svg className="gift-flourish right" viewBox="0 0 110 24" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="giftFlourishGradR" x1="0%" y1="50%" x2="100%" y2="50%">
+                      <stop offset="0%" stopColor="#d9a541" stopOpacity="0.9" />
+                      <stop offset="45%" stopColor="#fff3c4" stopOpacity="0.95" />
+                      <stop offset="100%" stopColor="#f5d27a" stopOpacity="0.2" />
+                    </linearGradient>
+                  </defs>
+                  <path
+                    d="M 2 14 C 44 24, 76 2, 108 12"
+                    fill="none"
+                    stroke="url(#giftFlourishGradR)"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </div>
+            </div>
 
-            {/* Live Countdown to 01.01.2027 (Automatically hidden once 01/01 arrives!) */}
+            {/* Minimalist Open Vertical-Bar Countdown to 01.01.2027 (Hidden once 01/01 arrives!) */}
             {!countdown.finished && (
               <div
-                className="opening-countdown-bar"
+                className="gift-countdown-row"
                 aria-label="Đếm ngược sinh nhật 12 năm BIC Cửu Long"
               >
-                <div className="cd-unit">
-                  <span className="cd-val">{pad2(countdown.days)}</span>
-                  <span className="cd-lbl">Ngày</span>
+                <div className="gift-cd-unit">
+                  <span className="gift-cd-val">{pad2(countdown.days)}</span>
+                  <span className="gift-cd-lbl">NGÀY</span>
                 </div>
-                <span className="cd-sep">:</span>
-                <div className="cd-unit">
-                  <span className="cd-val">{pad2(countdown.hours)}</span>
-                  <span className="cd-lbl">Giờ</span>
+                <span className="gift-cd-bar" aria-hidden="true" />
+                <div className="gift-cd-unit">
+                  <span className="gift-cd-val">{pad2(countdown.hours)}</span>
+                  <span className="gift-cd-lbl">GIỜ</span>
                 </div>
-                <span className="cd-sep">:</span>
-                <div className="cd-unit">
-                  <span className="cd-val">{pad2(countdown.mins)}</span>
-                  <span className="cd-lbl">Phút</span>
+                <span className="gift-cd-bar" aria-hidden="true" />
+                <div className="gift-cd-unit">
+                  <span className="gift-cd-val">{pad2(countdown.mins)}</span>
+                  <span className="gift-cd-lbl">PHÚT</span>
                 </div>
-                <span className="cd-sep">:</span>
-                <div className="cd-unit">
-                  <span className="cd-val">{pad2(countdown.secs)}</span>
-                  <span className="cd-lbl">Giây</span>
+                <span className="gift-cd-bar" aria-hidden="true" />
+                <div className="gift-cd-unit">
+                  <span className="gift-cd-val">{pad2(countdown.secs)}</span>
+                  <span className="gift-cd-lbl">GIÂY</span>
                 </div>
               </div>
             )}
 
-            <button type="button" className="bic-btn-ceremony" onClick={handleStartCeremony}>
-              <Sparkles size={17} />
-              <span>Chạm nhẹ thôi, bất ngờ đang đến…</span>
+            {/* Warm Luminous Champagne-Gold Pill CTA Button */}
+            <button type="button" className="gift-cta-pill" onClick={handleStartCeremony}>
+              <span className="gift-cta-star" aria-hidden="true">✧</span>
+              <span>Chạm nhẹ thôi, bất ngờ đang đến...</span>
             </button>
           </section>
         )}
@@ -812,9 +943,6 @@ export default function BicPage({ wishesOnly = false }) {
                 </div>
                 <h3 className="bic-mission-tagline">{activePillar.tagline}</h3>
                 <p className="bic-mission-desc">{activePillar.detail}</p>
-                <div className="bic-mission-motto">
-                  “Vững Niềm Tin — Trọn An Tâm — Sáng Tương Lai”
-                </div>
 
                 <div className="bic-inline-nav">
                   <button
@@ -848,14 +976,6 @@ export default function BicPage({ wishesOnly = false }) {
         {/* ================= SCENE 4 (CẢNH 5): MẢNH GHÉP SỐ 12 + CHỮ CHẠY + PHONG BÌ ================= */}
         {scene === 4 && (
           <section className="bic-scene bic-scene-mosaic" key="scene-4">
-            {/* Clean, Calm Birthday Mascots Framing Scene 5 Only (No Dragon, No Flying) */}
-            <div className="scene5-mascots-layer" aria-hidden="true">
-              <img src={mascotCakeCluster} alt="" className="scene5-mascot m-corner-tl" />
-              <img src={mascotStaffCake} alt="" className="scene5-mascot m-corner-bl" />
-              <img src={mascotStaffParty} alt="" className="scene5-mascot m-corner-tr" />
-              <img src={mascotCakeCluster} alt="" className="scene5-mascot m-corner-br" />
-            </div>
-
             <h2 className="mosaic-top-heading">Kỷ niệm thành lập BIC Cửu Long</h2>
 
             <MosaicTwelve
@@ -888,12 +1008,6 @@ export default function BicPage({ wishesOnly = false }) {
                 <span>{marqueeText}</span>
               </div>
             </div>
-
-            {feedback && (
-              <div className="constellation-toast" role="status">
-                {feedback}
-              </div>
-            )}
 
             <div className="mosaic-bottom-actions">
               {!wishesOnly && (
@@ -973,37 +1087,56 @@ export default function BicPage({ wishesOnly = false }) {
                   <p className="piece-msg-text">“{pieceMessageModal.msg.text}”</p>
 
                   <div className="env-modal-footer">
-                    <div className="mosaic-staff-finder">
-                      <select
-                        className="mosaic-staff-select"
-                        value=""
-                        onChange={(e) => {
-                          if (e.target.value) {
-                            handleOpenWishFormForStaff(e.target.value, pieceMessageModal.pieceIndex);
-                          }
-                        }}
-                        aria-label="Chọn tên cán bộ để thắp sáng mảnh ghép của bạn"
+                    {pieceMessageModal.staffName ? (
+                      <button
+                        type="button"
+                        className="env-send-wish-btn"
+                        onClick={() =>
+                          handleOpenWishFormForStaff(
+                            pieceMessageModal.staffName,
+                            pieceMessageModal.pieceIndex
+                          )
+                        }
                       >
-                        <option value="">✨ Chọn tên bạn để thắp sáng mảnh ghép...</option>
-                        {STAFF_BY_DEPARTMENT.map((group) => (
-                          <optgroup key={group.department} label={`── ${group.department} ──`}>
-                            {group.members.map((staff) => {
-                              const lit = litStaffNames.has(staff.name);
-                              return (
-                                <option
-                                  key={staff.name}
-                                  value={staff.name}
-                                  disabled={lit}
-                                >
-                                  {staff.name}
-                                  {lit ? ' ✓ Đã thắp sáng' : ''}
-                                </option>
+                        <Sparkles size={16} />
+                        <span>Thắp sáng mảnh ghép của {pieceMessageModal.staffName}</span>
+                      </button>
+                    ) : (
+                      <div className="mosaic-staff-finder">
+                        <select
+                          className="mosaic-staff-select"
+                          value=""
+                          onChange={(e) => {
+                            if (e.target.value) {
+                              handleOpenWishFormForStaff(
+                                e.target.value,
+                                pieceMessageModal.pieceIndex
                               );
-                            })}
-                          </optgroup>
-                        ))}
-                      </select>
-                    </div>
+                            }
+                          }}
+                          aria-label="Chọn tên cán bộ để thắp sáng mảnh ghép của bạn"
+                        >
+                          <option value="">✨ Chọn tên bạn để thắp sáng mảnh ghép...</option>
+                          {STAFF_BY_DEPARTMENT.map((group) => (
+                            <optgroup key={group.department} label={`── ${group.department} ──`}>
+                              {group.members.map((staff) => {
+                                const lit = litStaffNames.has(staff.name);
+                                return (
+                                  <option
+                                    key={staff.name}
+                                    value={staff.name}
+                                    disabled={lit}
+                                  >
+                                    {staff.name}
+                                    {lit ? ' ✓ Đã thắp sáng' : ''}
+                                  </option>
+                                );
+                              })}
+                            </optgroup>
+                          ))}
+                        </select>
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
@@ -1014,7 +1147,14 @@ export default function BicPage({ wishesOnly = false }) {
               <SurpriseEnvelopesModal
                 litStaffNames={litStaffNames}
                 onSelectStaff={(staffName) => {
-                  handleOpenWishFormForStaff(staffName, null);
+                  setEnvelopesOpen(false);
+                  const randomPiece = findRandomEmptyPiece();
+                  setActivePieceIndex(randomPiece);
+                  setPieceMessageModal({
+                    pieceIndex: randomPiece,
+                    msg: pickRandomPieceMessage(),
+                    staffName,
+                  });
                 }}
                 onClose={() => setEnvelopesOpen(false)}
               />
@@ -1175,6 +1315,33 @@ export default function BicPage({ wishesOnly = false }) {
                       />
                       <span className="cream-char-count">{wishText.length} / 300</span>
                     </label>
+
+                    <div className="cream-hope-box">
+                      <div className="cream-hope-head">
+                        <span>☁️</span>
+                        <span>BIC Cửu Long tuổi 12 – Chúng ta cùng mong...</span>
+                        <em>(Sẽ hóa đám mây bay lên!)</em>
+                      </div>
+                      <div className="cream-hope-chips">
+                        {HOPE_2027_SUGGESTIONS.map((item) => (
+                          <button
+                            key={item}
+                            type="button"
+                            className={`cream-hope-chip ${hope2027 === item ? 'active' : ''}`}
+                            onClick={() => setHope2027(item)}
+                          >
+                            {item}
+                          </button>
+                        ))}
+                      </div>
+                      <input
+                        type="text"
+                        maxLength={200}
+                        placeholder="Chọn gợi ý phía trên hoặc tự viết điều nhỏ bạn mong chờ năm 2027..."
+                        value={hope2027}
+                        onChange={(e) => setHope2027(e.target.value)}
+                      />
+                    </div>
 
                     <div className="cream-capsule-box">
                       <div className="cream-capsule-head">
