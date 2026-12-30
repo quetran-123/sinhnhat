@@ -205,14 +205,16 @@ export default function LeaderLetterScene({ onBack, onNext }) {
           </button>
         )}
 
-        <button type="button" className="btn-director-special" onClick={onNext}>
-          <span className="director-btn-shimmer" aria-hidden="true" />
-          <span className="director-btn-seal" aria-hidden="true">
-            <Sparkles size={14} />
-          </span>
-          <span>Một điều bí mật đang chờ bạn...</span>
-          <span className="director-btn-arrow" aria-hidden="true">→</span>
-        </button>
+        {unsealed && (
+          <button type="button" className="btn-director-special" onClick={onNext}>
+            <span className="director-btn-shimmer" aria-hidden="true" />
+            <span className="director-btn-seal" aria-hidden="true">
+              <Sparkles size={14} />
+            </span>
+            <span>Một điều bí mật đang chờ bạn...</span>
+            <span className="director-btn-arrow" aria-hidden="true">→</span>
+          </button>
+        )}
       </div>
     </section>
   );

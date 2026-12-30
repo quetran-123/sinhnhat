@@ -229,6 +229,7 @@ export default function BicPage({ wishesOnly = false }) {
   const [hope2027, setHope2027] = useState('');
   const [futureNote, setFutureNote] = useState('');
   const [localClouds, setLocalClouds] = useState([]);
+  const [cloudBatchOffset, setCloudBatchOffset] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState('');
   const [modalError, setModalError] = useState('');
@@ -628,8 +629,8 @@ export default function BicPage({ wishesOnly = false }) {
     }
   };
 
-  // Combine real-time server 2027 hopes + instant local submitted clouds (deduplicated)
-  const floatingClouds = useMemo(() => {
+  // Combine ALL real-time server 2027 hopes + instant local submitted clouds (supports 50+ clouds cleanly!)
+  const allClouds = useMemo(() => {
     const out = [];
     const seen = new Set();
     for (const c of localClouds) {
@@ -648,8 +649,35 @@ export default function BicPage({ wishesOnly = false }) {
         }
       }
     }
-    return out.slice(0, 14);
+    return out;
   }, [localClouds, wishes]);
+
+  // Rotate non-overlapping cloud window every 6.5s when there are more than 6 clouds (so 50+ clouds NEVER overlap!)
+  useEffect(() => {
+    if (scene !== 4 || allClouds.length <= 6) {
+      setCloudBatchOffset(0);
+      return undefined;
+    }
+    const timer = window.setInterval(() => {
+      setCloudBatchOffset((prev) => (prev + 6) % allClouds.length);
+    }, 6500);
+    return () => window.clearInterval(timer);
+  }, [scene, allClouds.length]);
+
+  // Reset to newest batch immediately whenever a new cloud arrives
+  useEffect(() => {
+    setCloudBatchOffset(0);
+  }, [allClouds.length]);
+
+  // Pick up to 6 non-overlapping clouds for the 6 guaranteed-separated sky slots (mobile shows top 2 cleanly!)
+  const visibleClouds = useMemo(() => {
+    if (allClouds.length <= 6) return allClouds;
+    const picked = [];
+    for (let i = 0; i < 6; i++) {
+      picked.push(allClouds[(cloudBatchOffset + i) % allClouds.length]);
+    }
+    return picked;
+  }, [allClouds, cloudBatchOffset]);
 
   const activePillar = MISSION_PILLARS[activePillarIdx];
   const ActivePillarIcon = activePillar.icon;
@@ -705,31 +733,28 @@ export default function BicPage({ wishesOnly = false }) {
       {/* Cinematic Golden Portal Transition Overlay */}
       {portalFlash && <div className="bic-portal-flash" aria-hidden="true" />}
 
-      {/* Scene 5 (Mảnh Ghép Số 12) Floating 2027 Hope Clouds — Organic Drifting Sky Layer */}
-      {scene === 4 && floatingClouds.length > 0 && (
+      {/* Scene 5 (Mảnh Ghép Số 12) Floating 2027 Hope Clouds — Strictly Non-Overlapping Rotating Sky Queue (50+ Safe) */}
+      {scene === 4 && visibleClouds.length > 0 && (
         <div className="wish-clouds-sky" aria-hidden="true">
-          {floatingClouds.map((cloud, idx) => {
-            // 8 balanced natural sky zones framing the left & right around the center "12"
+          {visibleClouds.map((cloud, idx) => {
+            // 6 strictly separated non-overlapping sky zones (3 Left, 3 Right — zero collision even with 50+ clouds!)
             const SLOTS = [
-              { left: '4%', top: '16%', path: 0, dur: 19 },
-              { left: '74%', top: '15%', path: 1, dur: 21 },
-              { left: '7%', top: '46%', path: 2, dur: 23 },
-              { left: '72%', top: '48%', path: 3, dur: 20 },
-              { left: '5%', top: '72%', path: 4, dur: 22 },
-              { left: '74%', top: '72%', path: 5, dur: 18 },
-              { left: '14%', top: '28%', path: 3, dur: 24 },
-              { left: '68%', top: '30%', path: 0, dur: 22 },
+              { left: '3.5%', top: '14%', path: 0, dur: 19 },
+              { left: '75%', top: '14%', path: 1, dur: 21 },
+              { left: '2.5%', top: '45%', path: 2, dur: 23 },
+              { left: '76%', top: '45%', path: 3, dur: 20 },
+              { left: '3.5%', top: '74%', path: 4, dur: 22 },
+              { left: '75%', top: '74%', path: 5, dur: 18 },
             ];
             const slot = SLOTS[idx % SLOTS.length];
             return (
               <div
-                key={cloud.id}
-                className={`wish-cloud-bubble cloud-wander-${slot.path} ${cloud.fresh ? 'is-fresh' : ''} ${idx % 2 === 0 ? 'side-l' : 'side-r'}`}
+                key={`${cloud.id}-b${cloudBatchOffset}`}
+                className={`wish-cloud-bubble cloud-slot-${idx} cloud-wander-${slot.path} ${cloud.fresh ? 'is-fresh' : ''} ${idx % 2 === 0 ? 'side-l' : 'side-r'}`}
                 style={{
                   left: slot.left,
                   top: slot.top,
                   animationDuration: `${slot.dur}s`,
-                  animationDelay: cloud.fresh && idx === 0 ? '0s' : `${-(idx * 2.7)}s`,
                 }}
               >
                 <span className="cloud-puff p1" />
@@ -1025,7 +1050,7 @@ export default function BicPage({ wishesOnly = false }) {
                   setEnvelopesOpen(true);
                 }}
               >
-                <span>Điều bất ngờ ở đây nè ❤️</span>
+                <span>Có những lời dành cho bạn… 💗</span>
               </button>
 
               {!wishesOnly && (

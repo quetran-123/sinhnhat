@@ -11095,6 +11095,100 @@
   }
 }
 
+/* =========================================================
+   SCENE 4 — LUMINOUS IVORY-GOLD & CRIMSON SEAL ENVELOPE (HIGH CONTRAST!)
+   ========================================================= */
+.director-glass-envelope {
+  background: linear-gradient(155deg, #fffdf4 0%, #f6e7c3 52%, #e6c886 100%) !important;
+  border: 2px solid #ffe49c !important;
+  box-shadow:
+    0 24px 56px rgba(0, 0, 0, 0.52),
+    0 0 54px rgba(248, 212, 126, 0.42),
+    inset 0 2px 14px rgba(255, 255, 255, 0.9) !important;
+}
+
+.director-glass-envelope::after {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border-radius: 10px;
+  border: 1px solid rgba(196, 146, 50, 0.45);
+  pointer-events: none;
+}
+
+.director-glass-envelope .glass-env-flap {
+  background: linear-gradient(180deg, rgba(255, 253, 245, 0.95) 0%, rgba(232, 200, 130, 0.72) 100%) !important;
+  border-bottom: 1.5px solid rgba(196, 146, 50, 0.55) !important;
+  filter: drop-shadow(0 6px 10px rgba(92, 62, 12, 0.22));
+}
+
+.director-glass-envelope .glass-env-seal {
+  background: radial-gradient(circle at 32% 28%, #d43c3c 0%, #961c1c 64%, #5e0d0d 100%) !important;
+  border: 2.5px solid #f7d37c !important;
+  color: #fff3c9 !important;
+  box-shadow:
+    0 8px 20px rgba(94, 13, 13, 0.5),
+    0 0 22px rgba(247, 211, 124, 0.6),
+    inset 0 2px 6px rgba(255, 232, 170, 0.45) !important;
+}
+
+.director-envelope-orbit:hover .director-glass-envelope {
+  box-shadow:
+    0 28px 64px rgba(0, 0, 0, 0.56),
+    0 0 72px rgba(255, 224, 138, 0.68),
+    inset 0 2px 16px rgba(255, 255, 255, 0.95) !important;
+}
+
+/* =========================================================
+   SCENE 5 — STRICT NON-OVERLAPPING CLOUDS ON DESKTOP & MOBILE
+   ========================================================= */
+.wish-cloud-bubble {
+  animation-name: cloudGentleFadeIn;
+}
+
+.wish-cloud-bubble.cloud-wander-0 { animation: cloudGentleFadeIn 0.65s ease-out both, cloudWander0 19s ease-in-out 0.65s infinite; }
+.wish-cloud-bubble.cloud-wander-1 { animation: cloudGentleFadeIn 0.65s ease-out both, cloudWander1 21s ease-in-out 0.65s infinite; }
+.wish-cloud-bubble.cloud-wander-2 { animation: cloudGentleFadeIn 0.65s ease-out both, cloudWander2 23s ease-in-out 0.65s infinite; }
+.wish-cloud-bubble.cloud-wander-3 { animation: cloudGentleFadeIn 0.65s ease-out both, cloudWander3 20s ease-in-out 0.65s infinite; }
+.wish-cloud-bubble.cloud-wander-4 { animation: cloudGentleFadeIn 0.65s ease-out both, cloudWander4 22s ease-in-out 0.65s infinite; }
+.wish-cloud-bubble.cloud-wander-5 { animation: cloudGentleFadeIn 0.65s ease-out both, cloudWander5 18s ease-in-out 0.65s infinite; }
+
+@keyframes cloudGentleFadeIn {
+  0% { opacity: 0; transform: scale(0.86) translateY(14px); }
+  100% { opacity: 0.94; transform: scale(1) translateY(0); }
+}
+
+/* Mobile: show only 2 clean non-overlapping clouds (top-left & top-right, never covering "12" or buttons!) */
+@media (max-width: 720px) {
+  .wish-cloud-bubble.cloud-slot-2,
+  .wish-cloud-bubble.cloud-slot-3,
+  .wish-cloud-bubble.cloud-slot-4,
+  .wish-cloud-bubble.cloud-slot-5 {
+    display: none;
+  }
+
+  .wish-cloud-bubble.cloud-slot-0 {
+    left: 2.5% !important;
+    top: 6.5% !important;
+    width: 45vw;
+    max-width: 170px;
+    padding: 9px 11px 8px;
+  }
+
+  .wish-cloud-bubble.cloud-slot-1 {
+    left: auto !important;
+    right: 2.5% !important;
+    top: 6.5% !important;
+    width: 45vw;
+    max-width: 170px;
+    padding: 9px 11px 8px;
+  }
+
+  .wish-cloud-bubble .cloud-puff {
+    transform: scale(0.68);
+  }
+}
+
 .wish-cloud-author {
   font-size: 11px;
   font-weight: 600;
