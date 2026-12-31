@@ -309,7 +309,7 @@ export default function BicPage({ wishesOnly = false }) {
     return set;
   }, [wishes]);
 
-  // Scene 2 (4 Core Values): Auto-cycle once through all 4 (3.5s each), then stop & reveal "Chúng ta cùng nhau nhìn lại ->"!
+  // Scene 2 (4 Core Values): Auto-cycle once through all 4 (5s each), then stop & reveal "Chúng ta cùng nhau nhìn lại ->"!
   useEffect(() => {
     if (scene !== 1 || pillarPaused || pillarsCompleted) return undefined;
     const timer = window.setTimeout(() => {
@@ -318,7 +318,7 @@ export default function BicPage({ wishesOnly = false }) {
       } else {
         setPillarsCompleted(true);
       }
-    }, 3500);
+    }, 5000);
     return () => window.clearTimeout(timer);
   }, [scene, pillarPaused, pillarsCompleted, activePillarIdx]);
 
@@ -1056,7 +1056,8 @@ export default function BicPage({ wishesOnly = false }) {
           <section className="bic-scene bic-scene-mission mission-mekong-scene" key="scene-1">
             <div className="bic-scene-header mission-mekong-header">
               <h2>
-                Chặng Đường Vững Bước —{' '}
+                Chặng Đường Vững Bước
+                <span className="mission-title-dash"> — </span>
                 <span className="mission-title-gold">Dấu Ấn Tự Hào</span>
               </h2>
             </div>
