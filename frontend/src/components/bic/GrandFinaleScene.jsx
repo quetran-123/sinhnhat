@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import confetti from 'canvas-confetti';
-import { ChevronLeft, RotateCcw } from 'lucide-react';
+import { ChevronLeft } from 'lucide-react';
 
 const FINALE_COLORS = ['#F5C86B', '#FFE599', '#FFC20E', '#7EF9EC', '#00A896', '#FFFFFF'];
 
@@ -30,7 +30,7 @@ function launchFinaleBurst() {
   }, 320);
 }
 
-export default function GrandFinaleScene({ onBackToMosaic, onRestart }) {
+export default function GrandFinaleScene({ onBackToMosaic }) {
   useEffect(() => {
     launchFinaleBurst();
     const t1 = window.setTimeout(() => launchFinaleBurst(), 1400);
@@ -54,57 +54,39 @@ export default function GrandFinaleScene({ onBackToMosaic, onRestart }) {
   }, []);
 
   return (
-    <section className="bic-scene bic-scene-finale" key="scene-5-finale">
-      {/* Rotating Golden Sunburst Halo Behind the Grand "12" */}
-      <div className="finale-sunburst" aria-hidden="true" />
-
-      <div className="finale-center-stage">
-        <div className="finale-eyebrow">
-          <span>✦</span>
-          <span>01.01.2015 — 01.01.2027 • TRÒN 12 NĂM RỰC RỠ</span>
-          <span>✦</span>
+    <section className="bic-scene bic-scene-finale finale-editorial-scene" key="scene-5-finale">
+      <div className="finale-editorial-grid">
+        {/* Left: Clean Spacer on Desktop for Full-Viewport Seamless 3D Gold "12"; Compact Golden "12" on Mobile */}
+        <div className="finale-3d-12-col" aria-label="12 Năm BIC Cửu Long">
+          <div className="finale-mobile-12">12</div>
         </div>
 
-        {/* Radiant Shimmering Metallic-Gold "12" */}
-        <div className="finale-gold-12-wrap" aria-label="12 Năm BIC Cửu Long">
-          <span className="finale-spark sp-1" aria-hidden="true">✦</span>
-          <span className="finale-spark sp-2" aria-hidden="true">✦</span>
-          <span className="finale-spark sp-3" aria-hidden="true">✦</span>
-          <span className="finale-spark sp-4" aria-hidden="true">✦</span>
-          <div className="finale-gold-12">12</div>
-          <div className="finale-gold-12-sub">NĂM VỮNG BƯỚC — TỎA SÁNG VƯƠN XA</div>
-        </div>
+        {/* Right: Poetic 12th Anniversary Tribute Copy + Back Button Only */}
+        <div className="finale-copy-col">
+          <div className="finale-editorial-eyebrow">
+            01.01.2015 – 01.01.2027 &nbsp;•&nbsp; TRÒN 12 NĂM RỰC RỠ
+          </div>
 
-        {/* Meaningful Collective Birthday Blessing */}
-        <div className="finale-blessing-card">
-          <h2 className="finale-blessing-title">
-            12 Năm – Cảm Ơn Những Năm Tháng Chúng Mình
+          <h2 className="finale-editorial-heading">
+            <span className="feh-line-top">12 Năm – Cảm Ơn</span>
+            <span className="feh-line-script">Những Năm Tháng Chúng Mình</span>
           </h2>
-          <p className="finale-blessing-text">
+
+          <p className="finale-editorial-para">
             Mười hai năm – một hành trình được viết nên bằng niềm tin, sự tận tâm và những trái tim
             cùng chung nhịp đập. Thật trân quý khi chúng ta được gặp nhau, cùng nhau trưởng thành và
             trở thành một phần thanh xuân của nhau.
           </p>
-          <p className="finale-blessing-text">
-            Chúc <strong>BIC Cửu Long</strong> tuổi mới vững vàng bản lĩnh, bứt phá giới hạn, tiên
-            phong đổi mới và chinh phục những đỉnh cao mới.
+
+          <p className="finale-editorial-para">
+            Chúc <strong className="finale-brand-gold">BIC Cửu Long</strong> tuổi mới vững vàng bản
+            lĩnh, bứt phá giới hạn, tiên phong đổi mới và chinh phục những đỉnh cao mới.
           </p>
-          <p className="finale-blessing-quote">
+
+          <blockquote className="finale-editorial-quote">
             “Cảm ơn vì giữa muôn vàn hành trình, chúng ta đã chọn đồng hành cùng nhau.”
-          </p>
+          </blockquote>
         </div>
-      </div>
-
-      <div className="finale-footer-bar">
-        <button type="button" className="bic-btn-ghost-dark" onClick={onBackToMosaic}>
-          <ChevronLeft size={16} />
-          <span>Xem lại các mảnh ghép</span>
-        </button>
-
-        <button type="button" className="bic-btn-ghost-dark" onClick={onRestart}>
-          <RotateCcw size={15} />
-          <span>Khai Lễ</span>
-        </button>
       </div>
     </section>
   );

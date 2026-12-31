@@ -54,22 +54,40 @@ export default function LeaderLetterScene({ onBack, onNext }) {
   return (
     <section className="bic-scene bic-scene-leader leader-cinematic-scene" key="scene-3-leader">
       {!unsealed ? (
-        /* PHASE 1: DREAMY FLOATING GLASS ENVELOPE + SWIRLING GOLDEN FIREFLIES */
-        <div className="director-sealed-stage">
-          <div className="director-top-date">
+        /* PHASE 1: FLOATING IVORY-GOLD ENVELOPE ABOVE RIPPLING GOLDEN MEKONG WATER */
+        <div className="director-sealed-stage director-river-stage">
+          <div className="director-top-date river-top-date">
             <span>01.01.2027</span>
             <span className="director-date-star">✦</span>
             <span>BIC CỬU LONG</span>
           </div>
 
-          <h2 className="director-poetic-title">
+          <h2 className="director-poetic-title river-poetic-title">
             <span className="line-cream">Lời tri ân sâu sắc,</span>
-            <span className="line-gold">gửi trọn yêu thương</span>
+            <span className="river-script-wrap">
+              <span className="line-gold river-script-gold">gửi trọn yêu thương</span>
+              <svg className="river-script-flourish" viewBox="0 0 120 26" aria-hidden="true">
+                <defs>
+                  <linearGradient id="riverFlourishGrad" x1="0%" y1="50%" x2="100%" y2="50%">
+                    <stop offset="0%" stopColor="#f5cf74" stopOpacity="0.95" />
+                    <stop offset="60%" stopColor="#ffeaa6" stopOpacity="0.85" />
+                    <stop offset="100%" stopColor="#f5cf74" stopOpacity="0.15" />
+                  </linearGradient>
+                </defs>
+                <path
+                  d="M 2 18 C 36 24, 68 2, 116 12"
+                  fill="none"
+                  stroke="url(#riverFlourishGrad)"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </span>
           </h2>
 
-          {/* Interactive Floating Translucent Envelope with Swirling Firefly Trails */}
+          {/* Interactive Floating Ivory-Gold Wax-Sealed Envelope + Concentric Water Ripples */}
           <div
-            className="director-envelope-orbit"
+            className="director-envelope-orbit river-envelope-stage"
             onClick={handleBreakSeal}
             role="button"
             tabIndex={0}
@@ -81,48 +99,27 @@ export default function LeaderLetterScene({ onBack, onNext }) {
               }
             }}
           >
-            {/* Swirling Golden Fairy-Dust Particle Trails SVG */}
-            <svg
-              className="director-swirl-svg"
-              viewBox="0 0 700 320"
-              xmlns="http://www.w3.org/2000/svg"
-              aria-hidden="true"
-            >
-              <defs>
-                <filter id="fireflyGlow" x="-50%" y="-50%" width="200%" height="200%">
-                  <feGaussianBlur stdDeviation="3.2" result="blur" />
-                  <feMerge>
-                    <feMergeNode in="blur" />
-                    <feMergeNode in="SourceGraphic" />
-                  </feMerge>
-                </filter>
-              </defs>
-              {SWIRL_TRAILS.map((trail, tIdx) => (
-                <g key={tIdx} className={`swirl-trail-group trail-${tIdx}`}>
-                  {trail.map(([cx, cy], pIdx) => (
-                    <circle
-                      key={pIdx}
-                      cx={cx}
-                      cy={cy}
-                      r={pIdx % 3 === 0 ? 3.1 : 2.2}
-                      fill="#FFE89E"
-                      filter="url(#fireflyGlow)"
-                      className="swirl-firefly-dot"
-                      style={{
-                        animationDelay: `${(tIdx * 0.45 + pIdx * 0.14).toFixed(2)}s`,
-                      }}
-                    />
-                  ))}
-                </g>
-              ))}
-            </svg>
+            {/* Soft Radiant Golden Aura & Twinkling Stars Behind Envelope */}
+            <div className="river-env-aura" aria-hidden="true" />
+            <span className="river-env-spark s1" aria-hidden="true">✦</span>
+            <span className="river-env-spark s2" aria-hidden="true">✦</span>
+            <span className="river-env-spark s3" aria-hidden="true">✧</span>
 
-            {/* Translucent Frosted Emerald Tilted Envelope */}
-            <div className="director-glass-envelope">
+            {/* Floating Tilted Ivory-Gold Envelope with Crimson BIC Wax Seal */}
+            <div className="director-glass-envelope river-floating-envelope">
+              <div className="river-env-shimmer" aria-hidden="true" />
               <div className="glass-env-flap" aria-hidden="true" />
               <div className="glass-env-seal">
                 <span>BIC</span>
               </div>
+            </div>
+
+            {/* Concentric Golden Water Ripple Rings Directly Beneath the Envelope */}
+            <div className="river-ripple-stage" aria-hidden="true">
+              <span className="river-ripple-glow" />
+              <span className="river-ripple-ring r1" />
+              <span className="river-ripple-ring r2" />
+              <span className="river-ripple-ring r3" />
             </div>
           </div>
         </div>
@@ -187,7 +184,7 @@ export default function LeaderLetterScene({ onBack, onNext }) {
         </div>
       )}
 
-      <div className="leader-stage-footer">
+      <div className={`leader-stage-footer ${!unsealed ? 'is-sealed-footer' : ''}`}>
         <button type="button" className="bic-btn-ghost-dark" onClick={onBack}>
           <ChevronLeft size={16} />
           <span>Trở lại phim</span>

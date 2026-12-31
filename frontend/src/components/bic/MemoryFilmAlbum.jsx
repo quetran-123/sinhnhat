@@ -248,7 +248,7 @@ function YearRewindCard() {
   useEffect(() => {
     let rafId = 0;
     const startMs = performance.now();
-    const rewindDuration = 1150; // 1.15s smooth rewind 2027 -> 2015 so 01.01.2015 holds cleanly within 2s!
+    const rewindDuration = 2200; // 2.2s smooth cinematic rewind 2027 -> 2015 so every year is clearly legible
 
     const tick = (now) => {
       const p = Math.min(1, (now - startMs) / rewindDuration);
@@ -474,7 +474,11 @@ export default function MemoryFilmAlbum({ onBack, onNext }) {
       return undefined;
     }
     const slideDuration =
-      activeSlide.type === 'intro-rewind' || activeSlide.type === 'act-card' ? 2000 : 1500;
+      activeSlide.type === 'intro-rewind'
+        ? 3800
+        : activeSlide.type === 'act-card'
+          ? 2000
+          : 1500;
     const timer = window.setTimeout(() => {
       if (safeSlideIdx >= collageSlides.length - 1) {
         triggerCinematicToDirector();
@@ -564,134 +568,134 @@ export default function MemoryFilmAlbum({ onBack, onNext }) {
 
         {/* Giant Editorial Magazine Collage Screen (3 Emotional Acts + 2-3 Photos per Slide) */}
         <div
-          className={`tc-hero-screen tc-collage-screen layout-${activeSlide.layout} ${isFlashback ? 'is-flashback' : ''}`}
+          className={`tc-hero-screen tc-collage-screen tc-screen-with-bar layout-${activeSlide.layout} ${isFlashback ? 'is-flashback' : ''}`}
           onMouseEnter={() => setHoverPaused(true)}
           onMouseLeave={() => setHoverPaused(false)}
           aria-label={`Kỷ niệm: ${activeSlide.actTitle || spotlightItem.title}`}
         >
-          {/* Outgoing Previous Slide Layer (stays smoothly visible underneath during 850ms transition — zero dark flash!) */}
-          {prevSlide && prevSlide.id !== activeSlide.id && (
-            <div key={`exit-${prevSlide.id}`} className="tc-slide-layer tc-slide-exit" aria-hidden="true">
-              {prevSlide.type === 'intro-rewind' ? (
-                <div className="tc-act-title-card tc-rewind-card">
-                  <div className="tc-rewind-year">01.01.2015</div>
-                  <h3 className="tc-rewind-quote">Mọi hành trình lớn đều bắt đầu từ một niềm tin.</h3>
-                </div>
-              ) : prevSlide.type === 'act-card' ? (
+          {/* Dedicated 100% Bright Unobstructed Photo / Act Media Stage */}
+          <div className="tc-screen-media">
+            {/* Outgoing Previous Slide Layer (stays smoothly visible underneath during transition — zero dark flash!) */}
+            {prevSlide && prevSlide.id !== activeSlide.id && (
+              <div key={`exit-${prevSlide.id}`} className="tc-slide-layer tc-slide-exit" aria-hidden="true">
+                {prevSlide.type === 'intro-rewind' ? (
+                  <div className="tc-act-title-card tc-rewind-card">
+                    <div className="tc-rewind-year">01.01.2015</div>
+                    <h3 className="tc-rewind-quote">Mọi hành trình lớn đều bắt đầu từ một niềm tin.</h3>
+                  </div>
+                ) : prevSlide.type === 'act-card' ? (
+                  <div className="tc-act-title-card">
+                    <div className="tc-act-badge">
+                      <span>✦</span>
+                      <span>{prevSlide.actNum}</span>
+                      <span>✦</span>
+                    </div>
+                    <h3 className="tc-act-heading">{prevSlide.actTitle}</h3>
+                    <p className="tc-act-sub">{prevSlide.actSub}</p>
+                  </div>
+                ) : (
+                  <div className={`tc-collage-grid layout-${prevSlide.layout}`}>
+                    {prevSlide.photos.map((photo, tileIdx) => (
+                      <div key={photo.id} className={`tc-collage-tile tile-${tileIdx}`}>
+                        <img src={photo.image} alt="" className="tc-collage-img" />
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Active Incoming Slide Layer with 5 Signature Cinema Transitions */}
+            <div
+              key={`enter-${activeSlide.id}`}
+              className={`tc-slide-layer tc-slide-enter tc-cine-fx-${safeSlideIdx % 5}`}
+            >
+              {activeSlide.type === 'intro-rewind' ? (
+                <YearRewindCard />
+              ) : activeSlide.type === 'act-card' ? (
                 <div className="tc-act-title-card">
+                  <div className="tc-act-card-glow" aria-hidden="true" />
                   <div className="tc-act-badge">
                     <span>✦</span>
-                    <span>{prevSlide.actNum}</span>
+                    <span>{activeSlide.actNum}</span>
                     <span>✦</span>
                   </div>
-                  <h3 className="tc-act-heading">{prevSlide.actTitle}</h3>
-                  <p className="tc-act-sub">{prevSlide.actSub}</p>
+                  <h3 className="tc-act-heading">{activeSlide.actTitle}</h3>
+                  <p className="tc-act-sub">{activeSlide.actSub}</p>
                 </div>
               ) : (
-                <div className={`tc-collage-grid layout-${prevSlide.layout}`}>
-                  {prevSlide.photos.map((photo, tileIdx) => (
-                    <div key={photo.id} className={`tc-collage-tile tile-${tileIdx}`}>
-                      <img src={photo.image} alt="" className="tc-collage-img" />
-                    </div>
+                <div className={`tc-collage-grid layout-${activeSlide.layout}`}>
+                  {activeSlide.photos.map((photo, tileIdx) => (
+                    <button
+                      key={photo.id}
+                      type="button"
+                      className={`tc-collage-tile tile-${tileIdx}`}
+                      onClick={() => setLightboxItem(photo)}
+                      aria-label={`Phóng to ảnh: ${photo.title}`}
+                    >
+                      <img
+                        src={photo.image}
+                        alt={photo.title}
+                        className={`tc-collage-img tc-kenburns-${tileIdx % 3}`}
+                      />
+                    </button>
                   ))}
                 </div>
               )}
             </div>
-          )}
 
-          {/* Active Incoming Slide Layer with 5 Signature Cinema Transitions */}
-          <div
-            key={`enter-${activeSlide.id}`}
-            className={`tc-slide-layer tc-slide-enter tc-cine-fx-${safeSlideIdx % 5}`}
-          >
-            {activeSlide.type === 'intro-rewind' ? (
-              <YearRewindCard />
-            ) : activeSlide.type === 'act-card' ? (
-              <div className="tc-act-title-card">
-                <div className="tc-act-card-glow" aria-hidden="true" />
-                <div className="tc-act-badge">
-                  <span>✦</span>
-                  <span>{activeSlide.actNum}</span>
-                  <span>✦</span>
-                </div>
-                <h3 className="tc-act-heading">{activeSlide.actTitle}</h3>
-                <p className="tc-act-sub">{activeSlide.actSub}</p>
-              </div>
-            ) : (
-              <div className={`tc-collage-grid layout-${activeSlide.layout}`}>
-                {activeSlide.photos.map((photo, tileIdx) => (
-                  <button
-                    key={photo.id}
-                    type="button"
-                    className={`tc-collage-tile tile-${tileIdx}`}
-                    onClick={() => setLightboxItem(photo)}
-                    aria-label={`Phóng to ảnh: ${photo.title}`}
-                  >
-                    <img
-                      src={photo.image}
-                      alt={photo.title}
-                      className={`tc-collage-img tc-kenburns-${tileIdx % 3}`}
-                    />
-                  </button>
-                ))}
-              </div>
+            {/* Luxury Gala Frame Ornaments: 4 Art-Deco Gold Corner Brackets */}
+            <span className="tc-frame-corner fc-tl" aria-hidden="true" />
+            <span className="tc-frame-corner fc-tr" aria-hidden="true" />
+            <span className="tc-frame-corner fc-bl" aria-hidden="true" />
+            <span className="tc-frame-corner fc-br" aria-hidden="true" />
+
+            {/* Subtle Golden Light-Leak Sweep on each slide change */}
+            {!isFlashback && (
+              <div key={`sweep-${activeSlide.id}`} className="tc-golden-sweep" aria-hidden="true" />
             )}
           </div>
 
-          {/* Luxury Gala Frame Ornaments: 4 Art-Deco Gold Corner Brackets */}
-          <span className="tc-frame-corner fc-tl" aria-hidden="true" />
-          <span className="tc-frame-corner fc-tr" aria-hidden="true" />
-          <span className="tc-frame-corner fc-bl" aria-hidden="true" />
-          <span className="tc-frame-corner fc-br" aria-hidden="true" />
+          {/* Dedicated Cinema Subtitle & Controls Bar Below Photos (Zero Photo Overlap!) */}
+          <div className="tc-cinema-caption-bar">
+            <div key={`ov-${activeSlide.id}`} className="tc-caption-bar-text tc-overlay-enter">
+              {activeSlide.type === 'collage' && (
+                <>
+                  <h3 className="tc-bar-title">{spotlightItem.title}</h3>
+                  <p className="tc-bar-caption">{spotlightItem.caption}</p>
+                </>
+              )}
+            </div>
 
-          {/* Subtle Golden Light-Leak Sweep on each slide change */}
-          {!isFlashback && (
-            <div key={`sweep-${activeSlide.id}`} className="tc-golden-sweep" aria-hidden="true" />
-          )}
-
-          {/* Soft Bottom Cinema Gradient Scrim + Editorial Title on Photo Collage Slides */}
-          {activeSlide.type === 'collage' && (
-            <>
-              <div className="tc-hero-scrim" aria-hidden="true" />
-              <div
-                key={`ov-${activeSlide.id}`}
-                className="tc-hero-overlay tc-overlay-enter"
+            <div className="tc-hero-controls tc-bar-controls" onClick={(e) => e.stopPropagation()}>
+              <button
+                type="button"
+                className="spotlight-step-btn"
+                onClick={() => stepSpotlight(-1)}
+                aria-label="Khung trước"
               >
-                <h3 className="tc-hero-title">{spotlightItem.title}</h3>
-                <p className="tc-hero-caption">{spotlightItem.caption}</p>
-              </div>
-            </>
-          )}
-
-          {/* Subtle Expand Icon + Slide Counter & Prev/Next inside bottom-right */}
-          <div className="tc-hero-controls" onClick={(e) => e.stopPropagation()}>
-            <button
-              type="button"
-              className="spotlight-step-btn"
-              onClick={() => stepSpotlight(-1)}
-              aria-label="Khung trước"
-            >
-              <ChevronLeft size={15} />
-            </button>
-            <span className="tc-hero-counter">
-              {safeSlideIdx + 1} / {collageSlides.length}
-            </span>
-            <button
-              type="button"
-              className="spotlight-step-btn"
-              onClick={() => stepSpotlight(1)}
-              aria-label="Khung tiếp theo"
-            >
-              <ChevronRight size={15} />
-            </button>
-            <button
-              type="button"
-              className="spotlight-step-btn"
-              onClick={() => setLightboxItem(spotlightItem)}
-              aria-label="Xem toàn màn hình"
-            >
-              <Expand size={13} />
-            </button>
+                <ChevronLeft size={15} />
+              </button>
+              <span className="tc-hero-counter">
+                {safeSlideIdx + 1} / {collageSlides.length}
+              </span>
+              <button
+                type="button"
+                className="spotlight-step-btn"
+                onClick={() => stepSpotlight(1)}
+                aria-label="Khung tiếp theo"
+              >
+                <ChevronRight size={15} />
+              </button>
+              <button
+                type="button"
+                className="spotlight-step-btn"
+                onClick={() => setLightboxItem(spotlightItem)}
+                aria-label="Xem toàn màn hình"
+              >
+                <Expand size={13} />
+              </button>
+            </div>
           </div>
 
           {/* Golden Cinema Progress Bar along the exact bottom edge */}

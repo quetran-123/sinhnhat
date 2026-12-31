@@ -6,6 +6,7 @@ import {
   Camera,
   ChevronLeft,
   ChevronRight,
+  Heart,
   HeartHandshake,
   Hourglass,
   Lock,
@@ -43,6 +44,11 @@ import logoMarkLight from '../../assets/bic-mark-light.png';
 import mascotStaffCake from '../../assets/bic-mascot-staff-cake.png';
 import mascotStaffParty from '../../assets/bic-mascot-staff-party.png';
 import mascotCakeCluster from '../../assets/bic-mascot-cake-cluster.png';
+import scene1SilkBg from '../../assets/bic-scene1-silk-bg.jpg';
+import scene2MekongBg from '../../assets/bic-scene2-mekong-bg.jpg';
+import scene4RiverBg from '../../assets/bic-scene4-river-bg.jpg';
+import scene5CosmosBg from '../../assets/bic-scene5-cosmos-bg.jpg';
+import scene6FinaleBg from '../../assets/bic-scene6-finale-bg.jpg';
 
 const BIC_OPENING_AUDIO_SRC = '/BIC-Cuu-Long-Nhac-Mo-Dau.mp3';
 const BIC_FINALE_AUDIO_SRC = '/bic-birthday.mp3';
@@ -95,6 +101,7 @@ const MISSION_PILLARS = [
   {
     id: 'protect',
     title: 'BẢO VỆ VỮNG BỀN',
+    displayTitle: 'Bảo vệ vững bền',
     short: 'Bảo Vệ',
     position: 'top',
     icon: ShieldCheck,
@@ -105,6 +112,7 @@ const MISSION_PILLARS = [
   {
     id: 'pioneer',
     title: 'TIÊN PHONG ĐỔI MỚI',
+    displayTitle: 'Tiên phong đổi mới',
     short: 'Tiên Phong',
     position: 'right',
     icon: TrendingUp,
@@ -115,9 +123,10 @@ const MISSION_PILLARS = [
   {
     id: 'dedication',
     title: 'TẬN TÂM CHUYÊN NGHIỆP',
+    displayTitle: 'Tận tâm chuyên nghiệp',
     short: 'Tận Tâm',
     position: 'bottom',
-    icon: Award,
+    icon: Heart,
     tagline: 'Đặt quyền lợi và sự hài lòng của khách hàng làm trọng tâm',
     detail:
       'Làm hết trách nhiệm với tinh thần chủ động cao nhất, không đùn đẩy và không để đồng nghiệp phải chờ đợi. Mỗi đầu việc dù lớn hay nhỏ đều được hoàn thành chỉn chu bằng sự chuyên nghiệp và trọn vẹn tâm huyết.',
@@ -125,6 +134,7 @@ const MISSION_PILLARS = [
   {
     id: 'companion',
     title: 'ĐỒNG HÀNH GẮN KẾT',
+    displayTitle: 'Đồng hành gắn kết',
     short: 'Đồng Hành',
     position: 'left',
     icon: HeartHandshake,
@@ -203,12 +213,16 @@ export default function BicPage({ wishesOnly = false }) {
   const activeAudioSrc = scene >= 4 ? BIC_FINALE_AUDIO_SRC : BIC_OPENING_AUDIO_SRC;
   const loadedAudioSrcRef = useRef(activeAudioSrc);
   const [activePillarIdx, setActivePillarIdx] = useState(0);
+  const [pillarPaused, setPillarPaused] = useState(false);
+  const [pillarsCompleted, setPillarsCompleted] = useState(false);
   const [goldWaveActive, setGoldWaveActive] = useState(false);
 
-  // Countdown (displayed on Scene 0 + triggers Midnight Surprise when reaching 0!)
+  // Countdown (displayed on Scene 0 + triggers 01/01 Birthday Celebration for everyone all day!)
   const [countdown, setCountdown] = useState(getCountdownParts);
+  const [demoBirthdayDay, setDemoBirthdayDay] = useState(false);
   const [midnightSurpriseOpen, setMidnightSurpriseOpen] = useState(false);
   const midnightTriggeredRef = useRef(false);
+  const isBirthdayDay = countdown.finished || (import.meta.env.DEV && demoBirthdayDay);
 
   // Scene 4: 41-Piece Mosaic "12" + Modals
   const [wishes, setWishes] = useState([]);
@@ -295,6 +309,27 @@ export default function BicPage({ wishesOnly = false }) {
     return set;
   }, [wishes]);
 
+  // Scene 2 (4 Core Values): Auto-cycle once through all 4 (3.5s each), then stop & reveal "Chúng ta cùng nhau nhìn lại ->"!
+  useEffect(() => {
+    if (scene !== 1 || pillarPaused || pillarsCompleted) return undefined;
+    const timer = window.setTimeout(() => {
+      if (activePillarIdx < MISSION_PILLARS.length - 1) {
+        setActivePillarIdx((prev) => prev + 1);
+      } else {
+        setPillarsCompleted(true);
+      }
+    }, 3500);
+    return () => window.clearTimeout(timer);
+  }, [scene, pillarPaused, pillarsCompleted, activePillarIdx]);
+
+  useEffect(() => {
+    if (scene === 1) {
+      setActivePillarIdx(0);
+      setPillarPaused(false);
+      setPillarsCompleted(false);
+    }
+  }, [scene]);
+
   const findRandomEmptyPiece = () => {
     const empty = [];
     for (let i = 1; i <= TOTAL_PIECES; i++) {
@@ -306,16 +341,14 @@ export default function BicPage({ wishesOnly = false }) {
 
   const findNextEmptyPiece = () => findRandomEmptyPiece();
 
+  const triggerBirthdayCelebration = () => {};
+
   useEffect(() => {
     const checkTick = () => {
       const next = getCountdownParts();
       setCountdown(next);
       if (next.finished && !midnightTriggeredRef.current) {
         midnightTriggeredRef.current = true;
-        setMidnightSurpriseOpen(true);
-        fireGrandVolley();
-        setTimeout(() => fireGrandVolley(), 650);
-        setTimeout(() => fireGrandVolley(), 1300);
       }
     };
     checkTick();
@@ -707,18 +740,14 @@ export default function BicPage({ wishesOnly = false }) {
         onPause={() => setMusicOn(false)}
       />
 
-      {/* Shared Reference Background: Silk Light Waves; Fireworks ONLY after all 41 pieces are lit (or Scene 6 Finale) */}
-      <SilkWavesBg />
+      {/* Shared Reference Background: Silk Light Waves (Scene 3); Fireworks ONLY on 41/41 Completion or Scene 6 Finale */}
+      {scene === 2 && <SilkWavesBg />}
       {(goldWaveActive || isAllCompleted || scene === 5) && <GalaCanvas />}
 
-      {/* Scene 1 (Khai Lễ) Dedicated Full-Viewport Gala Stage Effects */}
+      {/* Scene 1 (Khai Lễ) Dedicated Ethereal Organza Silk & Water Backdrop + Gentle Embers */}
       {scene === 0 && (
-        <div className="opening-gala-fx" aria-hidden="true">
-          <div className="opening-spotlight sp-left" />
-          <div className="opening-spotlight sp-right" />
-          <div className="opening-sunburst" />
-          <div className="opening-celestial-ring" />
-          <div className="opening-horizon-glow" />
+        <div className="opening-gala-fx opening-silk-fx" aria-hidden="true">
+          <img src={scene1SilkBg} alt="" className="scene1-silk-bg-img" />
 
           {/* Rising Champagne-Gold & Mint-Teal Bokeh Embers */}
           <div className="opening-embers">
@@ -742,8 +771,8 @@ export default function BicPage({ wishesOnly = false }) {
       {/* Cinematic Golden Portal Transition Overlay */}
       {portalFlash && <div className="bic-portal-flash" aria-hidden="true" />}
 
-      {/* Scene 5 (Mảnh Ghép Số 12) Floating 2027 Hope Clouds — 41 Non-Overlapping Honeycomb Slots (Desktop) / 2 Rotating (Mobile) */}
-      {scene === 4 && visibleClouds.length > 0 && (
+      {/* Scene 5 (Mảnh Ghép Số 12) Floating 2027 Hope Clouds (Hidden during pure golden "12" climax) */}
+      {scene === 4 && !goldWaveActive && visibleClouds.length > 0 && (
         <div className="wish-clouds-sky" aria-hidden="true">
           {visibleClouds.map((cloud, idx) => {
             // Interleaved 41-slot staggered honeycomb layout: 20 Left (2 cols x 10 rows) + 20 Right (2 cols x 10 rows) + 1 Top Crown
@@ -793,6 +822,45 @@ export default function BicPage({ wishesOnly = false }) {
             );
           })}
         </div>
+      )}
+
+      {/* Dedicated Scene 2 Full-Viewport Mekong Cửu Long Night Panorama Backdrop */}
+      {scene === 1 && (
+        <div className="scene2-mekong-bg" aria-hidden="true">
+          <img src={scene2MekongBg} alt="" className="scene2-mekong-bg-img" />
+        </div>
+      )}
+
+      {/* Dedicated Scene 4 Full-Viewport Mekong River Night Backdrop */}
+      {scene === 3 && (
+        <div className="scene4-river-bg" aria-hidden="true">
+          <img src={scene4RiverBg} alt="" className="scene4-river-bg-img" />
+          <div className="scene4-river-vignette" />
+        </div>
+      )}
+
+      {/* Dedicated Scene 5 Full-Viewport Luminous Emerald Constellation Backdrop */}
+      {scene === 4 && (
+        <div className="scene5-cosmos-bg" aria-hidden="true">
+          <img src={scene5CosmosBg} alt="" className="scene5-cosmos-bg-img" />
+        </div>
+      )}
+
+      {/* Dedicated Scene 6 Full-Viewport Seamless 3D Gold "12" Finale Backdrop */}
+      {scene === 5 && (
+        <>
+          <div className="scene6-finale-bg" aria-hidden="true">
+            <img src={scene6FinaleBg} alt="" className="scene6-finale-bg-img" />
+          </div>
+          <button
+            type="button"
+            className="bic-btn-ghost-dark finale-back-pill finale-corner-back"
+            onClick={() => triggerPortalTransition(4)}
+          >
+            <ChevronLeft size={16} />
+            <span>Xem lại các mảnh ghép</span>
+          </button>
+        </>
       )}
 
       {/* Persistent Top-Left White BIC Cửu Long Brand Lockup (Scenes 2 -> Final) */}
@@ -857,20 +925,32 @@ export default function BicPage({ wishesOnly = false }) {
         {/* ================= SCENE 0: KHAI LỄ — CÓ MỘT MÓN QUÀ... ================= */}
         {scene === 0 && (
           <section className="bic-scene bic-scene-opening bic-opening-gift" key="scene-0">
-            {/* Original Grand Spinning 4-Petal Orbiting BIC Medallion */}
-            <div className="bic-ceremony-medallion bic-medallion-grand">
-              <span className="gala-3d-ring ring-a" aria-hidden="true" />
-              <span className="gala-3d-ring ring-b" aria-hidden="true" />
-              <span className="medallion-pulse pulse-1" aria-hidden="true" />
-              <span className="medallion-pulse pulse-2" aria-hidden="true" />
-              <div className="bic-petal-orbit" aria-hidden="true">
-                <span className="orbit-petal p-teal-1" />
-                <span className="orbit-petal p-gold-1" />
-                <span className="orbit-petal p-teal-2" />
-                <span className="orbit-petal p-gold-2" />
+            {/* Luminous 3D Champagne-Pearl BIC Medallion with Living Celestial Gold Orbits */}
+            <div className="bic-pearl-medallion">
+              <span className="pearl-medallion-halo" aria-hidden="true" />
+              <span className="pearl-ripple-wave w1" aria-hidden="true" />
+              <span className="pearl-ripple-wave w2" aria-hidden="true" />
+              <span className="pearl-filigree-ring" aria-hidden="true" />
+
+              {/* Dual Intersecting Translucent Gold Orbits with Orbiting Light Comets */}
+              <div className="pearl-orbit-track track-a" aria-hidden="true">
+                <span className="pearl-comet comet-gold" />
               </div>
-              <div className="bic-logo-circle bic-logo-circle-grand">
-                <img src={logoVertical} alt="Logo BIC Cửu Long" className="bic-center-logo" />
+              <div className="pearl-orbit-track track-b" aria-hidden="true">
+                <span className="pearl-comet comet-teal" />
+              </div>
+
+              {/* Twinkling Golden Diamond Stars Around Medallion */}
+              <span className="pearl-star ps-1" aria-hidden="true">✦</span>
+              <span className="pearl-star ps-2" aria-hidden="true">✦</span>
+              <span className="pearl-star ps-3" aria-hidden="true">✧</span>
+              <span className="pearl-star ps-4" aria-hidden="true">✧</span>
+
+              <div className="bic-pearl-circle bic-emerald-crest">
+                <span className="pearl-sheen-sweep" aria-hidden="true" />
+                <img src={logoMarkLight} alt="Logo BIC Cửu Long" className="bic-emerald-mark" />
+                <span className="bic-crest-org">TỔNG CÔNG TY BẢO HIỂM BIDV</span>
+                <span className="bic-crest-branch">Công ty Bảo hiểm BIDV Cửu Long</span>
               </div>
             </div>
 
@@ -916,7 +996,7 @@ export default function BicPage({ wishesOnly = false }) {
             </div>
 
             {/* Minimalist Open Vertical-Bar Countdown to 01.01.2027 (Hidden once 01/01 arrives!) */}
-            {!countdown.finished && (
+            {!isBirthdayDay && (
               <div
                 className="gift-countdown-row"
                 aria-label="Đếm ngược sinh nhật 12 năm BIC Cửu Long"
@@ -948,21 +1028,53 @@ export default function BicPage({ wishesOnly = false }) {
               <span className="gift-cta-star" aria-hidden="true">✧</span>
               <span>Chạm nhẹ thôi, bất ngờ đang đến</span>
             </button>
+
+            {/* Local-Only Demo Toggle for 01/01 Midnight Celebration (Never rendered on live Vercel app!) */}
+            {import.meta.env.DEV && (
+              <button
+                type="button"
+                className="bic-demo-midnight-btn"
+                onClick={() => {
+                  if (!demoBirthdayDay) {
+                    setDemoBirthdayDay(true);
+                    triggerBirthdayCelebration();
+                  } else {
+                    setDemoBirthdayDay(false);
+                    setMidnightSurpriseOpen(false);
+                  }
+                }}
+              >
+                <Sparkles size={14} />
+                <span>{demoBirthdayDay ? 'Tắt Demo 01/01' : 'Demo Cảnh 1 (01/01 Hết giờ)'}</span>
+              </button>
+            )}
           </section>
         )}
 
-        {/* ================= SCENE 1: 4 CÁNH HOA SỨ MỆNH ================= */}
+        {/* ================= SCENE 1: 4 CÁNH HOA SỨ MỆNH (MEKONG CỬU LONG GALA + 5S AUTO-CYCLE) ================= */}
         {scene === 1 && (
-          <section className="bic-scene bic-scene-mission" key="scene-1">
-            <div className="bic-scene-header">
-              <h2>Chặng Đường Vững Bước — Dấu Ấn Tự Hào</h2>
+          <section className="bic-scene bic-scene-mission mission-mekong-scene" key="scene-1">
+            <div className="bic-scene-header mission-mekong-header">
+              <h2>
+                Chặng Đường Vững Bước —{' '}
+                <span className="mission-title-gold">Dấu Ấn Tự Hào</span>
+              </h2>
             </div>
 
-            <div className="bic-mission-grid">
-              <div className="bic-emblem-interactive">
-                <div className="bic-emblem-core">
-                  <span className="core-num">12</span>
-                  <span className="core-sub">NĂM</span>
+            <div
+              className="bic-mission-grid mission-mekong-grid"
+              onMouseEnter={() => setPillarPaused(true)}
+              onMouseLeave={() => setPillarPaused(false)}
+            >
+              {/* Left: Luminous Circular Golden-Emerald Medallion with Sculpted 3D "12 NĂM" + 4 Round Orbs */}
+              <div className="mission-mekong-emblem">
+                <div className="mekong-orbit-glow" aria-hidden="true" />
+                <div className="mekong-orbit-ring" aria-hidden="true" />
+                <div className="mekong-orbit-ring-inner" aria-hidden="true" />
+
+                <div className="mekong-center-12" aria-label="12 năm">
+                  <span className="mekong-num-12">12</span>
+                  <span className="mekong-num-sub">NĂM</span>
                 </div>
 
                 {MISSION_PILLARS.map((pillar, idx) => {
@@ -972,41 +1084,72 @@ export default function BicPage({ wishesOnly = false }) {
                     <button
                       key={pillar.id}
                       type="button"
-                      className={`bic-petal-node pos-${pillar.position} ${isActive ? 'active' : ''}`}
+                      className={`mekong-orb-node pos-${pillar.position} ${isActive ? 'active' : ''}`}
                       onClick={() => setActivePillarIdx(idx)}
                     >
-                      <Icon size={20} />
-                      <span>{pillar.short}</span>
+                      <span className="mekong-orb-circle">
+                        <Icon size={26} strokeWidth={1.85} />
+                      </span>
+                      <span className="mekong-orb-label">{pillar.short}</span>
                     </button>
                   );
                 })}
               </div>
 
-              <div className="bic-mission-card bic-vip-frame" key={activePillar.id}>
-                <span className="vip-corner vc-tl" aria-hidden="true" />
-                <span className="vip-corner vc-tr" aria-hidden="true" />
-                <span className="vip-corner vc-bl" aria-hidden="true" />
-                <span className="vip-corner vc-br" aria-hidden="true" />
-                <div className="bic-mission-badge">
-                  <ActivePillarIcon size={18} />
-                  <span>{activePillar.title}</span>
-                </div>
-                <p className="bic-mission-desc">{activePillar.detail}</p>
+              {/* Right: Sleek Rounded Gold-Bordered Frosted Emerald Card */}
+              <div className="mission-mekong-card" key={activePillar.id}>
+                <svg
+                  className="mekong-card-ribbon"
+                  viewBox="0 0 280 90"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                >
+                  <defs>
+                    <linearGradient id="mekongCardRibbonGold" x1="0%" y1="100%" x2="100%" y2="0%">
+                      <stop offset="0%" stopColor="#f5c86b" stopOpacity="0" />
+                      <stop offset="55%" stopColor="#ffe599" stopOpacity="0.65" />
+                      <stop offset="100%" stopColor="#fff3c4" stopOpacity="0.92" />
+                    </linearGradient>
+                  </defs>
+                  <path
+                    d="M 10 86 C 110 84, 210 68, 278 6"
+                    fill="none"
+                    stroke="url(#mekongCardRibbonGold)"
+                    strokeWidth="2.2"
+                  />
+                </svg>
 
-                <div className="bic-inline-nav">
-                  <button
-                    type="button"
-                    className="bic-btn-ghost-dark"
-                    onClick={() => goToScene(0)}
-                  >
-                    <ChevronLeft size={16} />
-                    <span>Quay lại</span>
-                  </button>
-                  <button type="button" className="bic-btn-gold" onClick={() => goToScene(2)}>
-                    <span>Chúng ta cùng nhau nhìn lại</span>
-                    <span aria-hidden="true">→</span>
-                  </button>
+                <div className="mekong-card-head">
+                  <span className="mekong-card-icon" aria-hidden="true">
+                    <ActivePillarIcon size={34} strokeWidth={1.85} />
+                  </span>
+                  <h3 className="mekong-card-title">{activePillar.displayTitle}</h3>
                 </div>
+
+                <p className="mekong-card-desc">{activePillar.detail}</p>
+
+                {pillarsCompleted && (
+                  <div className="mekong-card-actions">
+                    <button
+                      type="button"
+                      className="mekong-next-pill mission-next-reveal"
+                      onClick={() => goToScene(2)}
+                    >
+                      <span>Chúng ta cùng nhau nhìn lại</span>
+                      <span aria-hidden="true">→</span>
+                    </button>
+                  </div>
+                )}
+
+                {/* Silky 5-Second Golden Auto-Advance Progress Line (Hidden once all 4 are finished) */}
+                {!pillarsCompleted && (
+                  <div className="mission-auto-track" aria-hidden="true">
+                    <div
+                      key={`prog-${activePillarIdx}-${pillarPaused ? 'p' : 'r'}`}
+                      className={`mission-auto-fill ${pillarPaused ? 'is-paused' : ''}`}
+                    />
+                  </div>
+                )}
               </div>
             </div>
           </section>
@@ -1024,8 +1167,13 @@ export default function BicPage({ wishesOnly = false }) {
 
         {/* ================= SCENE 4 (CẢNH 5): MẢNH GHÉP SỐ 12 + CHỮ CHẠY + PHONG BÌ ================= */}
         {scene === 4 && (
-          <section className="bic-scene bic-scene-mosaic" key="scene-4">
-            <h2 className="mosaic-top-heading">Kỷ niệm thành lập BIC Cửu Long</h2>
+          <section
+            className={`bic-scene bic-scene-mosaic ${goldWaveActive ? 'is-pure-12-climax' : ''}`}
+            key="scene-4"
+          >
+            {!goldWaveActive && (
+              <h2 className="mosaic-top-heading">Kỷ niệm thành lập BIC Cửu Long</h2>
+            )}
 
             <MosaicTwelve
               wishByPiece={wishByPiece}
@@ -1034,79 +1182,69 @@ export default function BicPage({ wishesOnly = false }) {
               goldWaveActive={goldWaveActive}
             />
 
-            {(isAllCompleted || goldWaveActive) && (
+            {!goldWaveActive && isAllCompleted && (
               <div className="mosaic-grand-complete-banner" role="status">
                 🎆 Toàn thể đại gia đình BIC Cửu Long đã thắp sáng trọn vẹn số 12 rực rỡ! 🎆
               </div>
             )}
 
-            <div className="mosaic-dates">
-              <span>01.01.2015</span>
-              <span className="mosaic-star">✦</span>
-              <span>01.01.2027</span>
-            </div>
+            {!goldWaveActive && (
+              <>
+                <div className="mosaic-dates">
+                  <span>01.01.2015</span>
+                  <span className="mosaic-star">✦</span>
+                  <span>01.01.2027</span>
+                </div>
 
-            <div className="mosaic-slogan">
-              <span className="gold-italic">12 năm</span> – Cùng nhau viết nên hành trình
-            </div>
+                <div className="mosaic-slogan">
+                  <span className="gold-italic">12 năm</span> – Cùng nhau viết nên hành trình
+                </div>
 
-            {/* Smooth Scrolling Marquee Ribbon with Slogan */}
-            <div className="mosaic-marquee-wrap" aria-label="Thông điệp kỷ niệm 12 năm BIC Cửu Long">
-              <div className="mosaic-marquee-track">
-                <span>{marqueeText}</span>
-                <span>{marqueeText}</span>
-              </div>
-            </div>
+                {/* Smooth Scrolling Marquee Ribbon with Slogan */}
+                <div className="mosaic-marquee-wrap" aria-label="Thông điệp kỷ niệm 12 năm BIC Cửu Long">
+                  <div className="mosaic-marquee-track">
+                    <span>{marqueeText}</span>
+                    <span>{marqueeText}</span>
+                  </div>
+                </div>
 
-            <div className="mosaic-bottom-actions">
-              {!wishesOnly && (
-                <button type="button" className="bic-btn-ghost-dark" onClick={() => goToScene(3)}>
-                  <ChevronLeft size={16} />
-                  <span>Lời nhắn Ban Giám đốc</span>
-                </button>
-              )}
+                <div className="mosaic-bottom-actions">
+                  <button
+                    type="button"
+                    className="btn-surprise-pill"
+                    onClick={() => {
+                      setActivePieceIndex(findNextEmptyPiece());
+                      setEnvelopesOpen(true);
+                    }}
+                  >
+                    <span>Có những lời dành cho bạn 💗</span>
+                  </button>
 
-              <button
-                type="button"
-                className="btn-surprise-pill"
-                onClick={() => {
-                  setActivePieceIndex(findNextEmptyPiece());
-                  setEnvelopesOpen(true);
-                }}
-              >
-                <span>Có những lời dành cho bạn 💗</span>
-              </button>
+                  {isAllCompleted && (
+                    <button
+                      type="button"
+                      className="bic-demo-finale-btn"
+                      onClick={() => triggerPortalTransition(5)}
+                    >
+                      <Sparkles size={14} />
+                      <span>Lời chúc 12 năm</span>
+                    </button>
+                  )}
 
-              {!wishesOnly && (
-                <button type="button" className="bic-btn-ghost-dark" onClick={() => goToScene(0)}>
-                  <RotateCcw size={15} />
-                  <span>Khai Lễ</span>
-                </button>
-              )}
-
-              {isAllCompleted && !goldWaveActive && (
-                <button
-                  type="button"
-                  className="bic-demo-finale-btn"
-                  onClick={() => triggerPortalTransition(5)}
-                >
-                  <Sparkles size={14} />
-                  <span>Lời chúc 12 năm</span>
-                </button>
-              )}
-
-              {/* Local-only Demo Preview button so mẹ can test the 41/41 Golden Wave -> Scene 6 Finale anytime! */}
-              {import.meta.env.DEV && !isAllCompleted && !goldWaveActive && (
-                <button
-                  type="button"
-                  className="bic-demo-finale-btn"
-                  onClick={triggerGoldenCompletionToFinale}
-                >
-                  <Sparkles size={14} />
-                  <span>Demo Cảnh 5 → 6</span>
-                </button>
-              )}
-            </div>
+                  {/* Local-only Demo Preview button so mẹ can test the 41/41 Golden Wave -> Scene 6 Finale anytime! */}
+                  {import.meta.env.DEV && !isAllCompleted && (
+                    <button
+                      type="button"
+                      className="bic-demo-finale-btn"
+                      onClick={triggerGoldenCompletionToFinale}
+                    >
+                      <Sparkles size={14} />
+                      <span>Demo Cảnh 5 → 6</span>
+                    </button>
+                  )}
+                </div>
+              </>
+            )}
 
             {/* Modal 0: Fresh Random Inspiring Message Each Open + Staff Picker Dropdown */}
             {pieceMessageModal && (
