@@ -11786,7 +11786,8 @@
   object-fit: cover;
   object-position: center bottom;
   display: block;
-  animation: scene2BgFadeIn 0.8s ease-out both;
+  will-change: transform;
+  animation: scene2BgFadeIn 0.8s ease-out both, bgLivingSilk 16s ease-in-out infinite;
 }
 
 /* Luminous 3D Champagne-Pearl BIC Medallion with Living Celestial Gold Orbits */
@@ -12126,6 +12127,8 @@
   object-fit: cover;
   object-position: center bottom;
   display: block;
+  will-change: transform;
+  animation: bgLivingDrift 18s ease-in-out infinite;
 }
 
 @keyframes scene2BgFadeIn {
@@ -12594,7 +12597,31 @@
   object-position: center center;
   display: block;
   filter: blur(1.8px) brightness(0.82);
-  transform: scale(1.03);
+  will-change: transform;
+  animation: bgLivingCosmos 22s ease-in-out infinite;
+}
+
+.scene-ambient-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  display: block;
+}
+
+@keyframes bgLivingSilk {
+  0%, 100% { transform: scale(1.03) translate3d(0px, 0px, 0); }
+  50% { transform: scale(1.07) translate3d(0px, -6px, 0); }
+}
+
+@keyframes bgLivingDrift {
+  0%, 100% { transform: scale(1.02) translate3d(0px, 0px, 0); }
+  50% { transform: scale(1.06) translate3d(-10px, -5px, 0); }
+}
+
+@keyframes bgLivingCosmos {
+  0%, 100% { transform: scale(1.04) translate3d(0px, 0px, 0) rotate(0deg); }
+  50% { transform: scale(1.09) translate3d(8px, -6px, 0) rotate(0.6deg); }
 }
 
 .scene4-river-bg-img {
@@ -12603,6 +12630,8 @@
   object-fit: cover;
   object-position: center bottom;
   display: block;
+  will-change: transform;
+  animation: bgLivingDrift 20s ease-in-out infinite reverse;
 }
 
 /* Softly Dim & Muted Left/Right River Sides so Center + Envelope Pop */
@@ -12796,11 +12825,28 @@
 }
 
 .river-floating-envelope .glass-env-seal {
+  background: radial-gradient(circle at 34% 28%, #009e8e 0%, #006b68 56%, #004443 100%) !important;
   box-shadow:
-    0 8px 20px rgba(96, 12, 18, 0.58),
+    0 8px 20px rgba(0, 48, 46, 0.56),
     0 0 18px rgba(255, 214, 118, 0.55),
-    0 0 0 3px rgba(245, 202, 104, 0.72),
-    inset 0 2px 5px rgba(255, 220, 180, 0.42) !important;
+    0 0 0 3px rgba(245, 202, 104, 0.78),
+    inset 0 2px 5px rgba(176, 255, 244, 0.32) !important;
+}
+
+.env-seal-bic-logo {
+  width: 78%;
+  height: auto;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.45));
+}
+
+/* Justify text cleanly inside all letters (Director letter, 3 surprise envelopes, piece messages) */
+.opened-letter-body .piece-msg-text,
+.piece-msg-box .piece-msg-text,
+.royal-letter-paper .leader-letter-para {
+  text-align: justify !important;
+  text-justify: inter-word;
 }
 
 .river-envelope-stage:hover .river-floating-envelope {

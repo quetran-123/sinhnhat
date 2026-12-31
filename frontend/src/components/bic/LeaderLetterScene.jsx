@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ChevronLeft, Heart, RotateCcw, Sparkles } from 'lucide-react';
+import logoMarkLight from '../../assets/bic-mark-light.png';
 
 /**
  * Nội dung "Lời nhắn từ Ban Giám đốc" — Mẹ có thể sửa lời chúc hoặc thêm ảnh tại đây:
@@ -110,7 +111,7 @@ export default function LeaderLetterScene({ onBack, onNext }) {
               <div className="river-env-shimmer" aria-hidden="true" />
               <div className="glass-env-flap" aria-hidden="true" />
               <div className="glass-env-seal">
-                <span>BIC</span>
+                <img src={logoMarkLight} alt="BIC" className="env-seal-bic-logo" />
               </div>
             </div>
 
@@ -170,11 +171,6 @@ export default function LeaderLetterScene({ onBack, onNext }) {
             </div>
 
             <div className="leader-letter-signoff royal-signoff">
-              <div className="royal-wax-stamp" aria-hidden="true">
-                <span className="wax-ring" />
-                <span className="wax-brand">BIC</span>
-                <span className="wax-year">12 NĂM</span>
-              </div>
               <div className="royal-signoff-text">
                 <span className="leader-closing">{LEADER_LETTER.closing}</span>
                 <strong className="leader-signature-name">{LEADER_LETTER.signatureName}</strong>

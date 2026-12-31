@@ -34,6 +34,7 @@ import { pickRandomPieceMessage } from '../../utils/bicPieceMessages';
 import { STAFF_BY_DEPARTMENT, STAFF_BY_NAME } from '../../utils/bicStaffData';
 import GalaCanvas from './GalaCanvas';
 import SilkWavesBg from './SilkWavesBg';
+import SceneAmbientCanvas from './SceneAmbientCanvas';
 import MosaicTwelve from './MosaicTwelve';
 import MemoryFilmAlbum from './MemoryFilmAlbum';
 import LeaderLetterScene from './LeaderLetterScene';
@@ -861,6 +862,11 @@ export default function BicPage({ wishesOnly = false }) {
             <span>Xem lại các mảnh ghép</span>
           </button>
         </>
+      )}
+
+      {/* Living 60fps Ambient Cinemagraph Effects for Scenes 1, 2, 4, and 5 */}
+      {(scene === 0 || scene === 1 || scene === 3 || scene === 4) && (
+        <SceneAmbientCanvas scene={scene} />
       )}
 
       {/* Persistent Top-Left White BIC Cửu Long Brand Lockup (Scenes 2 -> Final) */}
