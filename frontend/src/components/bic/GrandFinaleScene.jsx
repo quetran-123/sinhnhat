@@ -73,18 +73,21 @@ export default function GrandFinaleScene({ onBackToMosaic }) {
           </h2>
 
           <p className="finale-editorial-para">
-            Mười hai năm – một hành trình được viết nên bằng niềm tin, sự tận tâm và những trái tim
-            cùng chung nhịp đập. Thật trân quý khi chúng ta được gặp nhau, cùng nhau trưởng thành và
-            trở thành một phần thanh xuân của nhau.
+            12 năm, một hành trình có những nỗ lực, khó khăn, thành công và biết bao kỷ niệm đáng
+            nhớ. Thật trân quý khi chúng ta được gặp nhau, cùng nhau làm việc, cùng nhau trưởng
+            thành và trở thành một phần thanh xuân của nhau.
           </p>
 
           <p className="finale-editorial-para">
-            Chúc <strong className="finale-brand-gold">BIC Cửu Long</strong> tuổi mới vững vàng bản
-            lĩnh, bứt phá giới hạn, tiên phong đổi mới và chinh phục những đỉnh cao mới.
+            Bước sang tuổi mới, mong rằng chúng ta sẽ hiểu nhau hơn, sẻ chia nhiều hơn, làm việc
+            trách nhiệm hơn và cùng xây dựng một{' '}
+            <strong className="finale-brand-gold">BIC Cửu Long</strong> ngày càng phát triển, để mỗi
+            người đều cảm thấy vui vẻ, hạnh phúc và tự hào khi là một phần của tập thể này.
           </p>
 
           <blockquote className="finale-editorial-quote">
-            “Cảm ơn vì giữa muôn vàn hành trình, chúng ta đã chọn đồng hành cùng nhau.”
+            “Cảm ơn những năm tháng đã qua, trân trọng những người đang đồng hành và cùng nhau viết
+            tiếp những tháng năm đẹp phía trước”
           </blockquote>
         </div>
       </div>
