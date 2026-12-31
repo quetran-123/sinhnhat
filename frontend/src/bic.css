@@ -11553,7 +11553,7 @@
   width: 0%;
   background: linear-gradient(90deg, #7ef9ec 0%, #f5c86b 65%, #fff3c4 100%);
   box-shadow: 0 0 12px rgba(245, 200, 107, 0.85);
-  animation: missionAutoProgress 5s linear forwards;
+  animation: missionAutoProgress 6s linear forwards;
 }
 
 .mission-auto-fill.is-paused {

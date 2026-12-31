@@ -309,7 +309,7 @@ export default function BicPage({ wishesOnly = false }) {
     return set;
   }, [wishes]);
 
-  // Scene 2 (4 Core Values): Auto-cycle once through all 4 (5s each), then stop & reveal "Chúng ta cùng nhau nhìn lại ->"!
+  // Scene 2 (4 Core Values): Auto-cycle once through all 4 (6s each), then stop & reveal "Chúng ta cùng nhau nhìn lại ->"!
   useEffect(() => {
     if (scene !== 1 || pillarPaused || pillarsCompleted) return undefined;
     const timer = window.setTimeout(() => {
@@ -318,7 +318,7 @@ export default function BicPage({ wishesOnly = false }) {
       } else {
         setPillarsCompleted(true);
       }
-    }, 5000);
+    }, 6000);
     return () => window.clearTimeout(timer);
   }, [scene, pillarPaused, pillarsCompleted, activePillarIdx]);
 

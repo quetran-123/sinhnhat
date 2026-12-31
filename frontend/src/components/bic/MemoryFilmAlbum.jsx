@@ -477,7 +477,7 @@ export default function MemoryFilmAlbum({ onBack, onNext }) {
       activeSlide.type === 'intro-rewind'
         ? 3800
         : activeSlide.type === 'act-card'
-          ? 2000
+          ? 3000
           : 1500;
     const timer = window.setTimeout(() => {
       if (safeSlideIdx >= collageSlides.length - 1) {
