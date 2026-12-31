@@ -344,7 +344,24 @@ function buildCollageSlides(items) {
           trioFlip += 1;
         }
 
-        const slice = arr.slice(i, i + take);
+        let slice = arr.slice(i, i + take);
+
+        // Smart orientation-aware collage: portrait photos NEVER get squished into short horizontal slots!
+        if (slice.length === 3) {
+          const portraitCount = slice.filter((p) => p.isPortrait).length;
+          if (portraitCount >= 2 || slice[0].chapterId === 'ch5') {
+            layout = 'trio-cols';
+          } else if (portraitCount === 1) {
+            const pIdx = slice.findIndex((p) => p.isPortrait);
+            if (pIdx > 0) {
+              const reordered = [...slice];
+              const [pItem] = reordered.splice(pIdx, 1);
+              reordered.unshift(pItem);
+              slice = reordered;
+            }
+          }
+        }
+
         slides.push({
           id: `slide-${slides.length + 1}-${slice[0].id}`,
           type: 'collage',
@@ -596,7 +613,10 @@ export default function MemoryFilmAlbum({ onBack, onNext }) {
                 ) : (
                   <div className={`tc-collage-grid layout-${prevSlide.layout}`}>
                     {prevSlide.photos.map((photo, tileIdx) => (
-                      <div key={photo.id} className={`tc-collage-tile tile-${tileIdx}`}>
+                      <div
+                        key={photo.id}
+                        className={`tc-collage-tile tile-${tileIdx} ${photo.preserveFull ? 'tile-contain' : ''}`}
+                      >
                         <img src={photo.image} alt="" className="tc-collage-img" />
                       </div>
                     ))}
@@ -629,14 +649,14 @@ export default function MemoryFilmAlbum({ onBack, onNext }) {
                     <button
                       key={photo.id}
                       type="button"
-                      className={`tc-collage-tile tile-${tileIdx}`}
+                      className={`tc-collage-tile tile-${tileIdx} ${photo.preserveFull ? 'tile-contain' : ''}`}
                       onClick={() => setLightboxItem(photo)}
                       aria-label={`Phóng to ảnh: ${photo.title}`}
                     >
                       <img
                         src={photo.image}
                         alt={photo.title}
-                        className={`tc-collage-img tc-kenburns-${tileIdx % 3}`}
+                        className={`tc-collage-img ${photo.preserveFull ? '' : `tc-kenburns-${tileIdx % 3}`}`}
                       />
                     </button>
                   ))}
