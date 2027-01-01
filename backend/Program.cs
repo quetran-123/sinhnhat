@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Text.Json;
 using System.Threading.Channels;
+using Npgsql;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -30,14 +31,96 @@ var jsonOptions = new JsonSerializerOptions
     WriteIndented = true
 };
 
-async Task<List<WishItem>> ReadWishesFromAsync(string path)
+static string? BuildPgConnectionString(string? rawUrl)
 {
-    if (!File.Exists(path))
+    if (string.IsNullOrWhiteSpace(rawUrl)) return null;
+    rawUrl = rawUrl.Trim();
+    if (!rawUrl.StartsWith("postgres://", StringComparison.OrdinalIgnoreCase) &&
+        !rawUrl.StartsWith("postgresql://", StringComparison.OrdinalIgnoreCase))
     {
-        return new List<WishItem>();
+        return rawUrl;
     }
 
-    var json = await File.ReadAllTextAsync(path);
+    var uri = new Uri(rawUrl);
+    var userInfo = uri.UserInfo.Split(':', 2);
+    var username = Uri.UnescapeDataString(userInfo[0]);
+    var password = userInfo.Length > 1 ? Uri.UnescapeDataString(userInfo[1]) : "";
+    var database = uri.AbsolutePath.TrimStart('/');
+    var port = uri.Port > 0 ? uri.Port : 5432;
+
+    var csb = new NpgsqlConnectionStringBuilder
+    {
+        Host = uri.Host,
+        Port = port,
+        Username = username,
+        Password = password,
+        Database = database,
+        SslMode = SslMode.Prefer,
+        Pooling = true,
+    };
+    return csb.ConnectionString;
+}
+
+var pgConnStr = BuildPgConnectionString(Environment.GetEnvironmentVariable("DATABASE_URL"));
+
+if (!string.IsNullOrEmpty(pgConnStr))
+{
+    await using var initConn = new NpgsqlConnection(pgConnStr);
+    await initConn.OpenAsync();
+    await using var initCmd = new NpgsqlCommand(@"
+        CREATE TABLE IF NOT EXISTS wish_stores (
+            store_key TEXT PRIMARY KEY,
+            payload TEXT NOT NULL,
+            updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        );", initConn);
+    await initCmd.ExecuteNonQueryAsync();
+    Console.WriteLine("[Storage] Connected to PostgreSQL (wish_stores table ready).");
+}
+else
+{
+    Console.WriteLine("[Storage] DATABASE_URL not set; using local JSON files.");
+}
+
+async Task<string?> ReadRawStoreAsync(string storeKey, string fallbackPath)
+{
+    if (!string.IsNullOrEmpty(pgConnStr))
+    {
+        await using var conn = new NpgsqlConnection(pgConnStr);
+        await conn.OpenAsync();
+        await using var cmd = new NpgsqlCommand("SELECT payload FROM wish_stores WHERE store_key = @k;", conn);
+        cmd.Parameters.AddWithValue("k", storeKey);
+        var result = await cmd.ExecuteScalarAsync();
+        return result as string;
+    }
+
+    if (!File.Exists(fallbackPath)) return null;
+    return await File.ReadAllTextAsync(fallbackPath);
+}
+
+async Task SaveRawStoreAsync(string storeKey, string json, string fallbackPath)
+{
+    if (!string.IsNullOrEmpty(pgConnStr))
+    {
+        await using var conn = new NpgsqlConnection(pgConnStr);
+        await conn.OpenAsync();
+        await using var cmd = new NpgsqlCommand(@"
+            INSERT INTO wish_stores (store_key, payload, updated_at)
+            VALUES (@k, @p, NOW())
+            ON CONFLICT (store_key) DO UPDATE
+            SET payload = EXCLUDED.payload, updated_at = NOW();", conn);
+        cmd.Parameters.AddWithValue("k", storeKey);
+        cmd.Parameters.AddWithValue("p", json);
+        await cmd.ExecuteNonQueryAsync();
+        return;
+    }
+
+    await File.WriteAllTextAsync(fallbackPath, json);
+}
+
+async Task<List<WishItem>> ReadWishesFromAsync(string path)
+{
+    var storeKey = Path.GetFileNameWithoutExtension(path);
+    var json = await ReadRawStoreAsync(storeKey, path);
     if (string.IsNullOrWhiteSpace(json))
     {
         return new List<WishItem>();
@@ -48,8 +131,9 @@ async Task<List<WishItem>> ReadWishesFromAsync(string path)
 
 async Task SaveWishesToAsync(string path, List<WishItem> wishes)
 {
+    var storeKey = Path.GetFileNameWithoutExtension(path);
     var json = JsonSerializer.Serialize(wishes, jsonOptions);
-    await File.WriteAllTextAsync(path, json);
+    await SaveRawStoreAsync(storeKey, json, path);
 }
 
 Task<List<WishItem>> ReadWishesAsync() => ReadWishesFromAsync(wishesFilePath);
@@ -59,6 +143,7 @@ app.MapGet("/api/health", () => Results.Ok(new
 {
     status = "healthy",
     service = "BirthdayApi",
+    storage = string.IsNullOrEmpty(pgConnStr) ? "local-file" : "postgresql",
     timestamp = DateTimeOffset.UtcNow
 }));
 
@@ -181,12 +266,7 @@ var bicSubscribers = new ConcurrentDictionary<Guid, Channel<BicWishEvent>>();
 
 async Task<List<BicWishItem>> ReadBicWishesAsync()
 {
-    if (!File.Exists(bicWishesFilePath))
-    {
-        return new List<BicWishItem>();
-    }
-
-    var json = await File.ReadAllTextAsync(bicWishesFilePath);
+    var json = await ReadRawStoreAsync("bic-wishes", bicWishesFilePath);
     if (string.IsNullOrWhiteSpace(json))
     {
         return new List<BicWishItem>();
@@ -198,7 +278,7 @@ async Task<List<BicWishItem>> ReadBicWishesAsync()
 async Task SaveBicWishesAsync(List<BicWishItem> wishes)
 {
     var json = JsonSerializer.Serialize(wishes, jsonOptions);
-    await File.WriteAllTextAsync(bicWishesFilePath, json);
+    await SaveRawStoreAsync("bic-wishes", json, bicWishesFilePath);
 }
 
 void BroadcastBicEvent(BicWishEvent evt)
